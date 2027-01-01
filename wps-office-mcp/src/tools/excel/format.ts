@@ -1,20 +1,20 @@
 /**
- * Input: 格式化工具参数
- * Output: 格式化操作结果
- * Pos: Excel 基础格式化工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Excel格式化Tools - 单元格格式/边框/合并/列宽/行高
+ * Input: formatting tool parameters
+ * Output: formatting results
+ * Pos: Excel basic formatting tools. If you change this file, update this header and the README in its folder.
+ * Excel formatting tools - cell format, borders, merging, column width and row height
  *
- * 包含：
- * - wps_excel_set_cell_format: 设置单元格格式（字体、颜色、背景等）
- * - wps_excel_set_cell_style: 应用预定义样式到单元格
- * - wps_excel_set_border: 设置单元格边框样式
- * - wps_excel_set_number_format: 设置单元格数字格式
- * - wps_excel_merge_cells: 合并指定范围的单元格
- * - wps_excel_unmerge_cells: 拆分合并的单元格
- * - wps_excel_set_column_width: 设置列宽
- * - wps_excel_set_row_height: 设置行高
- * - wps_excel_hide_row: 隐藏/显示行
- * - wps_excel_set_data_validation: 设置数据验证规则
+ * Contains:
+ * - wps_excel_set_cell_format: set the cell format (font, colour, background and more)
+ * - wps_excel_set_cell_style: apply a predefined style to cells
+ * - wps_excel_set_border: set cell borders
+ * - wps_excel_set_number_format: Set the cell number format
+ * - wps_excel_merge_cells: merge the cells in a range
+ * - wps_excel_unmerge_cells: unmerge cells
+ * - wps_excel_set_column_width: Set the column width
+ * - wps_excel_set_row_height: Set the row height
+ * - wps_excel_hide_row: hide or show rows
+ * - wps_excel_set_data_validation: set data validation rules
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -34,35 +34,35 @@ import { WpsAppType } from '../../types/wps';
 
 export const setCellFormatDefinition: ToolDefinition = {
   name: 'wps_excel_set_cell_format',
-  description: '设置Excel单元格格式，包括字体、颜色、背景色、粗体、斜体、字号等。',
+  description: 'Set Excel cell formatting, including font, colour, background, bold, italic and size.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       range: {
         type: 'string',
-        description: '要设置格式的范围，如 A1:C10、B2:D5',
+        description: 'Range to format, such as A1:C10, B2:D5',
       },
       format: {
         type: 'object',
-        description: '格式设置对象，可包含 bold(粗体)、italic(斜体)、fontSize(字号)、fontName(字体名)、fontColor(字体颜色，如#FF0000)、bgColor(背景颜色)、underline(下划线)、strikethrough(删除线)、horizontalAlignment(水平对齐: left/center/right)、verticalAlignment(垂直对齐: top/center/bottom)、wrapText(自动换行)',
+        description: 'Format object. May contain bold, italic, fontSize, fontName, fontColor (such as #FF0000), bgColor, underline, strikethrough, horizontalAlignment (left/center/right), verticalAlignment (top/center/bottom), wrapText (wrap text)',
         properties: {
-          bold: { type: 'boolean', description: '是否粗体' },
-          italic: { type: 'boolean', description: '是否斜体' },
-          fontSize: { type: 'number', description: '字号大小' },
-          fontName: { type: 'string', description: '字体名称，如 微软雅黑、Arial' },
-          fontColor: { type: 'string', description: '字体颜色，十六进制如 #FF0000' },
-          bgColor: { type: 'string', description: '背景颜色，十六进制如 #FFFF00' },
-          underline: { type: 'boolean', description: '是否下划线' },
-          strikethrough: { type: 'boolean', description: '是否删除线' },
-          horizontalAlignment: { type: 'string', description: '水平对齐方式', enum: ['left', 'center', 'right'] },
-          verticalAlignment: { type: 'string', description: '垂直对齐方式', enum: ['top', 'center', 'bottom'] },
-          wrapText: { type: 'boolean', description: '是否自动换行' },
+          bold: { type: 'boolean', description: 'Whether bold' },
+          italic: { type: 'boolean', description: 'Whether italic' },
+          fontSize: { type: 'number', description: 'Font size' },
+          fontName: { type: 'string', description: 'Font name, such as Calibri, Arial' },
+          fontColor: { type: 'string', description: 'Font colour in hexadecimal, such as #FF0000' },
+          bgColor: { type: 'string', description: 'Background colour in hexadecimal, such as #FFFF00' },
+          underline: { type: 'boolean', description: 'Whether underlined' },
+          strikethrough: { type: 'boolean', description: 'Whether struck through' },
+          horizontalAlignment: { type: 'string', description: 'Horizontal alignment', enum: ['left', 'center', 'right'] },
+          verticalAlignment: { type: 'string', description: 'Vertical alignment', enum: ['top', 'center', 'bottom'] },
+          wrapText: { type: 'boolean', description: 'Whether to wrap text' },
         },
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['range', 'format'],
@@ -89,7 +89,7 @@ export const setCellFormatHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置单元格格式失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set cell formatting: ${response.error}` }],
         error: response.error,
       };
     }
@@ -104,7 +104,7 @@ export const setCellFormatHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `单元格格式设置成功！\n范围: ${range}\n格式: ${formatDesc}`,
+          text: ` Cell formatting set!\nRange: ${range}\nFormat: ${formatDesc}`,
         },
       ],
     };
@@ -113,34 +113,34 @@ export const setCellFormatHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置单元格格式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting cell formatting: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 2. wps_excel_set_cell_style - 应用预定义样式
+// 2. wps_excel_set_cell_style - apply a predefined style
 // ============================================================
 
 export const setCellStyleDefinition: ToolDefinition = {
   name: 'wps_excel_set_cell_style',
-  description: '应用预定义样式到Excel单元格，如标题、强调、输入、输出等内置样式。',
+  description: 'Apply a predefined style to Excel cells, such as the built-in heading, emphasis, input and output styles.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       range: {
         type: 'string',
-        description: '要应用样式的范围，如 A1:C10',
+        description: 'Range to style, such as A1:C10',
       },
       style: {
         type: 'string',
-        description: '预定义样式名称，如 标题、强调、好、差、适中、输入、输出、计算、检查单元格、解释性文本、汇总 等',
+        description: 'Predefined style name as shown in WPS. The names follow the WPS display language, such as Heading 1, Good, Bad, Neutral, Input, Output, Calculation, Check Cell, Explanatory Text, Total',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['range', 'style'],
@@ -167,7 +167,7 @@ export const setCellStyleHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `应用样式失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to apply the style: ${response.error}` }],
         error: response.error,
       };
     }
@@ -178,7 +178,7 @@ export const setCellStyleHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `样式应用成功！\n范围: ${range}\n样式: ${style}`,
+          text: ` Style applied!\nRange: ${range}\nStyle: ${style}`,
         },
       ],
     };
@@ -187,44 +187,44 @@ export const setCellStyleHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `应用样式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error applying the style: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 3. wps_excel_set_border - 设置单元格边框
+// 3. wps_excel_set_border - set cell borders
 // ============================================================
 
 export const setBorderDefinition: ToolDefinition = {
   name: 'wps_excel_set_border',
-  description: '设置Excel单元格边框样式，支持不同粗细、位置和颜色。',
+  description: 'Set Excel cell borders, with a choice of weight, position and colour.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       range: {
         type: 'string',
-        description: '要设置边框的范围，如 A1:C10',
+        description: 'Range for the borders, such as A1:C10',
       },
       borderStyle: {
         type: 'string',
-        description: '边框线条样式',
+        description: 'Border line style',
         enum: ['thin', 'medium', 'thick', 'double', 'none'],
       },
       position: {
         type: 'string',
-        description: '边框位置，默认 all（全部边框）',
+        description: 'Border position, default all',
         enum: ['all', 'top', 'bottom', 'left', 'right', 'outline'],
       },
       color: {
         type: 'string',
-        description: '边框颜色，十六进制如 #000000，默认黑色',
+        description: 'Border colour in hexadecimal such as #000000, black by default',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['range', 'borderStyle'],
@@ -259,7 +259,7 @@ export const setBorderHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置边框失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set borders: ${response.error}` }],
         error: response.error,
       };
     }
@@ -270,7 +270,7 @@ export const setBorderHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `边框设置成功！\n范围: ${range}\n样式: ${borderStyle}\n位置: ${position || 'all'}\n颜色: ${color || '#000000'}`,
+          text: ` Borders set!\nRange: ${range}\nStyle: ${borderStyle}\nPosition: ${position || 'all'}\nColour: ${color || '#000000'}`,
         },
       ],
     };
@@ -279,43 +279,43 @@ export const setBorderHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置边框出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting borders: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 4. wps_excel_set_number_format - 设置数字格式
+// 4. wps_excel_set_number_format - Set the number format
 // ============================================================
 
 export const setNumberFormatDefinition: ToolDefinition = {
   name: 'wps_excel_set_number_format',
-  description: `设置Excel单元格的数字格式。
+  description: ` Set the number format of Excel cells.
 
-常用格式代码：
-- #,##0.00 - 千分位+2位小数
-- 0.00% - 百分比
-- yyyy-mm-dd - 日期
-- ¥#,##0.00 - 人民币
-- $#,##0.00 - 美元
-- 0.00E+00 - 科学计数法
-- @ - 文本格式`,
+Common format codes:
+- #,##0.00 - thousands separator + 2 decimals
+- 0.00% - percentage
+- yyyy-mm-dd - date
+- ¥#,##0.00 - Chinese yuan
+- $#,##0.00 - US dollars
+- 0.00E+00 - scientific notation
+- @ - text `,
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       range: {
         type: 'string',
-        description: '要设置格式的范围，如 A1:C10',
+        description: 'Range to format, such as A1:C10',
       },
       format: {
         type: 'string',
-        description: '数字格式代码，如 #,##0.00、0.00%、yyyy-mm-dd',
+        description: 'Number format code, such as #,##0.00, 0.00%, yyyy-mm-dd',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['range', 'format'],
@@ -342,7 +342,7 @@ export const setNumberFormatHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置数字格式失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the number format: ${response.error}` }],
         error: response.error,
       };
     }
@@ -353,7 +353,7 @@ export const setNumberFormatHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `数字格式设置成功！\n范围: ${range}\n格式: ${format}`,
+          text: ` Number format set!\nRange: ${range}\nFormat: ${format}`,
         },
       ],
     };
@@ -362,30 +362,30 @@ export const setNumberFormatHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置数字格式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the number format: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 5. wps_excel_merge_cells - 合并单元格
+// 5. wps_excel_merge_cells - Merge cells
 // ============================================================
 
 export const mergeCellsDefinition: ToolDefinition = {
   name: 'wps_excel_merge_cells',
-  description: '合并Excel指定范围的单元格。合并后保留左上角单元格的值。',
+  description: 'Merge the cells in an Excel range. The value of the top-left cell is kept.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       range: {
         type: 'string',
-        description: '要合并的范围，如 A1:C3',
+        description: 'Range to merge, such as A1:C3',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['range'],
@@ -411,7 +411,7 @@ export const mergeCellsHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `合并单元格失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to merge cells: ${response.error}` }],
         error: response.error,
       };
     }
@@ -422,7 +422,7 @@ export const mergeCellsHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `单元格合并成功！\n范围: ${range}`,
+          text: ` Cells merged!\nRange: ${range}`,
         },
       ],
     };
@@ -431,30 +431,30 @@ export const mergeCellsHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `合并单元格出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error merging cells: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 6. wps_excel_unmerge_cells - 拆分合并的单元格
+// 6. wps_excel_unmerge_cells - unmerge cells
 // ============================================================
 
 export const unmergeCellsDefinition: ToolDefinition = {
   name: 'wps_excel_unmerge_cells',
-  description: '拆分Excel中已合并的单元格，恢复为独立的单元格。',
+  description: 'Unmerge merged Excel cells back into separate cells.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       range: {
         type: 'string',
-        description: '要拆分的合并单元格范围，如 A1:C3',
+        description: 'Merged range to unmerge, such as A1:C3',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['range'],
@@ -480,7 +480,7 @@ export const unmergeCellsHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `拆分单元格失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to unmerge cells: ${response.error}` }],
         error: response.error,
       };
     }
@@ -491,7 +491,7 @@ export const unmergeCellsHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `单元格拆分成功！\n范围: ${range}`,
+          text: ` Cells unmerged!\nRange: ${range}`,
         },
       ],
     };
@@ -500,34 +500,34 @@ export const unmergeCellsHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `拆分单元格出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error unmerging cells: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 7. wps_excel_set_column_width - 设置列宽
+// 7. wps_excel_set_column_width - Set the column width
 // ============================================================
 
 export const setColumnWidthDefinition: ToolDefinition = {
   name: 'wps_excel_set_column_width',
-  description: '设置Excel指定列的列宽。支持单列或连续多列。',
+  description: 'Set the width of Excel columns. Supports one or several adjacent columns.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       column: {
         type: 'string',
-        description: '列标识，如 A（单列）或 A:C（连续多列）',
+        description: 'Column, such as A (one column) or A:C (adjacent columns)',
       },
       width: {
         type: 'number',
-        description: '列宽数值（字符宽度单位），如 15、20',
+        description: 'Column width (in characters), such as 15, 20',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['column', 'width'],
@@ -547,8 +547,8 @@ export const setColumnWidthHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '列宽必须大于0' }],
-      error: '列宽无效',
+      content: [{ type: 'text', text: 'The column width must be greater than 0' }],
+      error: 'Invalid column width',
     };
   }
 
@@ -563,7 +563,7 @@ export const setColumnWidthHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置列宽失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the column width: ${response.error}` }],
         error: response.error,
       };
     }
@@ -574,7 +574,7 @@ export const setColumnWidthHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `列宽设置成功！\n列: ${column}\n宽度: ${width}`,
+          text: ` Column width set!\nColumn: ${column}\nWidth: ${width}`,
         },
       ],
     };
@@ -583,34 +583,34 @@ export const setColumnWidthHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置列宽出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the column width: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 8. wps_excel_set_row_height - 设置行高
+// 8. wps_excel_set_row_height - Set the row height
 // ============================================================
 
 export const setRowHeightDefinition: ToolDefinition = {
   name: 'wps_excel_set_row_height',
-  description: '设置Excel指定行的行高。',
+  description: 'Set the height of an Excel row.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       row: {
         type: 'number',
-        description: '行号，从1开始',
+        description: 'Row number, starting from 1',
       },
       height: {
         type: 'number',
-        description: '行高数值（磅为单位），如 20、30',
+        description: 'Row height (in points), such as 20, 30',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['row', 'height'],
@@ -630,8 +630,8 @@ export const setRowHeightHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '行号必须大于等于1' }],
-      error: '行号无效',
+      content: [{ type: 'text', text: 'The row number must be at least 1' }],
+      error: 'Invalid row number',
     };
   }
 
@@ -639,8 +639,8 @@ export const setRowHeightHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '行高必须大于0' }],
-      error: '行高无效',
+      content: [{ type: 'text', text: 'The row height must be greater than 0' }],
+      error: 'Invalid row height',
     };
   }
 
@@ -655,7 +655,7 @@ export const setRowHeightHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置行高失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the row height: ${response.error}` }],
         error: response.error,
       };
     }
@@ -666,7 +666,7 @@ export const setRowHeightHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `行高设置成功！\n行: ${row}\n高度: ${height}`,
+          text: ` Row height set!\nRow: ${row}\nHeight: ${height}`,
         },
       ],
     };
@@ -675,38 +675,38 @@ export const setRowHeightHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置行高出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the row height: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 9. wps_excel_hide_row - 隐藏/显示行
+// 9. wps_excel_hide_row - hide or show rows
 // ============================================================
 
 export const hideRowDefinition: ToolDefinition = {
   name: 'wps_excel_hide_row',
-  description: '隐藏或显示Excel指定行。可一次操作连续多行。',
+  description: 'Hide or show Excel rows. Several adjacent rows can be changed at once.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       row: {
         type: 'number',
-        description: '起始行号，从1开始',
+        description: 'Start row number, starting from 1',
       },
       count: {
         type: 'number',
-        description: '连续行数，默认1',
+        description: 'Number of adjacent rows, default 1',
       },
       hide: {
         type: 'boolean',
-        description: '是否隐藏，true=隐藏 false=显示，默认true',
+        description: 'Whether to hide: true=hide, false=show, default true',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['row'],
@@ -727,8 +727,8 @@ export const hideRowHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '行号必须大于等于1' }],
-      error: '行号无效',
+      content: [{ type: 'text', text: 'The row number must be at least 1' }],
+      error: 'Invalid row number',
     };
   }
 
@@ -743,7 +743,7 @@ export const hideRowHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `${hide ? '隐藏' : '显示'}行失败: ${response.error}` }],
+        content: [{ type: 'text', text: `${hide ? 'Hide' : 'Show'} rows failed: ${response.error}` }],
         error: response.error,
       };
     }
@@ -754,7 +754,7 @@ export const hideRowHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `行${hide ? '隐藏' : '显示'}成功！\n起始行: ${row}\n行数: ${count}`,
+          text: ` Rows ${hide ? 'hidden' : 'shown'}!\nStart row: ${row}\nRows: ${count}`,
         },
       ],
     };
@@ -763,38 +763,38 @@ export const hideRowHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `${hide ? '隐藏' : '显示'}行出错: ${errMsg}` }],
+      content: [{ type: 'text', text: `${hide ? 'Hide' : 'Show'} rows error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 10. wps_excel_set_data_validation - 设置数据验证规则
+// 10. wps_excel_set_data_validation - set data validation rules
 // ============================================================
 
 export const setDataValidationDefinition: ToolDefinition = {
   name: 'wps_excel_set_data_validation',
-  description: '设置Excel单元格的数据验证规则，如下拉列表、数值范围、日期范围等。',
+  description: 'Set data validation rules on Excel cells, such as a dropdown list, number range or date range.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       range: {
         type: 'string',
-        description: '要设置验证的范围，如 A1:A100',
+        description: 'Range for the validation, such as A1:A100',
       },
       type: {
         type: 'string',
-        description: '验证类型：list(下拉列表)、whole(整数)、decimal(小数)、date(日期)、textLength(文本长度)、custom(自定义)',
+        description: 'Validation type: list (dropdown), whole (integer), decimal, date, textLength, custom (custom rule)',
       },
       formula: {
         type: 'string',
-        description: '验证公式。list类型用逗号分隔值如"选项1,选项2,选项3"；数值类型如"1,100"表示范围；custom类型为Excel公式',
+        description: 'Validation formula. For list, separate values with commas such as "Option 1,Option 2,Option 3". For numbers, "1,100" means a range. For custom, an Excel formula',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['range', 'type', 'formula'],
@@ -822,7 +822,7 @@ export const setDataValidationHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置数据验证失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set data validation: ${response.error}` }],
         error: response.error,
       };
     }
@@ -833,7 +833,7 @@ export const setDataValidationHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `数据验证设置成功！\n范围: ${range}\n类型: ${type}\n规则: ${formula}`,
+          text: ` Data validation set!\nRange: ${range}\nType: ${type}\nRule: ${formula}`,
         },
       ],
     };
@@ -842,14 +842,14 @@ export const setDataValidationHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置数据验证出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting data validation: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 导出所有格式化相关的Tools
+// Export all formatting Tools
 // ============================================================
 
 export const excelFormatTools: RegisteredTool[] = [

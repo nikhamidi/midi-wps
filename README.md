@@ -48,13 +48,17 @@ The counts come from the original project.
 
 ## Changes from the original
 
-- Skills, installation guide, main installers and Windows add-in translated to English.
+- Everything translated to English: skills, documentation, installers, tool descriptions, messages and code comments.
 - The Windows installer registers the server with `claude mcp add` and no longer edits `settings.json`.
 - The Windows installer backs up existing `wps-*` skills to `~/.claude/skills-backup` instead of deleting them.
 
-## Translation status
+## Chinese text kept on purpose
 
-The MCP server source, macOS add-in code and developer scripts still contain Chinese, including tool descriptions and result messages.
+- App name checks in `wps-claude-assistant/main.js`, which recognise the Chinese edition of WPS.
+- Rules in `wps-office-mcp/src/tools/word/proofread.ts`. This tool only checks Chinese text.
+- Full-width brackets and colons in template filling, which match Chinese templates.
+
+WPS style names follow its display language, so use the name shown in your WPS, such as "Heading 1".
 
 ## License
 

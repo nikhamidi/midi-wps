@@ -1,15 +1,15 @@
 /**
- * Input: WPS 指令与HTTP请求
- * Output: 轮询执行结果（含 Issue #17 已连接检测，避免 pkill 杀死已运行 WPS）
- * Pos: macOS/Linux 轮询服务器实现，MCP Server 与 WPS 加载项之间的桥梁
+ * Input: WPS commands and HTTP requests
+ * Output: polling results (includes the Issue #17 connection check, so pkill does not kill a running WPS)
+ * Pos: macOS/Linux polling server, the bridge between the MCP Server and the WPS add-in
  * If you change this file, update this header and the README in its folder.
- * Mac轮询服务器 - 老王出品
+ * Mac polling server
  *
- * 丢，WPS Mac加载项在沙箱里启动不了HTTP服务器，只能反过来：
- * - MCP Server 作为HTTP服务端（端口58891）
- * - WPS加载项 作为HTTP客户端轮询获取命令
+ * The WPS add-in on Mac cannot start an HTTP server in the sandbox, so the roles are reversed:
+ * - MCP Server is the HTTP server (port 58891)
+ * - WPS add-in is the HTTP client that polls for commands
  *
- * 这SB架构虽然绕，但确实能跑通！
+ * This is indirect, but it works
  */
 
 import * as http from 'http';
@@ -17,9 +17,9 @@ import { exec } from 'child_process';
 import * as path from 'path';
 import { log } from '../utils/logger';
 
-// 命令→应用类型映射（完整版，覆盖所有 SKILL.md 动作）
+// Command → app type map (covers every action in the SKILL.md files)
 const COMMAND_APP_MAP: Record<string, string> = {
-  // ==================== Excel 命令 ====================
+  // ==================== Excel commands ====================
   getActiveWorkbook: 'excel',
   getCellValue: 'excel',
   setCellValue: 'excel',
@@ -109,7 +109,7 @@ const COMMAND_APP_MAP: Record<string, string> = {
   updateChart: 'excel',
   updatePivotTable: 'excel',
   wrapText: 'excel',
-  // ==================== Word 命令 ====================
+  // ==================== Word commands ====================
   getActiveDocument: 'word',
   getDocumentText: 'word',
   insertText: 'word',
@@ -133,7 +133,7 @@ const COMMAND_APP_MAP: Record<string, string> = {
   setPageSetup: 'word',
   setParagraph: 'word',
   switchDocument: 'word',
-  // ==================== PPT 命令 ====================
+  // ==================== PPT commands ====================
   getActivePresentation: 'ppt',
   addSlide: 'ppt',
   unifyFont: 'ppt',
@@ -250,8 +250,8 @@ interface PendingCommand {
 }
 
 /**
- * Mac轮询服务器类
- * 处理WPS加载项的轮询请求，实现命令的发送和结果接收
+ * Mac polling server class
+ * Handles polling requests from the WPS add-in, sends commands and receives results
  */
 class MacPollServer {
   private server: http.Server | null = null;
@@ -259,7 +259,7 @@ class MacPollServer {
   private currentApp: string = '';
   private _isRunning: boolean = false;
   private port: number = 58891;
-  /** Issue #17: 记录最近一次 WPS 加载项 poll 请求的时间戳，用于判断加载项是否已连接 */
+  /** Issue #17: time of the last poll request from the WPS add-in, used to tell whether it is connected */
   private lastPollTime: number = 0;
 
   get isRunning(): boolean {
@@ -267,11 +267,11 @@ class MacPollServer {
   }
 
   /**
-   * 启动轮询服务器
-   * 丢，这个服务器要处理三种请求：
-   * 1. GET /poll - WPS加载项来轮询获取命令
-   * 2. POST /result - WPS加载项返回执行结果
-   * 3. OPTIONS - 该死的CORS预检请求
+   * Start the polling server
+   * The server handles three kinds of request:
+   * 1. GET /poll - WPS add-in polls for commands
+   * 2. POST /result - WPS add-in returns results
+   * 3. OPTIONS - CORS preflight
    */
   async start(listenPort: number = 58891): Promise<void> {
     if (this._isRunning) {
@@ -283,13 +283,13 @@ class MacPollServer {
 
     return new Promise((resolve, reject) => {
       this.server = http.createServer((req, res) => {
-        // CORS头 - 必须加，不然WPS加载项的请求会被拦截
+        // CORS headers are required, otherwise requests from the WPS add-in are blocked
         res.setHeader('Access-Control-Allow-Origin', '*');
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
         res.setHeader('Content-Type', 'application/json');
 
-        // 处理OPTIONS预检请求，这SB浏览器每次POST前都要发一个
+        // Handle the OPTIONS preflight sent before each POST
         if (req.method === 'OPTIONS') {
           res.writeHead(200);
           res.end();
@@ -303,7 +303,7 @@ class MacPollServer {
         } else if (url === '/result' && req.method === 'POST') {
           this.handleResult(req, res);
         } else if (url === '/status') {
-          // 状态检查接口
+          // Status endpoint
           res.end(JSON.stringify({
             status: 'running',
             currentApp: this.currentApp,
@@ -318,7 +318,7 @@ class MacPollServer {
       this.server.on('error', (err: NodeJS.ErrnoException) => {
         if (err.code === 'EADDRINUSE') {
           log.warn(`[Mac] Port ${this.port} already in use, trying to reuse`);
-          // 端口被占用，可能是之前的实例没关干净
+          // The port is in use, an earlier instance may still be running
           this._isRunning = true;
           resolve();
         } else {
@@ -335,11 +335,11 @@ class MacPollServer {
   }
 
   /**
-   * 处理轮询请求
-   * WPS加载项每500ms来问一次：有活干不？
+   * Handle a poll request
+   * WPS add-in asks for work every 500ms
    */
   private handlePoll(res: http.ServerResponse): void {
-    // Issue #17: 记录 poll 时间，用于判断加载项是否已连接
+    // Issue #17: record the poll time, used to tell whether the add-in is connected
     this.lastPollTime = Date.now();
 
     if (this.pendingCommand) {
@@ -351,14 +351,14 @@ class MacPollServer {
       log.debug('[Mac] Sending command to addon', { action: cmd.action, requestId: cmd.requestId });
       res.end(JSON.stringify({ command: cmd }));
     } else {
-      // 没活，回个空的
+      // No work, return an empty reply
       res.end(JSON.stringify({}));
     }
   }
 
   /**
-   * 处理结果返回
-   * WPS加载项执行完命令后把结果POST回来
+   * Handle a returned result
+   * WPS add-in POSTs the result after running a command
    */
   private handleResult(req: http.IncomingMessage, res: http.ServerResponse): void {
     let body = '';
@@ -373,10 +373,10 @@ class MacPollServer {
         log.debug('[Mac] Received result', { requestId: data.requestId, success: data.result?.success });
 
         if (this.pendingCommand && data.requestId === this.pendingCommand.requestId) {
-          // 清除超时定时器
+          // Clear the timeout timer
           clearTimeout(this.pendingCommand.timeout);
 
-          // 返回结果
+          // Return the result
           this.pendingCommand.resolve(data.result);
           this.pendingCommand = null;
         } else {
@@ -393,20 +393,20 @@ class MacPollServer {
   }
 
   /**
-   * 执行WPS命令
-   * 这是对外的主要接口，调用后会：
-   * 1. 检查是否需要切换应用
-   * 2. 把命令放到队列里等WPS加载项来取
-   * 3. 等待结果返回
+   * Run a WPS command
+   * The main public method. It:
+   * 1. Checks whether to switch app
+   * 2. Queues the command for the WPS add-in to fetch
+   * 3. Waits for the result
    */
   async executeCommand(action: string, params: Record<string, unknown> = {}, timeout: number = 30000): Promise<unknown> {
-    // 确定需要的应用类型
+    // Work out which app is needed
     const requiredApp = this.getRequiredApp(action);
 
-    // 如果需要切换应用
+    // If the app must be switched
     if (requiredApp && requiredApp !== this.currentApp) {
-      // Issue #17: 如果 WPS 加载项已通过轮询连接（最近 5 秒内有 poll 请求），
-      // 直接更新 currentApp 状态，不触发 switchApp（避免 pkill 杀死已运行的 WPS）
+      // Issue #17: if the WPS add-in is already polling (a request in the last 5 seconds),
+      // update currentApp directly without switchApp (so pkill does not kill a running WPS)
       const pollAge = Date.now() - this.lastPollTime;
       if (this.lastPollTime > 0 && pollAge < 5000) {
         log.info(`[Mac] WPS addon already connected (last poll ${pollAge}ms ago), updating currentApp to ${requiredApp}`);
@@ -417,11 +417,11 @@ class MacPollServer {
       }
     }
 
-    // 发送命令并等待结果
+    // Send the command and wait for the result
     return new Promise((resolve, reject) => {
       const requestId = `req-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
-      // 超时处理
+      // Timeout handling
       const timeoutHandle = setTimeout(() => {
         if (this.pendingCommand?.requestId === requestId) {
           this.pendingCommand = null;
@@ -443,18 +443,18 @@ class MacPollServer {
   }
 
   /**
-   * 根据命令获取需要的应用类型
+   * Get the app type a command needs
    */
   private getRequiredApp(action: string): string {
     return COMMAND_APP_MAP[action] || '';
   }
 
   /**
-   * 切换WPS应用
-   * 调用wps-auto.sh脚本自动关闭当前应用并启动目标应用
+   * Switch WPS app
+   * Calls wps-auto.sh to close the current app and start the target one
    */
   private async switchApp(app: string): Promise<void> {
-    // wps-auto.sh脚本路径 - 在wps-claude-assistant目录下
+    // wps-auto.sh script path - in the wps-claude-assistant folder
     const scriptPath = path.join(__dirname, '../../../wps-claude-assistant/wps-auto.sh');
 
     return new Promise((resolve, _reject) => {
@@ -463,8 +463,8 @@ class MacPollServer {
       exec(`"${scriptPath}" switch ${app}`, { timeout: 60000 }, (error, stdout, stderr) => {
         if (error) {
           log.error('[Mac] Switch app failed', { error, stderr });
-          // 切换失败不要reject，让命令继续尝试
-          // 可能用户已经手动打开了正确的应用
+          // Do not reject when switching fails, let the command try anyway
+          // The user may have opened the right app manually
           log.warn('[Mac] Continuing despite switch failure');
         } else {
           log.info(`[Mac] Switched to ${app}`, { stdout: stdout.trim() });
@@ -472,14 +472,14 @@ class MacPollServer {
 
         this.currentApp = app;
 
-        // 等待一下让WPS加载项有时间连接
+        // Give the WPS add-in time to connect
         setTimeout(() => resolve(), 2000);
       });
     });
   }
 
   /**
-   * 停止服务器
+   * Stop the server
    */
   stop(): void {
     if (this.pendingCommand) {
@@ -497,21 +497,21 @@ class MacPollServer {
   }
 
   /**
-   * 获取当前连接的应用类型
+   * Get the connected app type
    */
   getCurrentApp(): string {
     return this.currentApp;
   }
 
   /**
-   * 设置当前应用（用于外部更新状态）
+   * Set the current app (for external status updates)
    */
   setCurrentApp(app: string): void {
     this.currentApp = app;
   }
 }
 
-// 导出单例 - 整个应用共用一个服务器实例
+// Export a singleton - the whole app shares one server
 export const macPollServer = new MacPollServer();
 
 export default MacPollServer;

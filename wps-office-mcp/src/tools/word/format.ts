@@ -1,16 +1,16 @@
 /**
- * Input: Word 格式化参数
- * Output: 样式与字体设置结果
- * Pos: Word 格式化工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Word格式化Tools - 排版格式化模块
- * 处理文档样式、字体、目录等格式化需求
+ * Input: Word formatting parameters
+ * Output: style and font results
+ * Pos: Word formatting tools. If you change this file, update this header and the README in its folder.
+ * Word formatting tools
+ * Handles styles, fonts and tables of contents
  *
- * 包含：
- * - wps_word_apply_style: 应用样式到选中区域
- * - wps_word_set_font: 设置字体格式
+ * Contains:
+ * - wps_word_apply_style: apply a style to the selection
+ * - wps_word_set_font: set the font format
  * - wps_word_generate_toc: Generate a table of contents
- * - wps_word_insert_bookmark: 插入书签
- * - wps_word_set_page_setup: 设置页面布局
+ * - wps_word_insert_bookmark: insert a bookmark
+ * - wps_word_set_page_setup: set the page layout
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -25,41 +25,41 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 应用样式到选中区域
- * 快速应用Word内置样式，比如标题1、标题2、正文等
+ * apply a style to the selection
+ * Applies built-in Word styles such as Heading 1, Heading 2 and Normal
  */
 export const applyStyleDefinition: ToolDefinition = {
   name: 'wps_word_apply_style',
-  description: `应用Word样式到当前选中区域或指定范围。
+  description: ` Apply a Word style to the current selection or a given range.
 
-支持的常用样式：
-- 标题1、标题2、标题3...（或 Heading 1, Heading 2...）
-- 正文、正文首行缩进
-- 引用、强调
-- 列表段落
+Common styles (use the names shown in WPS, which follow its display language):
+- Heading 1, Heading 2, Heading 3...
+- Normal, Body Text First Indent
+- Quote, Emphasis
+- List Paragraph
 
-使用场景：
-- "把这段设成标题1"
-- "应用正文样式"`,
+Use for:
+- "Make this paragraph Heading 1"
+- "Apply the Normal style"`,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
       style_name: {
         type: 'string',
-        description: '样式名称，如 "标题 1"、"正文"、"Heading 1"',
+        description: 'Style name as shown in WPS, such as "Heading 1", "Normal", "Heading 1"',
       },
       range: {
         type: 'object',
-        description: '指定范围，不填则应用到当前选中区域',
+        description: 'Range. Applies to the current selection if left out',
         properties: {
           start: {
             type: 'number',
-            description: '起始位置（字符索引）',
+            description: 'Start position (character index)',
           },
           end: {
             type: 'number',
-            description: '结束位置（字符索引）',
+            description: 'End position (character index)',
           },
         },
       },
@@ -94,7 +94,7 @@ export const applyStyleHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `样式应用成功！\n样式: ${style_name}\n影响的文本: ${response.data.affectedText}`,
+            text: ` Style applied!\nStyle: ${style_name}\nText affected: ${response.data.affectedText}`,
           },
         ],
       };
@@ -102,7 +102,7 @@ export const applyStyleHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `应用样式失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to apply the style: ${response.error}` }],
         error: response.error,
       };
     }
@@ -111,54 +111,54 @@ export const applyStyleHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `应用样式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error applying the style: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置字体格式
+ * set the font format
  */
 export const setFontDefinition: ToolDefinition = {
   name: 'wps_word_set_font',
-  description: `设置字体格式，包括字体名称、字号、加粗、斜体、颜色等。
+  description: ` Set font formatting, including font name, size, bold, italic and colour.
 
-使用场景：
-- "把标题改成微软雅黑24号加粗"
-- "把这段文字改成红色"
-- "全文字体改成宋体小四"`,
+Use for:
+- "Make the title Arial, size 24, bold"
+- "Make this text red"
+- "Change the whole document to Times New Roman, size 12"`,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
       font_name: {
         type: 'string',
-        description: '字体名称，如 "微软雅黑"、"宋体"、"Arial"',
+        description: 'Font name, such as "Times New Roman", "Calibri", "Arial"',
       },
       font_size: {
         type: 'number',
-        description: '字号，如 12、14、24',
+        description: 'Font size, such as 12, 14, 24',
       },
       bold: {
         type: 'boolean',
-        description: '是否加粗',
+        description: 'Whether bold',
       },
       italic: {
         type: 'boolean',
-        description: '是否斜体',
+        description: 'Whether italic',
       },
       underline: {
         type: 'boolean',
-        description: '是否下划线',
+        description: 'Whether underlined',
       },
       color: {
         type: 'string',
-        description: '字体颜色，支持颜色名称(red/blue/green)或十六进制(#FF0000)',
+        description: 'Font colour, as a name (red/blue/green) or hexadecimal (#FF0000)',
       },
       range: {
         type: 'string',
-        description: '应用范围，可选值: "selection"(当前选中), "all"(全文)。默认selection',
+        description: 'Range: "selection" (current selection) or "all" (whole document). Default selection',
         enum: ['selection', 'all'],
       },
     },
@@ -179,14 +179,14 @@ export const setFontHandler: ToolHandler = async (
     range?: string;
   };
 
-  // 至少要设置一个属性吧
+  // At least one property is required
   if (!font_name && !font_size && bold === undefined && italic === undefined &&
       underline === undefined && !color) {
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '请至少指定一个字体属性（如 font_name、font_size、bold 等）' }],
-      error: '没有指定任何字体属性',
+      content: [{ type: 'text', text: 'Specify at least one font property (such as font_name, font_size or bold)' }],
+      error: 'No font properties specified',
     };
   }
 
@@ -212,11 +212,11 @@ export const setFontHandler: ToolHandler = async (
     if (response.success && response.data) {
       const settings = response.data.settings;
       let settingStr = '';
-      if (settings.fontName) settingStr += `字体: ${settings.fontName}\n`;
-      if (settings.fontSize) settingStr += `字号: ${settings.fontSize}\n`;
-      if (settings.bold !== undefined) settingStr += `加粗: ${settings.bold ? '是' : '否'}\n`;
-      if (settings.italic !== undefined) settingStr += `斜体: ${settings.italic ? '是' : '否'}\n`;
-      if (settings.color) settingStr += `颜色: ${settings.color}\n`;
+      if (settings.fontName) settingStr += ` Font: ${settings.fontName}\n`;
+      if (settings.fontSize) settingStr += ` Font size: ${settings.fontSize}\n`;
+      if (settings.bold !== undefined) settingStr += ` Bold: ${settings.bold ? 'yes' : 'no'}\n`;
+      if (settings.italic !== undefined) settingStr += ` Italic: ${settings.italic ? 'yes' : 'no'}\n`;
+      if (settings.color) settingStr += ` Colour: ${settings.color}\n`;
 
       return {
         id: uuidv4(),
@@ -224,7 +224,7 @@ export const setFontHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `字体格式设置成功！\n${settingStr}`,
+            text: ` Font formatting set!\n${settingStr}`,
           },
         ],
       };
@@ -232,7 +232,7 @@ export const setFontHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置字体失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the font: ${response.error}` }],
         error: response.error,
       };
     }
@@ -241,7 +241,7 @@ export const setFontHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置字体出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the font: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -249,33 +249,33 @@ export const setFontHandler: ToolHandler = async (
 
 /**
  * Generate a table of contents
- * 自动根据文档中的标题样式生成目录
+ * Generate a table of contents from the heading styles
  */
 export const generateTocDefinition: ToolDefinition = {
   name: 'wps_word_generate_toc',
-  description: `根据文档中的标题样式自动生成目录。
+  description: ` Generate a table of contents from the heading styles in the document.
 
-前提条件：文档中的标题必须使用"标题1"、"标题2"等样式。
+The headings in the document must use styles such as "Heading 1" and "Heading 2".
 
-使用场景：
-- "帮我生成目录"
-- "在文档开头插入目录"`,
+Use for:
+- "Generate a table of contents for me"
+- "Insert a table of contents at the start of the document"`,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
       position: {
         type: 'string',
-        description: '插入位置，可选值: "start"(文档开头), "cursor"(当前光标位置)。默认start',
+        description: 'Insert position: "start" (start of document) or "cursor" (cursor position). Default start',
         enum: ['start', 'cursor'],
       },
       levels: {
         type: 'number',
-        description: '目录包含的标题级别数，如 3 表示包含标题1-3。默认3',
+        description: 'Number of heading levels to include, such as 3 for Heading 1-3. Default 3',
       },
       include_page_numbers: {
         type: 'boolean',
-        description: '是否包含页码，默认true',
+        description: 'Whether to include page numbers, default true',
       },
     },
     required: [],
@@ -313,7 +313,7 @@ export const generateTocHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `目录生成成功！\n包含标题级别: 1-${response.data.levels}\n位置: ${position === 'cursor' ? '当前光标位置' : '文档开头'}`,
+            text: ` Table of contents generated!\nHeading levels: 1-${response.data.levels}\nPosition: ${position === 'cursor' ? 'cursor position' : 'start of document'}`,
           },
         ],
       };
@@ -321,7 +321,7 @@ export const generateTocHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `生成目录失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to generate the table of contents: ${response.error}` }],
         error: response.error,
       };
     }
@@ -330,35 +330,35 @@ export const generateTocHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `生成目录出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error generating the table of contents: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 插入书签
- * 在当前光标位置插入书签，方便交叉引用和导航
+ * insert a bookmark
+ * Insert a bookmark at the cursor, for cross-references and navigation
  */
 export const insertBookmarkDefinition: ToolDefinition = {
   name: 'wps_word_insert_bookmark',
-  description: `在当前光标位置或选中区域插入书签。
+  description: ` Insert a bookmark at the cursor or selection.
 
-书签可用于：
-- 交叉引用
-- 超链接跳转目标
-- 文档内快速导航
+Bookmarks can be used for:
+- Cross-references
+- Hyperlink targets
+- Quick navigation in the document
 
-使用场景：
-- "在这里插入一个书签"
-- "标记这个位置为'章节开头'"`,
+Use for:
+- "Insert a bookmark here"
+- "Mark this place as 'chapter_start'"`,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
       name: {
         type: 'string',
-        description: '书签名称，不能包含空格，建议使用英文或下划线连接',
+        description: 'Bookmark name. No spaces, use letters and underscores',
       },
     },
     required: ['name'],
@@ -387,7 +387,7 @@ export const insertBookmarkHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `书签插入成功！\n书签名称: ${name}`,
+            text: ` Bookmark inserted!\nBookmark name: ${name}`,
           },
         ],
       };
@@ -395,7 +395,7 @@ export const insertBookmarkHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `插入书签失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to insert the bookmark: ${response.error}` }],
         error: response.error,
       };
     }
@@ -404,48 +404,48 @@ export const insertBookmarkHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入书签出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error inserting the bookmark: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置页面布局
- * 调整页面方向、边距等页面设置
+ * set the page layout
+ * Set the page orientation, margins and other page settings
  */
 export const setPageSetupDefinition: ToolDefinition = {
   name: 'wps_word_set_page_setup',
-  description: `设置文档页面布局，包括页面方向和边距。
+  description: ` Set the page layout, including orientation and margins.
 
-使用场景：
-- "把页面改成横向"
-- "设置上下边距为2厘米"
-- "调整页面为A4横向，边距2cm"`,
+Use for:
+- "Make the page landscape"
+- "Set the top and bottom margins to 2 cm"
+- "Make the page A4 landscape with margins of 2cm"`,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
       orientation: {
         type: 'string',
-        description: '页面方向: "portrait"(纵向) 或 "landscape"(横向)',
+        description: 'Page orientation: "portrait" (vertical) or "landscape" (horizontal)',
         enum: ['portrait', 'landscape'],
       },
       marginTop: {
         type: 'number',
-        description: '上边距（磅值）',
+        description: 'Top margin (points)',
       },
       marginBottom: {
         type: 'number',
-        description: '下边距（磅值）',
+        description: 'Bottom margin (points)',
       },
       marginLeft: {
         type: 'number',
-        description: '左边距（磅值）',
+        description: 'Left margin (points)',
       },
       marginRight: {
         type: 'number',
-        description: '右边距（磅值）',
+        description: 'Right margin (points)',
       },
     },
     required: [],
@@ -468,8 +468,8 @@ export const setPageSetupHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '请至少指定一个页面设置属性（如 orientation、marginTop 等）' }],
-      error: '没有指定任何页面设置属性',
+      content: [{ type: 'text', text: 'Specify at least one page setting (such as orientation or marginTop)' }],
+      error: 'No page settings specified',
     };
   }
 
@@ -487,11 +487,11 @@ export const setPageSetupHandler: ToolHandler = async (
     if (response.success && response.data) {
       const s = response.data.settings;
       let desc = '';
-      if (s.orientation) desc += `页面方向: ${s.orientation === 'landscape' ? '横向' : '纵向'}\n`;
-      if (s.marginTop !== undefined) desc += `上边距: ${s.marginTop}pt\n`;
-      if (s.marginBottom !== undefined) desc += `下边距: ${s.marginBottom}pt\n`;
-      if (s.marginLeft !== undefined) desc += `左边距: ${s.marginLeft}pt\n`;
-      if (s.marginRight !== undefined) desc += `右边距: ${s.marginRight}pt\n`;
+      if (s.orientation) desc += ` Orientation: ${s.orientation === 'landscape' ? 'landscape' : 'portrait'}\n`;
+      if (s.marginTop !== undefined) desc += ` Top margin: ${s.marginTop}pt\n`;
+      if (s.marginBottom !== undefined) desc += ` Bottom margin: ${s.marginBottom}pt\n`;
+      if (s.marginLeft !== undefined) desc += ` Left margin: ${s.marginLeft}pt\n`;
+      if (s.marginRight !== undefined) desc += ` Right margin: ${s.marginRight}pt\n`;
 
       return {
         id: uuidv4(),
@@ -499,7 +499,7 @@ export const setPageSetupHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `页面布局设置成功！\n${desc}`,
+            text: ` Page layout set!\n${desc}`,
           },
         ],
       };
@@ -507,7 +507,7 @@ export const setPageSetupHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置页面布局失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the page layout: ${response.error}` }],
         error: response.error,
       };
     }
@@ -516,14 +516,14 @@ export const setPageSetupHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置页面布局出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the page layout: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有格式化相关的Tools
+ * Export all formatting Tools
  */
 export const formatTools: RegisteredTool[] = [
   { definition: applyStyleDefinition, handler: applyStyleHandler },

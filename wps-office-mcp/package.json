@@ -1,7 +1,7 @@
 {
   "name": "wps-office-mcp",
   "version": "1.0.0",
-  "description": "MCP Server for WPS Office - 让AI操控WPS就像老王操控键盘一样丝滑",
+  "description": "MCP Server for WPS Office - lets AI control WPS",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -24,7 +24,7 @@
     "ai",
     "automation"
   ],
-  "author": "钱七 & 老王团队",
+  "author": "lc2panda and contributors",
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",

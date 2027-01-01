@@ -1,19 +1,19 @@
 /**
- * Input: 运行环境与启动参数
- * Output: MCP Server 导出与启动日志
- * Pos: MCP 服务入口模块。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * WPS Office MCP Server - 入口文件
- * 老王出品，让AI能操控WPS Office
+ * Input: runtime environment and start parameters
+ * Output: MCP Server exports and start logs
+ * Pos: MCP service entry module. If you change this file, update this header and the README in its folder.
+ * WPS Office MCP Server - entry file
+ * Lets AI control WPS Office
  *
- * 启动方式：
- * - 开发模式：npm run dev
- * - 生产模式：npm run build && npm start
+ * How to start:
+ * - Development: npm run dev
+ * - Production: npm run build && npm start
  */
 
 import { createMcpServer } from './server/mcp-server';
 import { log, createChildLogger } from './utils/logger';
 
-// 导出所有模块，方便外部使用
+// Export all modules for external use
 export { WpsMcpServer, createMcpServer } from './server/mcp-server';
 export { ToolRegistry, toolRegistry, registerTool } from './server/tool-registry';
 export { WpsClient, wpsClient } from './client/wps-client';
@@ -23,24 +23,24 @@ export * from './types/tools';
 export * from './types/wps';
 
 /**
- * 主函数 - 程序入口
+ * Main function - program entry
  */
 async function main(): Promise<void> {
   const mainLogger = createChildLogger('Main');
 
   mainLogger.info('='.repeat(50));
   mainLogger.info('WPS Office MCP Server');
-  mainLogger.info('老王出品，必属精品');
+  mainLogger.info('WPS Office MCP Server');
   mainLogger.info('='.repeat(50));
 
-  // 创建服务器实例
+  // Create the server
   const server = createMcpServer({
     name: 'wps-office-mcp',
     version: '1.0.0',
     debug: process.env.DEBUG === 'true',
   });
 
-  // 优雅关闭处理
+  // Graceful shutdown
   const gracefulShutdown = async (signal: string): Promise<void> => {
     mainLogger.info(`Received ${signal}, shutting down gracefully...`);
 
@@ -54,11 +54,11 @@ async function main(): Promise<void> {
     }
   };
 
-  // 监听进程信号
+  // Listen for process signals
   process.on('SIGINT', () => gracefulShutdown('SIGINT'));
   process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
 
-  // 未捕获异常处理
+  // Handle uncaught exceptions
   process.on('uncaughtException', (error) => {
     mainLogger.error('Uncaught exception', error);
     process.exit(1);
@@ -70,15 +70,15 @@ async function main(): Promise<void> {
   });
 
   try {
-    // 启动服务器
+    // Start the server
     await server.start();
 
     const status = server.getStatus();
     mainLogger.info('Server is running', status);
     mainLogger.info('Waiting for MCP client connection...');
 
-    // 服务器会一直运行，等待MCP客户端连接
-    // stdio传输层会保持进程活跃
+    // The server keeps running and waits for an MCP client
+    // stdio transport keeps the process alive
 
   } catch (error) {
     mainLogger.error('Failed to start server', error);
@@ -86,7 +86,7 @@ async function main(): Promise<void> {
   }
 }
 
-// 如果是直接运行而不是被导入，则启动服务器
+// Start the server if run directly rather than imported
 if (require.main === module) {
   main().catch((error) => {
     log.error('Fatal error', error);

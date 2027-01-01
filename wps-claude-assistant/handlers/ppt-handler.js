@@ -1,13 +1,13 @@
 /**
- * Input: PPT 操作参数
- * Output: PPT 操作结果
- * Pos: macOS 加载项 PPT 处理器。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT操作处理器 - Mac版
- * 使用WPS JavaScript API实现PPT操作
- * @author 老王的手下
+ * Input: PPT operation parameters
+ * Output: PPT operation result
+ * Pos: macOS add-in PPT handler. If you change this file, update this header and the README in its folder.
+ * PPT operation handler - Mac
+ * Implements PPT operations with the WPS JavaScript API
+ * @author Laowang's team
  */
 
-// 配色方案（修改前请确认设计规范）
+// Colour schemes (check the design guidelines before changing them)
 var COLOR_SCHEMES = {
     business: { title: 0x2F5496, body: 0x333333 },
     tech: { title: 0x00B0F0, body: 0x404040 },
@@ -16,14 +16,14 @@ var COLOR_SCHEMES = {
 };
 
 /**
- * 获取当前演示文稿信息
+ * Get the current presentation
  */
 function getActivePresentation(params) {
     try {
         var app = Application;
         var pres = app.ActivePresentation;
         if (!pres) {
-            return { success: false, error: '没有打开的演示文稿' };
+            return { success: false, error: 'No presentation is open' };
         }
 
         var slides = [];
@@ -54,7 +54,7 @@ function getActivePresentation(params) {
             }
         };
     } catch (e) {
-        return { success: false, error: '获取演示文稿信息失败: ' + e.message };
+        return { success: false, error: 'Failed to get presentation information: ' + e.message };
     }
 }
 
@@ -67,7 +67,7 @@ function addSlide(params) {
         var app = Application;
         var pres = app.ActivePresentation;
         if (!pres) {
-            return { success: false, error: '没有打开的演示文稿' };
+            return { success: false, error: 'No presentation is open' };
         }
 
         var layouts = { title: 1, title_content: 2, blank: 12, two_column: 3 };
@@ -82,7 +82,7 @@ function addSlide(params) {
 
         return { success: true, data: { slideIndex: position } };
     } catch (e) {
-        return { success: false, error: '添加幻灯片失败: ' + e.message };
+        return { success: false, error: 'Failed to add a slide: ' + e.message };
     }
 }
 
@@ -95,7 +95,7 @@ function addTextBox(params) {
         var app = Application;
         var pres = app.ActivePresentation;
         if (!pres) {
-            return { success: false, error: '没有打开的演示文稿' };
+            return { success: false, error: 'No presentation is open' };
         }
 
         var slideIndex = params.slideIndex || app.ActiveWindow.Selection.SlideRange.SlideIndex;
@@ -119,12 +119,12 @@ function addTextBox(params) {
 
         return { success: true, data: { shapeName: shape.Name } };
     } catch (e) {
-        return { success: false, error: '添加文本框失败: ' + e.message };
+        return { success: false, error: 'Failed to add a text box: ' + e.message };
     }
 }
 
 /**
- * 设置幻灯片标题
+ * Set the slide title
  * @param {Object} params - { slideIndex, title }
  */
 function setSlideTitle(params) {
@@ -132,7 +132,7 @@ function setSlideTitle(params) {
         var app = Application;
         var pres = app.ActivePresentation;
         if (!pres) {
-            return { success: false, error: '没有打开的演示文稿' };
+            return { success: false, error: 'No presentation is open' };
         }
 
         var slide = pres.Slides.Item(params.slideIndex);
@@ -142,12 +142,12 @@ function setSlideTitle(params) {
 
         return { success: true, data: {} };
     } catch (e) {
-        return { success: false, error: '设置幻灯片标题失败: ' + e.message };
+        return { success: false, error: 'Failed to set the slide title: ' + e.message };
     }
 }
 
 /**
- * 统一字体
+ * Use one font
  * @param {Object} params - { fontName }
  */
 function unifyFont(params) {
@@ -155,7 +155,7 @@ function unifyFont(params) {
         var app = Application;
         var pres = app.ActivePresentation;
         if (!pres) {
-            return { success: false, error: '没有打开的演示文稿' };
+            return { success: false, error: 'No presentation is open' };
         }
 
         var fontName = params.fontName || 'Microsoft YaHei';
@@ -176,7 +176,7 @@ function unifyFont(params) {
 
         return { success: true, data: { fontName: fontName, count: count } };
     } catch (e) {
-        return { success: false, error: '统一字体失败: ' + e.message };
+        return { success: false, error: 'Failed to unify fonts: ' + e.message };
     }
 }
 
@@ -189,7 +189,7 @@ function beautifySlide(params) {
         var app = Application;
         var pres = app.ActivePresentation;
         if (!pres) {
-            return { success: false, error: '没有打开的演示文稿' };
+            return { success: false, error: 'No presentation is open' };
         }
 
         var slideIndex = params.slideIndex || app.ActiveWindow.Selection.SlideRange.SlideIndex;
@@ -203,7 +203,7 @@ function beautifySlide(params) {
             try {
                 if (shape.HasTextFrame && shape.TextFrame.HasText) {
                     var textRange = shape.TextFrame.TextRange;
-                    // 字号>=24视为标题，否则为正文
+                    // Font size >= 24 counts as a title, otherwise body text
                     if (textRange.Font.Size >= 24) {
                         textRange.Font.Color.RGB = scheme.title;
                     } else {
@@ -216,12 +216,12 @@ function beautifySlide(params) {
 
         return { success: true, data: { style: params.style || 'business', count: count } };
     } catch (e) {
-        return { success: false, error: '美化幻灯片失败: ' + e.message };
+        return { success: false, error: 'Failed to beautify the slide: ' + e.message };
     }
 }
 
 /**
- * PPT操作路由
+ * PPT operation routing
  */
 function handlePPT(action, params) {
     switch (action) {
@@ -238,11 +238,11 @@ function handlePPT(action, params) {
         case 'beautifySlide':
             return beautifySlide(params);
         default:
-            return { success: false, error: '未知的PPT操作: ' + action };
+            return { success: false, error: 'Unknown PPT operation: ' + action };
     }
 }
 
-// 导出
+// export
 module.exports = {
     handlePPT: handlePPT,
     getActivePresentation: getActivePresentation,

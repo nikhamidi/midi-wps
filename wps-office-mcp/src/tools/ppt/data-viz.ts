@@ -1,17 +1,17 @@
 /**
- * Input: PPT 数据可视化与布局操作参数
- * Output: 数据可视化与布局操作结果
- * Pos: PPT 数据可视化工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT数据可视化Tools - 进度条/仪表盘/迷你图/环形图/布局模块
+ * Input: PPT data visualisation and layout parameters
+ * Output: data visualisation and layout results
+ * Pos: PPT data visualisation tools. If you change this file, update this header and the README in its folder.
+ * PPT data visualisation tools - progress bars, gauges, mini charts, donut charts and layout
  *
- * 包含：
- * - wps_ppt_create_progress_bar: 创建进度条
- * - wps_ppt_create_gauge: 创建仪表盘
- * - wps_ppt_create_mini_charts: 创建迷你图表
- * - wps_ppt_create_donut_chart: 创建环形图
- * - wps_ppt_auto_layout: 自动排版
- * - wps_ppt_smart_distribute: 智能分布
- * - wps_ppt_create_grid: 创建网格布局
+ * Contains:
+ * - wps_ppt_create_progress_bar: Create a progress bar
+ * - wps_ppt_create_gauge: Create a gauge
+ * - wps_ppt_create_mini_charts: create mini charts
+ * - wps_ppt_create_donut_chart: create a donut chart
+ * - wps_ppt_auto_layout: automatic layout
+ * - wps_ppt_smart_distribute: distribute evenly
+ * - wps_ppt_create_grid: Create a grid layout
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -28,34 +28,34 @@ import { WpsAppType } from '../../types/wps';
 // ==================== Data visualisation ====================
 
 /**
- * 创建进度条
- * 在幻灯片中创建可视化进度条
+ * Create a progress bar
+ * Create a progress bar on a slide
  */
 export const createProgressBarDefinition: ToolDefinition = {
   name: 'wps_ppt_create_progress_bar',
-  description: `在幻灯片中创建进度条。
+  description: ` Create a progress bar on a slide.
 
-可以指定进度值和标签文字，生成美观的进度条可视化。
+Takes a progress value and label text, and draws a progress bar.
 
-使用场景：
-- "添加一个80%的进度条"
-- "创建项目完成度进度条"
-- "做一个进度条展示KPI"`,
+Use for:
+- "Add an 80% progress bar"
+- "Create a progress bar for project completion"
+- "Make a progress bar to show a KPI"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       value: {
         type: 'number',
-        description: '进度值（0-100）',
+        description: 'Progress value (0-100)',
       },
       label: {
         type: 'string',
-        description: '可选的标签文字，如 "项目进度"、"完成率"',
+        description: 'Optional label text, such as "Project progress" or "Completion rate""',
       },
     },
     required: ['slideIndex', 'value'],
@@ -89,7 +89,7 @@ export const createProgressBarHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `进度条创建成功！\n幻灯片: 第 ${slideIndex} 页\n进度: ${value}%${label ? `\n标签: ${label}` : ''}`,
+            text: ` Progress bar created!\nSlide: ${slideIndex}\nProgress: ${value}%${label ? `\nLabel: ${label}` : ''}`,
           },
         ],
       };
@@ -97,7 +97,7 @@ export const createProgressBarHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建进度条失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the progress bar: ${response.error}` }],
         error: response.error,
       };
     }
@@ -106,41 +106,41 @@ export const createProgressBarHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建进度条出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the progress bar: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 创建仪表盘
+ * Create a gauge
  * Create a gauge chart on a slide
  */
 export const createGaugeDefinition: ToolDefinition = {
   name: 'wps_ppt_create_gauge',
-  description: `在幻灯片中创建仪表盘图表。
+  description: ` Create a gauge chart on a slide.
 
-用于展示KPI、完成度等数值指标。
+Shows a number such as a KPI or completion rate.
 
-使用场景：
-- "创建一个仪表盘展示得分"
-- "添加速度计样式的图表"
-- "做一个KPI仪表盘"`,
+Use for:
+- "Create a gauge to show the score"
+- "Add a speedometer-style chart"
+- "Make a KPI gauge"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       value: {
         type: 'number',
-        description: '当前值',
+        description: 'Current value',
       },
       max: {
         type: 'number',
-        description: '最大值，默认100',
+        description: 'Maximum value, default 100',
       },
     },
     required: ['slideIndex', 'value'],
@@ -176,7 +176,7 @@ export const createGaugeHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `仪表盘创建成功！\n幻灯片: 第 ${slideIndex} 页\n当前值: ${value}\n最大值: ${maxValue}\n百分比: ${Math.round((value / maxValue) * 100)}%`,
+            text: ` Gauge created!\nSlide: ${slideIndex}\nCurrent value: ${value}\nMaximum: ${maxValue}\nPercentage: ${Math.round((value / maxValue) * 100)}%`,
           },
         ],
       };
@@ -184,7 +184,7 @@ export const createGaugeHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建仪表盘失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the gauge: ${response.error}` }],
         error: response.error,
       };
     }
@@ -193,37 +193,37 @@ export const createGaugeHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建仪表盘出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the gauge: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 创建迷你图表
- * 在幻灯片中创建迷你图表（sparkline风格）
+ * create mini charts
+ * Create mini charts on a slide (sparkline style)
  */
 export const createMiniChartsDefinition: ToolDefinition = {
   name: 'wps_ppt_create_mini_charts',
-  description: `在幻灯片中创建迷你图表。
+  description: ` Create mini charts on a slide.
 
-基于数据数组生成紧凑的sparkline风格图表。
+Draws compact sparkline charts from a data array.
 
-使用场景：
-- "创建一组迷你趋势图"
-- "添加sparkline图表"
-- "用小图表展示数据趋势"`,
+Use for:
+- "Create a set of mini trend charts"
+- "Add a sparkline chart"
+- "Show the data trend with small charts"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       data: {
         type: 'array',
-        description: '数据数组，如 [{label:"Q1",values:[10,20,30]},{label:"Q2",values:[15,25,35]}]',
+        description: 'Data array, such as [{label:"Q1",values:[10,20,30]},{label:"Q2",values:[15,25,35]}]',
         items: { type: 'object' },
       },
     },
@@ -257,7 +257,7 @@ export const createMiniChartsHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `迷你图表创建成功！\n幻灯片: 第 ${slideIndex} 页\n图表数量: ${response.data.chartCount} 个\n数据组数: ${data.length}`,
+            text: ` Mini charts created!\nSlide: ${slideIndex}\nCharts: ${response.data.chartCount}\nData groups: ${data.length}`,
           },
         ],
       };
@@ -265,7 +265,7 @@ export const createMiniChartsHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建迷你图表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the mini charts: ${response.error}` }],
         error: response.error,
       };
     }
@@ -274,37 +274,37 @@ export const createMiniChartsHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建迷你图表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the mini charts: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 创建环形图
- * 在幻灯片中创建环形图（Donut Chart）
+ * create a donut chart
+ * Create a donut chart on a slide
  */
 export const createDonutChartDefinition: ToolDefinition = {
   name: 'wps_ppt_create_donut_chart',
-  description: `在幻灯片中创建环形图。
+  description: ` Create a donut chart on a slide.
 
-用于展示占比、分布等数据。
+Shows shares, distribution and similar data.
 
-使用场景：
-- "创建一个环形图展示市场份额"
-- "做一个甜甜圈图表"
-- "用环形图展示各部门占比"`,
+Use for:
+- "Create a donut chart of market share"
+- "Make a donut chart"
+- "Show the share of each department in a donut chart"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       data: {
         type: 'array',
-        description: '数据数组，如 [{label:"产品A",value:40},{label:"产品B",value:30},{label:"其他",value:30}]',
+        description: 'Data array, such as [{label:"Product A",value:40},{label:"Product B",value:30},{label:"Other",value:30}]',
         items: { type: 'object' },
       },
     },
@@ -338,7 +338,7 @@ export const createDonutChartHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `环形图创建成功！\n幻灯片: 第 ${slideIndex} 页\n数据项: ${data.length} 个`,
+            text: ` Donut chart created!\nSlide: ${slideIndex}\nItems: ${data.length}`,
           },
         ],
       };
@@ -346,7 +346,7 @@ export const createDonutChartHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建环形图失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the donut chart: ${response.error}` }],
         error: response.error,
       };
     }
@@ -355,35 +355,35 @@ export const createDonutChartHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建环形图出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the donut chart: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 布局操作 ====================
+// ==================== Layout ====================
 
 /**
- * 自动排版
- * 智能调整幻灯片中所有元素的布局
+ * automatic layout
+ * Adjust the layout of all elements on a slide
  */
 export const autoLayoutDefinition: ToolDefinition = {
   name: 'wps_ppt_auto_layout',
-  description: `自动调整幻灯片中所有元素的布局。
+  description: ` Automatically arrange all elements on a slide.
 
-智能分析元素位置和大小，自动优化排版。
+Analyses the position and size of elements and improves the layout.
 
-使用场景：
-- "自动排版这一页"
-- "整理一下布局"
-- "让元素自动对齐排列"`,
+Use for:
+- "Arrange this slide automatically"
+- "Tidy up the layout"
+- "Align the elements automatically"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
     },
     required: ['slideIndex'],
@@ -415,7 +415,7 @@ export const autoLayoutHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `自动排版完成！\n幻灯片: 第 ${slideIndex} 页${response.data?.adjustedCount ? `\n调整元素: ${response.data.adjustedCount} 个` : ''}`,
+            text: ` Automatic layout done!\nSlide: ${slideIndex}${response.data?.adjustedCount ? `\nElements adjusted: ${response.data.adjustedCount}` : ''}`,
           },
         ],
       };
@@ -423,7 +423,7 @@ export const autoLayoutHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `自动排版失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Automatic layout failed: ${response.error}` }],
         error: response.error,
       };
     }
@@ -432,37 +432,37 @@ export const autoLayoutHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `自动排版出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Automatic layout error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 智能分布
+ * distribute evenly
  * Distribute the given shapes evenly
  */
 export const smartDistributeDefinition: ToolDefinition = {
   name: 'wps_ppt_smart_distribute',
-  description: `将指定形状进行等距分布排列。
+  description: ` Distribute the given shapes evenly.
 
-自动计算间距，让选中的形状均匀分布。
+Calculates the spacing so the shapes are evenly spread.
 
-使用场景：
-- "让这些形状等距排列"
-- "均匀分布选中的对象"
-- "智能排列这些元素"`,
+Use for:
+- "Space these shapes evenly"
+- "Distribute the selected objects evenly"
+- "Arrange these elements"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndices: {
         type: 'array',
-        description: '要分布的形状索引数组，如 [1,2,3,4]',
+        description: 'Array of shape indexes to distribute, such as [1,2,3,4]',
         items: { type: 'number' },
       },
     },
@@ -495,7 +495,7 @@ export const smartDistributeHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `智能分布完成！\n幻灯片: 第 ${slideIndex} 页\n处理形状: ${shapeIndices.length} 个 (索引: ${shapeIndices.join(', ')})`,
+            text: ` Shapes distributed!\nSlide: ${slideIndex}\nShapes: ${shapeIndices.length} (indexes: ${shapeIndices.join(', ')})`,
           },
         ],
       };
@@ -503,7 +503,7 @@ export const smartDistributeHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `智能分布失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to distribute the shapes: ${response.error}` }],
         error: response.error,
       };
     }
@@ -512,41 +512,41 @@ export const smartDistributeHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `智能分布出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error distributing the shapes: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 创建网格布局
- * 在幻灯片中创建网格布局结构
+ * Create a grid layout
+ * Create a grid layout on a slide
  */
 export const createGridDefinition: ToolDefinition = {
   name: 'wps_ppt_create_grid',
-  description: `在幻灯片中创建网格布局。
+  description: ` Create a grid layout on a slide.
 
-按行列数自动生成均匀分布的网格占位区域。
+Creates evenly spaced grid areas from a number of rows and columns.
 
-使用场景：
-- "创建一个2x3的网格布局"
-- "做一个九宫格"
-- "建立4列的网格排版"`,
+Use for:
+- "Create a 2x3 grid layout"
+- "Make a 3x3 grid"
+- "Set up a 4-column grid"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       rows: {
         type: 'number',
-        description: '行数',
+        description: 'Rows',
       },
       cols: {
         type: 'number',
-        description: '列数',
+        description: 'Columns',
       },
     },
     required: ['slideIndex', 'rows', 'cols'],
@@ -580,7 +580,7 @@ export const createGridHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `网格布局创建成功！\n幻灯片: 第 ${slideIndex} 页\n布局: ${rows} 行 x ${cols} 列\n单元格: ${rows * cols} 个`,
+            text: ` Grid layout created!\nSlide: ${slideIndex}\nLayout: ${rows} rows x ${cols} columns\nCells: ${rows * cols}`,
           },
         ],
       };
@@ -588,7 +588,7 @@ export const createGridHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建网格布局失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the grid layout: ${response.error}` }],
         error: response.error,
       };
     }
@@ -597,14 +597,14 @@ export const createGridHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建网格布局出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the grid layout: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有数据可视化与布局Tools
+ * Export all data visualisation and layout Tools
  */
 export const dataVizTools: RegisteredTool[] = [
   // Data visualisation
@@ -612,7 +612,7 @@ export const dataVizTools: RegisteredTool[] = [
   { definition: createGaugeDefinition, handler: createGaugeHandler },
   { definition: createMiniChartsDefinition, handler: createMiniChartsHandler },
   { definition: createDonutChartDefinition, handler: createDonutChartHandler },
-  // 布局操作
+  // Layout
   { definition: autoLayoutDefinition, handler: autoLayoutHandler },
   { definition: smartDistributeDefinition, handler: smartDistributeHandler },
   { definition: createGridDefinition, handler: createGridHandler },

@@ -1,10 +1,10 @@
 /**
- * Input: MCP 协议请求
- * Output: Tool 调用响应
- * Pos: MCP Server 核心实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * MCP Server实现 - 老王的MCP协议实现
- * 这是整个系统的核心，处理MCP协议通信
- * 基于stdio传输，Claude Desktop就是这么连的
+ * Input: MCP protocol requests
+ * Output: Tool call responses
+ * Pos: MCP Server core implementation. If you change this file, update this header and the README in its folder.
+ * MCP Server implementation of the MCP protocol
+ * The core of the system, handles MCP protocol communication
+ * Uses the stdio transport, like Claude Desktop
  */
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -29,16 +29,16 @@ const logger = createChildLogger('McpServer');
  * MCP Server configuration
  */
 export interface McpServerConfig {
-  /** 服务器名称 */
+  /** Server name */
   name: string;
-  /** 服务器版本 */
+  /** Server version */
   version: string;
-  /** 是否启用调试模式 */
+  /** Whether debug mode is on */
   debug?: boolean;
 }
 
 /**
- * 默认配置
+ * Default settings
  */
 const DEFAULT_CONFIG: McpServerConfig = {
   name: 'wps-office-mcp',
@@ -47,7 +47,7 @@ const DEFAULT_CONFIG: McpServerConfig = {
 };
 
 /**
- * WPS MCP Server - 核心服务器类
+ * WPS MCP Server - core server class
  */
 export class WpsMcpServer {
   private readonly config: McpServerConfig;
@@ -55,14 +55,14 @@ export class WpsMcpServer {
   private readonly registry: ToolRegistry;
   private isRunning: boolean = false;
 
-  // 跨应用数据缓存 - 解决macOS WPS无法跨应用操作的P0问题
+  // Cross-app data cache - needed because WPS on macOS cannot work across apps
   private static dataCache: Map<string, { data: unknown; timestamp: number; appType: string }> = new Map();
 
   constructor(config?: Partial<McpServerConfig>) {
     this.config = { ...DEFAULT_CONFIG, ...config };
     this.registry = toolRegistry;
 
-    // 创建MCP Server实例
+    // Create the MCP Server
     this.server = new Server(
       {
         name: this.config.name,
@@ -75,7 +75,7 @@ export class WpsMcpServer {
       }
     );
 
-    // 注册请求处理器
+    // Register the request handlers
     this.setupRequestHandlers();
 
     // Error handling
@@ -90,10 +90,10 @@ export class WpsMcpServer {
   }
 
   /**
-   * 设置请求处理器
+   * Set up the request handlers
    */
   private setupRequestHandlers(): void {
-    // 处理 tools/list 请求
+    // Handle tools/list requests
     this.server.setRequestHandler(ListToolsRequestSchema, async () => {
       logger.debug('Handling tools/list request');
 
@@ -110,13 +110,13 @@ export class WpsMcpServer {
       };
     });
 
-    // 处理 tools/call 请求
+    // Handle tools/call requests
     this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const { name, arguments: args } = request.params;
 
       logger.debug('Handling tools/call request', { name, args });
 
-      // 检查Tool是否存在
+      // Check that the tool exists
       if (!this.registry.hasTool(name)) {
         throw new SdkMcpError(
           McpErrorCode.MethodNotFound,
@@ -125,7 +125,7 @@ export class WpsMcpServer {
       }
 
       try {
-        // 创建调用请求并执行
+        // Create the call request and run it
         const callRequest = ToolRegistry.createRequest(name, args || {});
         const result: ToolCallResult = await this.registry.callTool(callRequest);
 
@@ -152,16 +152,16 @@ export class WpsMcpServer {
   }
 
   /**
-   * 注册内置Tools - 一些基础的WPS操作Tool
+   * Register the built-in tools - basic WPS operations: Tool
    */
   registerBuiltinTools(): void {
     logger.info('Registering built-in tools');
 
-    // 连接状态检查Tool
+    // Connection status check Tool
     this.registry.register(
       {
         name: 'wps_check_connection',
-        description: '检查WPS Office连接状态',
+        description: 'Check the WPS Office connection status',
         inputSchema: {
           type: 'object',
           properties: {},
@@ -188,11 +188,11 @@ export class WpsMcpServer {
       }
     );
 
-    // 获取当前文档信息
+    // Get the current document
     this.registry.register(
       {
         name: 'wps_get_active_document',
-        description: '获取当前打开的WPS文字文档信息',
+        description: 'Get information about the open WPS Writer document',
         inputSchema: {
           type: 'object',
           properties: {},
@@ -210,28 +210,28 @@ export class WpsMcpServer {
               type: 'text',
               text: doc
                 ? JSON.stringify(doc)
-                : '没有打开的文档',
+                : 'No document is open',
             },
           ],
         };
       }
     );
 
-    // 在文档中插入文本
+    // Insert text in the document
     this.registry.register(
       {
         name: 'wps_insert_text',
-        description: '在当前文档中插入文本',
+        description: 'Insert text in the current document',
         inputSchema: {
           type: 'object',
           properties: {
             text: {
               type: 'string',
-              description: '要插入的文本内容',
+              description: 'Text to insert',
             },
             position: {
               type: 'number',
-              description: '插入位置（可选，不指定则在光标处插入）',
+              description: 'Insert position (optional, defaults to the cursor)',
             },
           },
           required: ['text'],
@@ -250,18 +250,18 @@ export class WpsMcpServer {
           content: [
             {
               type: 'text',
-              text: success ? '文本插入成功' : '文本插入失败',
+              text: success ? 'Text inserted' : 'Failed to insert text',
             },
           ],
         };
       }
     );
 
-    // 获取当前工作簿信息
+    // Get the current workbook
     this.registry.register(
       {
         name: 'wps_get_active_workbook',
-        description: '获取当前打开的WPS表格工作簿信息',
+        description: 'Get information about the open WPS Spreadsheets workbook',
         inputSchema: {
           type: 'object',
           properties: {},
@@ -279,32 +279,32 @@ export class WpsMcpServer {
               type: 'text',
               text: workbook
                 ? JSON.stringify(workbook)
-                : '没有打开的工作簿',
+                : 'No workbook is open',
             },
           ],
         };
       }
     );
 
-    // 读取单元格值
+    // Read a cell value
     this.registry.register(
       {
         name: 'wps_get_cell_value',
-        description: '读取指定单元格的值',
+        description: 'Read the value of a cell',
         inputSchema: {
           type: 'object',
           properties: {
             sheet: {
               type: 'string',
-              description: '工作表名称或索引',
+              description: 'Worksheet name or index',
             },
             row: {
               type: 'number',
-              description: '行号（从1开始）',
+              description: 'Row number (starting from 1)',
             },
             col: {
               type: 'number',
-              description: '列号（从1开始）',
+              description: 'Column number (starting from 1)',
             },
           },
           required: ['sheet', 'row', 'col'],
@@ -331,29 +331,29 @@ export class WpsMcpServer {
       }
     );
 
-    // 设置单元格值
+    // Set a cell value
     this.registry.register(
       {
         name: 'wps_set_cell_value',
-        description: '设置指定单元格的值',
+        description: 'Set the value of a cell',
         inputSchema: {
           type: 'object',
           properties: {
             sheet: {
               type: 'string',
-              description: '工作表名称或索引',
+              description: 'Worksheet name or index',
             },
             row: {
               type: 'number',
-              description: '行号（从1开始）',
+              description: 'Row number (starting from 1)',
             },
             col: {
               type: 'number',
-              description: '列号（从1开始）',
+              description: 'Column number (starting from 1)',
             },
             value: {
               type: 'string',
-              description: '要设置的值',
+              description: 'Value to set',
             },
           },
           required: ['sheet', 'row', 'col', 'value'],
@@ -374,18 +374,18 @@ export class WpsMcpServer {
           content: [
             {
               type: 'text',
-              text: success ? '单元格值设置成功' : '单元格值设置失败',
+              text: success ? 'Cell value set' : 'Failed to set the cell value',
             },
           ],
         };
       }
     );
 
-    // 获取当前演示文稿信息
+    // Get the current presentation
     this.registry.register(
       {
         name: 'wps_get_active_presentation',
-        description: '获取当前打开的WPS演示文稿信息',
+        description: 'Get information about the open WPS presentation',
         inputSchema: {
           type: 'object',
           properties: {},
@@ -403,32 +403,32 @@ export class WpsMcpServer {
               type: 'text',
               text: presentation
                 ? JSON.stringify(presentation)
-                : '没有打开的演示文稿',
+                : 'No presentation is open',
             },
           ],
         };
       }
     );
 
-    // 执行自定义WPS方法
+    // Run a custom WPS method
     this.registry.register(
       {
         name: 'wps_execute_method',
-        description: '执行自定义WPS API方法',
+        description: 'Run a custom WPS API method',
         inputSchema: {
           type: 'object',
           properties: {
             method: {
               type: 'string',
-              description: 'API方法名',
+              description: 'API method name',
             },
             params: {
               type: 'object',
-              description: '方法参数',
+              description: 'Method parameters',
             },
             appType: {
               type: 'string',
-              description: '应用类型：wps（文字）、et（表格）、wpp（演示）',
+              description: 'App type: wps (Writer), et (Spreadsheets), wpp (Presentation)',
               enum: ['wps', 'et', 'wpp'],
             },
           },
@@ -460,29 +460,29 @@ export class WpsMcpServer {
       }
     );
 
-    // ==================== 跨应用数据缓存工具 ====================
-    // 解决macOS WPS加载项无法跨应用操作的P0问题
-    // Excel读取数据 → 缓存到MCP Server → PPT获取缓存 → 创建演示文稿
+    // ==================== Cross-app data cache tools ====================
+    // Needed because the WPS add-in on macOS cannot work across apps
+    // Excel read data → cache in the MCP Server → PPT gets the cache → create a presentation
 
-    // 缓存数据
+    // Cache data
     this.registry.register(
       {
         name: 'wps_cache_data',
-        description: '缓存数据到MCP Server，用于跨应用数据传递。例如：从Excel读取数据后缓存，然后在PPT中使用。',
+        description: 'Cache data in the MCP Server to pass it between apps. For example, read data from Excel, cache it, then use it in PPT.',
         inputSchema: {
           type: 'object',
           properties: {
             key: {
               type: 'string',
-              description: '缓存键名，用于后续获取数据',
+              description: 'Cache key, used to fetch the data later',
             },
             data: {
               type: 'object',
-              description: '要缓存的数据（任意JSON对象）',
+              description: 'Data to cache (any JSON object)',
             },
             appType: {
               type: 'string',
-              description: '数据来源应用类型：et（表格）、wps（文字）、wpp（演示）',
+              description: 'Source app type: et (Spreadsheets), wps (Writer), wpp (Presentation)',
               enum: ['et', 'wps', 'wpp'],
             },
           },
@@ -512,7 +512,7 @@ export class WpsMcpServer {
               text: JSON.stringify({
                 success: true,
                 key,
-                message: `数据已缓存，可在其他应用中通过 wps_get_cached_data 获取`,
+                message: ` Data cached. Other apps can fetch it with wps_get_cached_data `,
                 cacheSize: WpsMcpServer.dataCache.size,
               }),
             },
@@ -521,17 +521,17 @@ export class WpsMcpServer {
       }
     );
 
-    // 获取缓存数据
+    // Get cached data
     this.registry.register(
       {
         name: 'wps_get_cached_data',
-        description: '从MCP Server获取缓存的数据，用于跨应用数据传递。',
+        description: 'Get cached data from the MCP Server, used to pass data between apps.',
         inputSchema: {
           type: 'object',
           properties: {
             key: {
               type: 'string',
-              description: '缓存键名',
+              description: 'Cache key',
             },
           },
           required: ['key'],
@@ -551,7 +551,7 @@ export class WpsMcpServer {
                 type: 'text',
                 text: JSON.stringify({
                   success: false,
-                  error: `缓存键 "${key}" 不存在`,
+                  error: ` Cache key "${key}" does not exist `,
                   availableKeys: Array.from(WpsMcpServer.dataCache.keys()),
                 }),
               },
@@ -580,11 +580,11 @@ export class WpsMcpServer {
       }
     );
 
-    // 列出所有缓存
+    // List all caches
     this.registry.register(
       {
         name: 'wps_list_cache',
-        description: '列出MCP Server中所有缓存的数据键名',
+        description: 'List all cached data keys in the MCP Server',
         inputSchema: {
           type: 'object',
           properties: {},
@@ -616,17 +616,17 @@ export class WpsMcpServer {
       }
     );
 
-    // 清除缓存
+    // Clear the cache
     this.registry.register(
       {
         name: 'wps_clear_cache',
-        description: '清除MCP Server中的缓存数据',
+        description: 'Clear cached data in the MCP Server',
         inputSchema: {
           type: 'object',
           properties: {
             key: {
               type: 'string',
-              description: '要清除的缓存键名，不指定则清除所有缓存',
+              description: 'Cache key to clear. Leave out to clear everything',
             },
           },
         },
@@ -647,7 +647,7 @@ export class WpsMcpServer {
                 type: 'text',
                 text: JSON.stringify({
                   success: true,
-                  message: deleted ? `缓存 "${key}" 已清除` : `缓存 "${key}" 不存在`,
+                  message: deleted ? ` Cache "${key}" cleared` : `Cache "${key}" does not exist `,
                 }),
               },
             ],
@@ -665,7 +665,7 @@ export class WpsMcpServer {
                 type: 'text',
                 text: JSON.stringify({
                   success: true,
-                  message: `已清除所有缓存，共 ${count} 条`,
+                  message: ` All caches cleared, ${count} in total `,
                 }),
               },
             ],
@@ -678,7 +678,7 @@ export class WpsMcpServer {
   }
 
   /**
-   * 启动服务器
+   * Start the server
    */
   async start(): Promise<void> {
     if (this.isRunning) {
@@ -688,17 +688,17 @@ export class WpsMcpServer {
 
     logger.info('Starting MCP Server...');
 
-    // 注册内置Tools
+    // Register the built-in Tools
     this.registerBuiltinTools();
 
-    // 注册Excel、Word、PPT专业Tools - 这才是老王的核心功能
+    // Register the Excel, Word and PPT tools - the core features
     this.registry.registerAll(allTools);
     logger.info(`Registered ${allTools.length} professional tools (Excel/Word/PPT)`);
 
-    // 创建stdio传输层
+    // Create the stdio transport
     const transport = new StdioServerTransport();
 
-    // 连接传输层
+    // Connect the transport
     await this.server.connect(transport);
 
     this.isRunning = true;
@@ -706,7 +706,7 @@ export class WpsMcpServer {
   }
 
   /**
-   * 停止服务器
+   * Stop the server
    */
   async stop(): Promise<void> {
     if (!this.isRunning) {
@@ -723,7 +723,7 @@ export class WpsMcpServer {
   }
 
   /**
-   * 获取服务器状态
+   * Get the server status
    */
   getStatus(): { running: boolean; toolCount: number } {
     return {
@@ -733,7 +733,7 @@ export class WpsMcpServer {
   }
 }
 
-// 导出单例创建函数
+// Export a factory function for the singleton
 export const createMcpServer = (
   config?: Partial<McpServerConfig>
 ): WpsMcpServer => {

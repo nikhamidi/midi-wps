@@ -1,21 +1,21 @@
 ﻿# Input: The user runs the install command
-# Output: WPS Claude 加载项安装 + MCP Server 构建
-# Pos: Windows 手动安装入口脚本
+# Output: WPS Claude add-in installed + MCP Server built
+# Pos: Windows manual installer entry script
 # If you change this file, update this header and the README in its folder.
 # ============================================================================
-# WPS-Claude-Skills 安装脚本 (Windows PowerShell)
+# WPS-Claude-Skills install script (Windows PowerShell)
 # ============================================================================
-# 作者：老王 (隔壁老王团队 DevOps - 张大牛)
+# Original author: Laowang and team)
 #
-# 艹，这个SB脚本负责把整个项目环境搭建起来
-# 包括检查Node.js、npm、编译TypeScript、复制加载项到WPS目录
+# Sets up the whole project environment
+# Checks Node.js and npm, compiles TypeScript and copies the add-in to the WPS folder
 #
-# 用法：以管理员身份运行 PowerShell，执行 .\scripts\install.ps1
+# Usage: run PowerShell as administrator, then run .\scripts\install.ps1
 #
-# 参数：
-#   -SkipNodeCheck  跳过Node.js版本检查（你确定你知道自己在干嘛？）
-#   -SkipWpsCheck   跳过WPS安装检查（没WPS你装个锤子）
-#   -Dev            开发模式（创建符号链接而不是复制文件）
+# Parameters:
+#   -SkipNodeCheck  skip the Node.js version check
+#   -SkipWpsCheck   skip the WPS installation check
+#   -Dev            development mode (create symlinks instead of copying files)
 # ============================================================================
 
 #Requires -Version 5.1
@@ -27,8 +27,8 @@ param(
 )
 
 # ============================================================================
-# 老王专用颜色输出函数
-# 艹，Windows的控制台颜色真TM难搞
+# Colour output functions
+# Windows console colours need explicit handling
 # ============================================================================
 function Write-ColorOutput {
     param(
@@ -39,30 +39,30 @@ function Write-ColorOutput {
 }
 
 function Write-Success { Write-ColorOutput $args[0] "Green" }
-function Write-Warn { Write-ColorOutput $args[0] "Yellow" }  # 改名避免和系统冲突
-function Write-Err { Write-ColorOutput $args[0] "Red" }       # 改名避免和系统冲突
+function Write-Warn { Write-ColorOutput $args[0] "Yellow" }  # renamed to avoid a clash with the system name
+function Write-Err { Write-ColorOutput $args[0] "Red" }       # renamed to avoid a clash with the system name
 function Write-Info { Write-ColorOutput $args[0] "Cyan" }
 
 # ============================================================================
-# 打印老王风格的 Banner
-# 虽然花里胡哨，但用户体验还是要有的嘛
+# Print the Banner
+# Shown at the start of the installation
 # ============================================================================
 function Show-Banner {
     Write-Host ""
     Write-Host "╔═══════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
     Write-Host "║                                                           ║" -ForegroundColor Cyan
-    Write-Host "║         WPS-Claude-Skills 安装程序 v1.0                   ║" -ForegroundColor Cyan
+    Write-Host "║         WPS-Claude-Skills Installer v1.0                   ║" -ForegroundColor Cyan
     Write-Host "║                                                           ║" -ForegroundColor Cyan
-    Write-Host "║         让 WPS Office 说人话的智能助手                    ║" -ForegroundColor Cyan
-    Write-Host "║         (老王出品，必属精品，不接受反驳)                  ║" -ForegroundColor Cyan
+    Write-Host "║         Natural-language assistant for WPS Office                    ║" -ForegroundColor Cyan
+    Write-Host "║         ( based on wps-skills by lc2panda)                  ║" -ForegroundColor Cyan
     Write-Host "║                                                           ║" -ForegroundColor Cyan
     Write-Host "╚═══════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     Write-Host ""
 }
 
 # ============================================================================
-# 获取项目根目录
-# 这个函数用来定位项目根目录，别TM瞎改路径
+# Get the project root
+# Finds the project root. Do not change the paths here
 # ============================================================================
 function Get-ProjectRoot {
     $scriptPath = $PSScriptRoot
@@ -70,76 +70,76 @@ function Get-ProjectRoot {
 }
 
 # ============================================================================
-# 检查 Node.js 版本
-# 没有Node.js >= 18.0.0，你玩个锤子？
+# Check the Node.js version
+# Node.js >= 18.0.0 is required
 # ============================================================================
 function Test-NodeVersion {
-    Write-Info ">>> 检查 Node.js 版本..."
+    Write-Info ">>> Check the Node.js version..."
 
     try {
         $nodeVersion = node --version 2>$null
         if (-not $nodeVersion) {
-            throw "Node.js 未安装"
+            throw "Node.js is not installed"
         }
 
-        # 提取版本号 (去掉 v 前缀)
+        # Get the version number (without the v prefix)
         $version = $nodeVersion.TrimStart('v')
         $majorVersion = [int]($version.Split('.')[0])
 
         if ($majorVersion -lt 18) {
-            Write-Err "✗ 艹！Node.js 版本过低: $nodeVersion"
-            Write-Err "  需要 Node.js >= 18.0.0，你这版本太老了，升级去！"
-            Write-Info "  下载地址: https://nodejs.org"
+            Write-Err "✗ Node.js version is too old: $nodeVersion"
+            Write-Err "  Node.js >= 18.0.0 is required, please upgrade"
+            Write-Info "  Download: https://nodejs.org"
             return $false
         }
 
-        Write-Success "✓ Node.js 版本: $nodeVersion (这个可以)"
+        Write-Success "✓ Node.js version: $nodeVersion (OK)"
         return $true
     }
     catch {
-        Write-Err "✗ Node.js 未安装或无法访问"
-        Write-Info "  请从 https://nodejs.org 下载安装 Node.js 18+ 版本"
-        Write-Info "  没有Node.js你让老子怎么帮你编译TypeScript？"
+        Write-Err "✗ Node.js is not installed or cannot be reached"
+        Write-Info "  Please install Node.js 18+ from https://nodejs.org"
+        Write-Info "  Node.js is needed to compile TypeScript"
         return $false
     }
 }
 
 # ============================================================================
-# 检查 npm 是否可用
-# npm都没有，你装的什么野鸡Node.js？
+# Check whether npm is available
+# npm is missing, so the Node.js installation is incomplete
 # ============================================================================
 function Test-NpmAvailable {
-    Write-Info ">>> 检查 npm 是否可用..."
+    Write-Info ">>> Check whether npm is available..."
 
     try {
         $npmVersion = npm --version 2>$null
         if (-not $npmVersion) {
-            throw "npm 未安装"
+            throw "npm is not installed"
         }
 
-        Write-Success "✓ npm 版本: $npmVersion"
+        Write-Success "✓ npm version: $npmVersion"
         return $true
     }
     catch {
-        Write-Err "✗ npm 未安装或无法访问"
-        Write-Err "  你这Node.js装的有问题啊，npm都没有？"
+        Write-Err "✗ npm is not installed or cannot be reached"
+        Write-Err "  npm was not found, check your Node.js installation"
         return $false
     }
 }
 
 # ============================================================================
-# 检查 WPS Office 是否安装
-# 没WPS你装这个加载项干嘛？给空气用？
+# Check whether WPS Office is installed
+# The add-in needs WPS to work
 # ============================================================================
 function Test-WpsInstallation {
-    Write-Info ">>> 检查 WPS Office 安装..."
+    Write-Info ">>> Checking for WPS Office..."
 
-    # WPS 可能的安装路径，这些憨批路径要全都检查一遍
+    # WPS possible install paths, all of them are checked
     $wpsPaths = @(
         "${env:ProgramFiles}\Kingsoft\WPS Office\ksolaunch.exe",
         "${env:ProgramFiles(x86)}\Kingsoft\WPS Office\ksolaunch.exe",
         "${env:LOCALAPPDATA}\Kingsoft\WPS Office\ksolaunch.exe",
-        # 新版WPS可能在这些路径
+        # Newer WPS versions may use these paths
         "${env:ProgramFiles}\Kingsoft\WPS Office\office6\wps.exe",
         "${env:ProgramFiles(x86)}\Kingsoft\WPS Office\office6\wps.exe"
     )
@@ -151,7 +151,7 @@ function Test-WpsInstallation {
         }
     }
 
-    # 尝试从注册表获取，这是老王的骚操作
+    # Also try the registry
     try {
         $regPaths = @(
             "HKLM:\SOFTWARE\Kingsoft\Office",
@@ -169,57 +169,57 @@ function Test-WpsInstallation {
     }
     catch {}
 
-    Write-Warn "⚠ 未检测到 WPS Office 安装"
-    Write-Warn "  请确保已安装 WPS Office 2019 或更高版本"
-    Write-Info "  下载地址: https://www.wps.cn"
-    Write-Warn "  没有WPS你装这个加载项给谁用？"
+    Write-Warn "⚠ WPS Office was not found"
+    Write-Warn "  Make sure WPS Office 2019 or later is installed"
+    Write-Info "  Download: https://www.wps.cn"
+    Write-Warn "  The add-in needs WPS Office to work"
     return $false
 }
 
 # ============================================================================
-# 安装 MCP Server 依赖并编译 TypeScript
-# 这一步是核心，编译不过老子把键盘都给你砸了
+# Install the MCP Server dependencies and compile TypeScript
+# This is the key step
 # ============================================================================
 function Install-McpServerDependencies {
     $projectRoot = Get-ProjectRoot
     $mcpPath = Join-Path $projectRoot "wps-office-mcp"
 
-    Write-Info ">>> 安装 MCP Server 依赖..."
+    Write-Info ">>> Installing MCP Server dependencies..."
 
     if (-not (Test-Path $mcpPath)) {
-        Write-Err "✗ MCP Server 目录不存在: $mcpPath"
-        Write-Err "  你TM把项目文件删了？"
+        Write-Err "✗ MCP Server folder does not exist: $mcpPath"
+        Write-Err "  The project files are missing"
         return $false
     }
 
     Push-Location $mcpPath
     try {
-        # 第一步：npm install
-        Write-Info "  执行 npm install..."
+        # Step 1: npm install
+        Write-Info "  Run npm install..."
         $result = npm install 2>&1
         if ($LASTEXITCODE -ne 0) {
-            Write-Err "✗ npm install 失败，这憨批依赖出问题了"
+            Write-Err "✗ npm install failed, there is a dependency problem"
             Write-Err $result
             return $false
         }
-        Write-Success "✓ MCP Server 依赖安装完成"
+        Write-Success "✓ MCP Server dependencies installed"
 
-        # 第二步：编译 TypeScript
-        Write-Info "  编译 TypeScript..."
+        # Step 2: compile TypeScript
+        Write-Info "  Compiling TypeScript..."
         $result = npm run build 2>&1
         if ($LASTEXITCODE -ne 0) {
-            Write-Err "✗ TypeScript 编译失败"
-            Write-Err "  艹，编译都过不了，你写的什么SB代码？"
+            Write-Err "✗ TypeScript compilation failed"
+            Write-Err "  Fix the compile errors above and try again"
             Write-Err $result
             return $false
         }
-        Write-Success "✓ TypeScript 编译完成"
+        Write-Success "✓ TypeScript compiled"
 
         return $true
     }
     catch {
-        Write-Err "✗ 安装过程出错: $_"
-        Write-Err "  这什么憨批错误，老子从来没见过"
+        Write-Err "✗ Error during installation: $_"
+        Write-Err "  Unexpected error"
         return $false
     }
     finally {
@@ -228,65 +228,65 @@ function Install-McpServerDependencies {
 }
 
 # ============================================================================
-# 复制 WPS 加载项到 WPS 加载项目录，并创建 publish.xml 注册文件
-# Windows路径: %APPDATA%\kingsoft\wps\jsaddons\wps-claude-addon_\
+# Copy the WPS add-in to the WPS add-in folder and create publish.xml
+# Windows path: %APPDATA%\kingsoft\wps\jsaddons\wps-claude-addon_\
 # ============================================================================
 function Copy-WpsAddon {
     $projectRoot = Get-ProjectRoot
     $addonSource = Join-Path $projectRoot "wps-claude-addon"
 
-    Write-Info ">>> 复制 WPS 加载项到 WPS 目录..."
+    Write-Info ">>> Copying the WPS add-in to the WPS folder..."
 
     if (-not (Test-Path $addonSource)) {
-        Write-Err "✗ WPS 加载项源目录不存在: $addonSource"
-        Write-Err "  你把加载项目录删了？脑子被门夹了？"
+        Write-Err "✗ WPS add-in source folder does not exist: $addonSource"
+        Write-Err "  The add-in folder is missing from the project"
         return $false
     }
 
-    # WPS 加载项目标目录 (Windows)
-    # 注意这个路径，老王查了半天WPS文档才找到的
+    # WPS add-in target folder (Windows)
+    # This path comes from the WPS documentation
     $wpsAddonsPath = Join-Path $env:APPDATA "kingsoft\wps\jsaddons"
     $addonTarget = Join-Path $wpsAddonsPath "wps-claude-addon_"
 
-    # 创建目标目录（如果不存在）
+    # Create the target folder if it does not exist
     if (-not (Test-Path $wpsAddonsPath)) {
-        Write-Info "  创建 WPS 加载项目录: $wpsAddonsPath"
+        Write-Info "  Creating the WPS add-in folder: $wpsAddonsPath"
         New-Item -ItemType Directory -Path $wpsAddonsPath -Force | Out-Null
     }
 
-    # 如果目标已存在，先删除（避免残留文件搞事情）
+    # Remove an existing target first, so no old files are left
     if (Test-Path $addonTarget) {
-        Write-Info "  删除旧版本加载项..."
+        Write-Info "  Removing the old add-in..."
         Remove-Item -Path $addonTarget -Recurse -Force
     }
 
     try {
         if ($Dev) {
-            # 开发模式：创建符号链接（方便调试，改了源文件立即生效）
-            Write-Info "  开发模式：创建符号链接..."
-            # Windows创建目录符号链接需要管理员权限
+            # Development mode: create a symlink (source changes take effect at once)
+            Write-Info "  Development mode: creating a symlink..."
+            # Windows needs administrator rights to create a directory symlink
             $null = cmd /c mklink /D "`"$addonTarget`"" "`"$addonSource`"" 2>&1
             if ($LASTEXITCODE -ne 0) {
-                Write-Warn "  符号链接创建失败，可能需要管理员权限"
-                Write-Info "  降级为复制模式..."
+                Write-Warn "  Could not create the symlink, administrator rights may be needed"
+                Write-Info "  Falling back to copy mode..."
                 Copy-Item -Path $addonSource -Destination $addonTarget -Recurse -Force
             } else {
-                Write-Success "✓ 已创建符号链接: $addonTarget -> $addonSource"
+                Write-Success "✓ Symlink created: $addonTarget -> $addonSource"
             }
         }
         else {
-            # 正常模式：复制整个目录
-            Write-Info "  复制加载项文件..."
+            # Normal mode: copy the whole folder
+            Write-Info "  Copying add-in files..."
             Copy-Item -Path $addonSource -Destination $addonTarget -Recurse -Force
-            Write-Success "✓ WPS 加载项已复制到: $addonTarget"
+            Write-Success "✓ WPS add-in copied to: $addonTarget"
         }
 
-        # 显示复制的文件数量，让用户安心
+        # Show how many files were copied
         $fileCount = (Get-ChildItem -Path $addonTarget -Recurse -File).Count
-        Write-Info "  共复制 $fileCount 个文件"
+        Write-Info "  $fileCount files copied"
 
-        # 创建/更新 publish.xml 注册文件 (Issue #9)
-        # WPS JS 插件加载器依赖此文件扫描并加载插件
+        # Create or update publish.xml (Issue #9)
+        # WPS JS add-in loader uses this file to find and load add-ins
         $publishXmlPath = Join-Path $wpsAddonsPath "publish.xml"
         $publishContent = @'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -295,28 +295,28 @@ function Copy-WpsAddon {
 </jsplugins>
 '@
         $publishContent | Out-File -FilePath $publishXmlPath -Encoding utf8
-        Write-Success "✓ publish.xml 已创建: $publishXmlPath"
+        Write-Success "✓ publish.xml created: $publishXmlPath"
 
         return $true
     }
     catch {
-        Write-Err "✗ 复制加载项失败: $_"
-        Write-Err "  这什么鬼？复制文件都能失败？"
+        Write-Err "✗ Failed to copy the add-in: $_"
+        Write-Err "  The files could not be copied"
         return $false
     }
 }
 
 # ============================================================================
-# 生成 Claude Code MCP 配置示例
-# 告诉用户怎么配置Claude Code，省得他们来烦老子
+# Generate an example Claude Code MCP configuration
+# Tells the user how to configure Claude Code
 # ============================================================================
 function New-ClaudeConfig {
     $projectRoot = Get-ProjectRoot
     $mcpDistPath = Join-Path $projectRoot "wps-office-mcp\dist\index.js"
 
-    Write-Info ">>> 生成 Claude Code 配置..."
+    Write-Info ">>> Generating the Claude Code configuration..."
 
-    # 把Windows路径转成正斜杠，给Claude Code用
+    # Convert the Windows path to forward slashes for Claude Code
     $mcpDistPathFormatted = $mcpDistPath.Replace('\', '/')
 
     $claudeConfig = @{
@@ -334,54 +334,54 @@ function New-ClaudeConfig {
     $configJson = $claudeConfig | ConvertTo-Json -Depth 4
 
     Write-Host ""
-    Write-Success "✓ Claude Code MCP 配置示例:"
+    Write-Success "✓ Claude Code MCP example configuration:"
     Write-Host ""
     Write-Host $configJson -ForegroundColor Yellow
     Write-Host ""
-    Write-Info "  请将上述配置添加到 ~/.claude/settings.json 或者项目根目录的 .mcp.json"
-    Write-Info "  不会配置？去看README.md，老王都写好了！"
+    Write-Info "  Add the configuration above to the project root .mcp.json"
+    Write-Info "  See README.md for configuration help"
 
     return $true
 }
 
 # ============================================================================
-# 显示安装完成信息和使用说明
-# 告诉用户下一步该干嘛，省得他们抓瞎
+# Show the completion message and usage
+# Tells the user what to do next
 # ============================================================================
 function Show-CompletionMessage {
     Write-Host ""
     Write-Host "═══════════════════════════════════════════════════════════" -ForegroundColor Green
-    Write-Success "   安装完成！老王出品，必属精品！"
+    Write-Success "   Installation complete!"
     Write-Host "═══════════════════════════════════════════════════════════" -ForegroundColor Green
     Write-Host ""
 
-    Write-Info "下一步操作："
-    Write-Host "  1. 重启 WPS Office（必须重启才能加载新的加载项）" -ForegroundColor White
-    Write-Host "  2. 配置 Claude Code（参考上方配置示例）" -ForegroundColor White
-    Write-Host "  3. 启动 MCP Server（开发时用）:" -ForegroundColor White
+    Write-Info "Next steps:"
+    Write-Host "  1. Restart WPS Office (required to load the new add-in)" -ForegroundColor White
+    Write-Host "  2. Configure Claude Code (see the example above)" -ForegroundColor White
+    Write-Host "  3. Start the MCP Server (for development):" -ForegroundColor White
     Write-Host "       cd wps-office-mcp && npm start" -ForegroundColor Yellow
-    Write-Host "  4. 在 Claude Code 中使用:" -ForegroundColor White
-    Write-Host "       /wps-excel 帮我写个求和公式" -ForegroundColor Yellow
+    Write-Host "  4. Use it in Claude Code:" -ForegroundColor White
+    Write-Host "       /wps-excel write me a sum formula" -ForegroundColor Yellow
     Write-Host ""
 
-    Write-Info "遇到问题？"
-    Write-Host "  - 检查WPS是否正确安装并重启" -ForegroundColor White
-    Write-Host "  - 检查Node.js版本是否 >= 18.0.0" -ForegroundColor White
-    Write-Host "  - 查看项目README.md获取更多帮助" -ForegroundColor White
-    Write-Host "  - 实在不行？找老王，但老王可能会骂你（开玩笑的）" -ForegroundColor White
+    Write-Info "Having problems?"
+    Write-Host "  - Check that WPS is installed correctly and restart it" -ForegroundColor White
+    Write-Host "  - Check that the Node.js version is >= 18.0.0" -ForegroundColor White
+    Write-Host "  - See the project README.md for more help" -ForegroundColor White
+    Write-Host "  - Open an issue in the project repository" -ForegroundColor White
     Write-Host ""
 }
 
 # ============================================================================
-# 主安装流程
-# 把上面所有步骤串起来，一步一步执行
+# Main installation flow
+# Runs all the steps above in order
 # ============================================================================
 function Start-Installation {
     Show-Banner
 
     $allPassed = $true
 
-    # ========== 第一步：检查 Node.js 和 npm ==========
+    # ========== Step 1: check Node.js and npm ==========
     if (-not $SkipNodeCheck) {
         if (-not (Test-NodeVersion)) {
             $allPassed = $false
@@ -391,61 +391,61 @@ function Start-Installation {
         }
     }
     else {
-        Write-Warn ">>> 跳过 Node.js 检查（你最好知道自己在干嘛）"
+        Write-Warn ">>> Skipping the Node.js check"
     }
 
-    # ========== 第二步：检查 WPS Office ==========
+    # ========== Step 2: check WPS Office ==========
     if (-not $SkipWpsCheck) {
         if (-not (Test-WpsInstallation)) {
-            # WPS 检查失败不阻止安装，但要警告
-            Write-Warn "  没检测到WPS，但安装会继续"
-            Write-Warn "  安装完记得装WPS，不然加载项没地方用！"
+            # WPS check failure only warns, it does not stop the installation
+            Write-Warn "  WPS was not found, but the installation will continue"
+            Write-Warn "  Install WPS afterwards, the add-in needs it"
         }
     }
     else {
-        Write-Warn ">>> 跳过 WPS 检查"
+        Write-Warn ">>> Skipping the WPS check"
     }
 
-    # ========== 如果基础检查失败，询问是否继续 ==========
+    # ========== If a basic check failed, ask whether to continue ==========
     if (-not $allPassed) {
         Write-Host ""
-        $continue = Read-Host "基础环境检查未通过，是否继续安装? (y/N)"
+        $continue = Read-Host "The environment check did not pass. Continue with the installation? (y/N)"
         if ($continue -ne 'y' -and $continue -ne 'Y') {
-            Write-Err "安装已取消，去把环境配好再来！"
+            Write-Err "Installation cancelled. Fix the environment and try again"
             exit 1
         }
-        Write-Warn "好吧，你坚持继续，出问题别怪老子..."
+        Write-Warn "Continuing anyway..."
     }
 
     Write-Host ""
     Write-Host "═══════════════════════════════════════════════════════════" -ForegroundColor Cyan
-    Write-Info "开始安装依赖和配置..."
+    Write-Info "Installing dependencies and configuration..."
     Write-Host "═══════════════════════════════════════════════════════════" -ForegroundColor Cyan
     Write-Host ""
 
-    # ========== 第三步：安装 MCP Server 依赖并编译 ==========
+    # ========== Step 3: install the MCP Server dependencies and compile ==========
     if (-not (Install-McpServerDependencies)) {
-        Write-Err "MCP Server 依赖安装或编译失败"
-        Write-Err "艹，这一步都过不了，后面也别装了！"
+        Write-Err "MCP Server dependency installation or compilation failed"
+        Write-Err "Stopping here, later steps depend on this one"
         exit 1
     }
 
-    # ========== 第四步：复制 WPS 加载项 ==========
+    # ========== Step 4: copy the WPS add-in ==========
     if (-not (Copy-WpsAddon)) {
-        Write-Err "WPS 加载项复制失败"
-        Write-Err "复制文件都能失败，检查一下权限问题！"
+        Write-Err "WPS add-in copy failed"
+        Write-Err "Could not copy the files, check the folder permissions"
         exit 1
     }
 
-    # ========== 第五步：生成 Claude Code 配置示例 ==========
+    # ========== Step 5: generate an example Claude Code configuration ==========
     New-ClaudeConfig
 
-    # ========== 安装完成 ==========
+    # ========== Installation complete ==========
     Show-CompletionMessage
 }
 
 # ============================================================================
-# 脚本入口
-# 开始执行安装，出了问题别找老子（开玩笑的，有问题提Issue）
+# Script entry point
+# Start the installation. Report problems as an issue
 # ============================================================================
 Start-Installation

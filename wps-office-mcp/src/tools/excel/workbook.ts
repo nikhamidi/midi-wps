@@ -1,7 +1,7 @@
 /**
- * Input: 工作簿管理工具参数
- * Output: 工作簿操作结果
- * Pos: Excel 工作簿管理工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
+ * Input: workbook tool parameters
+ * Output: workbook results
+ * Pos: Excel workbook tools. If you change this file, update this header and the README in its folder.
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -16,18 +16,18 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 打开指定路径的Excel工作簿
+ * Open an Excel workbook at a path
  */
 export const openWorkbookDefinition: ToolDefinition = {
   name: 'wps_excel_open_workbook',
-  description: '打开指定路径的Excel工作簿文件。',
+  description: 'Open an Excel workbook at a given path.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       filePath: {
         type: 'string',
-        description: '工作簿文件路径',
+        description: 'Workbook file path',
       },
     },
     required: ['filePath'],
@@ -42,8 +42,8 @@ export const openWorkbookHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '请提供工作簿文件路径' }],
-      error: '缺少文件路径',
+      content: [{ type: 'text', text: 'Provide the workbook file path' }],
+      error: 'Missing file path',
     };
   }
   try {
@@ -54,21 +54,21 @@ export const openWorkbookHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `打开工作簿失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to open the workbook: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `工作簿已打开: ${filePath}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Workbook opened: ${filePath}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `打开工作簿出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error opening the workbook: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 获取所有已打开的工作簿列表
+ * List all open workbooks
  */
 export const getOpenWorkbooksDefinition: ToolDefinition = {
   name: 'wps_excel_get_open_workbooks',
-  description: '获取当前所有已打开的Excel工作簿列表。',
+  description: 'List all open Excel workbooks.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
@@ -87,29 +87,29 @@ export const getOpenWorkbooksHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取工作簿列表失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to list the workbooks: ${response.error}` }], error: response.error };
     }
     const list = response.data?.workbooks || [];
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `已打开的工作簿 (${list.length}个):\n${list.join('\n') || '无'}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Open workbooks (${list.length}):\n${list.join('\n') || 'none'}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取工作簿列表出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error listing the workbooks: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 切换到指定名称的工作簿
+ * Switch to a workbook by name
  */
 export const switchWorkbookDefinition: ToolDefinition = {
   name: 'wps_excel_switch_workbook',
-  description: '切换到指定名称的Excel工作簿。',
+  description: 'Switch to an Excel workbook by name.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       name: {
         type: 'string',
-        description: '工作簿名称',
+        description: 'Workbook name',
       },
     },
     required: ['name'],
@@ -121,7 +121,7 @@ export const switchWorkbookHandler: ToolHandler = async (
 ): Promise<ToolCallResult> => {
   const { name } = args as { name: string };
   if (!name) {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: '请提供工作簿名称' }], error: '缺少工作簿名称' };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: 'Provide the workbook name' }], error: 'Missing workbook name' };
   }
   try {
     const response = await wpsClient.executeMethod<{ message: string }>(
@@ -130,32 +130,32 @@ export const switchWorkbookHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `切换工作簿失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to switch workbook: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `已切换到工作簿: ${name}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Switched to workbook: ${name}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `切换工作簿出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error switching workbook: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 关闭指定工作簿
+ * Close a workbook
  */
 export const closeWorkbookDefinition: ToolDefinition = {
   name: 'wps_excel_close_workbook',
-  description: '关闭指定的Excel工作簿，可选是否保存。',
+  description: 'Close an Excel workbook, optionally saving it.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       name: {
         type: 'string',
-        description: '工作簿名称，不填则关闭当前工作簿',
+        description: 'Workbook name. Closes the current workbook if left out',
       },
       save: {
         type: 'boolean',
-        description: '是否保存，默认true',
+        description: 'Whether to save, default true',
       },
     },
     required: [],
@@ -173,21 +173,21 @@ export const closeWorkbookHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `关闭工作簿失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to close the workbook: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `工作簿已关闭${name ? ': ' + name : ''}${save !== false ? '（已保存）' : '（未保存）'}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Workbook closed${name ? ': ' + name : ''}${save !== false ? ' (saved)' : ' (not saved)'}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `关闭工作簿出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error closing the workbook: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 新建空白工作簿
+ * Create a blank workbook
  */
 export const createWorkbookDefinition: ToolDefinition = {
   name: 'wps_excel_create_workbook',
-  description: '新建一个空白Excel工作簿。',
+  description: 'Create a blank Excel workbook.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
@@ -206,28 +206,28 @@ export const createWorkbookHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `新建工作簿失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to create the workbook: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: '新工作簿已创建' }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: 'New workbook created' }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `新建工作簿出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error creating the workbook: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 获取指定单元格的值
+ * Get the value of a cell
  */
 export const getCellValueDefinition: ToolDefinition = {
   name: 'wps_excel_get_cell_value',
-  description: '获取Excel指定单元格的值。',
+  description: 'Get the value of an Excel cell.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      sheet: { type: 'string', description: '工作表名称' },
-      row: { type: 'number', description: '行号（从1开始）' },
-      col: { type: 'number', description: '列号（从1开始）' },
+      sheet: { type: 'string', description: 'Worksheet name' },
+      row: { type: 'number', description: 'Row number (starting from 1)' },
+      col: { type: 'number', description: 'Column number (starting from 1)' },
     },
     required: ['sheet', 'row', 'col'],
   },
@@ -244,29 +244,29 @@ export const getCellValueHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取单元格值失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to get the cell value: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `单元格值: ${JSON.stringify(response.data?.value)}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Cell value: ${JSON.stringify(response.data?.value)}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取单元格值出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error getting the cell value: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 设置指定单元格的值
+ * Set the value of a cell
  */
 export const setCellValueDefinition: ToolDefinition = {
   name: 'wps_excel_set_cell_value',
-  description: '设置Excel指定单元格的值。',
+  description: 'Set the value of an Excel cell.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      sheet: { type: 'string', description: '工作表名称' },
-      row: { type: 'number', description: '行号（从1开始）' },
-      col: { type: 'number', description: '列号（从1开始）' },
-      value: { type: 'string', description: '要设置的值' },
+      sheet: { type: 'string', description: 'Worksheet name' },
+      row: { type: 'number', description: 'Row number (starting from 1)' },
+      col: { type: 'number', description: 'Column number (starting from 1)' },
+      value: { type: 'string', description: 'Value to set' },
     },
     required: ['sheet', 'row', 'col', 'value'],
   },
@@ -283,27 +283,27 @@ export const setCellValueHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置单元格值失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to set the cell value: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `单元格值已设置: ${sheet}!R${row}C${col} = ${value}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Cell value set: ${sheet}!R${row}C${col} = ${value}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置单元格值出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error setting the cell value: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 获取指定单元格的公式
+ * Get the formula of a cell
  */
 export const getFormulaDefinition: ToolDefinition = {
   name: 'wps_excel_get_formula',
-  description: '获取Excel指定单元格的公式。',
+  description: 'Get the formula in an Excel cell.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      sheet: { type: 'string', description: '工作表名称' },
-      cell: { type: 'string', description: '单元格地址，如 A1、B2' },
+      sheet: { type: 'string', description: 'Worksheet name' },
+      cell: { type: 'string', description: 'Cell address, such as A1, B2' },
     },
     required: ['sheet', 'cell'],
   },
@@ -320,27 +320,27 @@ export const getFormulaHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取公式失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to get the formula: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `单元格 ${cell} 的公式: ${response.data?.formula || '无公式'}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Formula in cell ${cell}: ${response.data?.formula || 'no formula'}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取公式出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error getting the formula: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 获取单元格详细信息
+ * Get cell details
  */
 export const getCellInfoDefinition: ToolDefinition = {
   name: 'wps_excel_get_cell_info',
-  description: '获取单元格的详细信息（值、公式、格式等）。',
+  description: 'Get cell details (value, formula, format and more).',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      sheet: { type: 'string', description: '工作表名称' },
-      cell: { type: 'string', description: '单元格地址，如 A1' },
+      sheet: { type: 'string', description: 'Worksheet name' },
+      cell: { type: 'string', description: 'Cell address, such as A1' },
     },
     required: ['sheet', 'cell'],
   },
@@ -357,30 +357,30 @@ export const getCellInfoHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取单元格信息失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to get the cell details: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `单元格 ${cell} 信息:\n${JSON.stringify(response.data, null, 2)}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Details of cell ${cell}:\n${JSON.stringify(response.data, null, 2)}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取单元格信息出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error getting the cell details: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 清除指定范围
+ * Clear a range
  */
 export const clearRangeDefinition: ToolDefinition = {
   name: 'wps_excel_clear_range',
-  description: '清除指定范围的内容、格式或全部。',
+  description: 'Clear the contents, formats or everything in a range.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      range: { type: 'string', description: '范围地址，如 A1:C10' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前工作表' },
+      range: { type: 'string', description: 'Range address, such as A1:C10' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the current worksheet' },
       type: {
         type: 'string',
-        description: '清除类型：all（全部）、contents（仅内容）、formats（仅格式）',
+        description: 'What to clear: all, contents (contents only), formats (formats only)',
         enum: ['all', 'contents', 'formats'],
       },
     },
@@ -399,18 +399,18 @@ export const clearRangeHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `清除范围失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to clear the range: ${response.error}` }], error: response.error };
     }
-    const typeLabel = type === 'contents' ? '内容' : type === 'formats' ? '格式' : '全部';
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `范围 ${range} 的${typeLabel}已清除` }] };
+    const typeLabel = type === 'contents' ? 'contents' : type === 'formats' ? 'formats' : 'everything';
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Range ${range} cleared: ${typeLabel}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `清除范围出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error clearing the range: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 导出所有工作簿管理相关的Tools
+ * Export all workbook Tools
  */
 export const workbookTools: RegisteredTool[] = [
   { definition: openWorkbookDefinition, handler: openWorkbookHandler },

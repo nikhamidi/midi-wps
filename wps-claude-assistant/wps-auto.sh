@@ -1,17 +1,17 @@
 #!/bin/bash
-# Input: 目标应用类型（et/wps/wpp）与本地环境
-# Output: WPS 应用自动启动、切换与等待结果（含 Issue #17 启动顺序安全检测）
-# Pos: macOS/Linux 自动化启动脚本，被 mac-poll-server.ts switchApp() 调用
+# Input: target app type (et/wps/wpp) and local environment
+# Output: WPS app start, switch and wait results (includes the Issue #17 start order check)
+# Pos: macOS/Linux automatic start script, called by switchApp() in mac-poll-server.ts
 # If you change this file, update this header and the README in its folder.
-# WPS自动化启动脚本 - Mac版
-# 用于自动启动指定的WPS应用并等待加载项连接
-# @author 老王
+# WPS automatic start script - Mac
+# Starts a WPS app and waits for the add-in to connect
+# @author Laowang
 
 SERVER_URL="http://127.0.0.1:58891"
 POLL_TIMEOUT=30
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-# 创建空白文件
+# Create a blank file
 create_blank_file() {
     local file_type=$1
     local file_path="/tmp/wps_auto_blank"
@@ -40,11 +40,11 @@ with zipfile.ZipFile('${file_path}.docx', 'w') as zf:
             echo "${file_path}.docx"
             ;;
         "pptx")
-            # 使用python-pptx创建正确格式的pptx
+            # Use python-pptx to create a valid pptx
             python3 -c "
 from pptx import Presentation
 p = Presentation()
-p.slides.add_slide(p.slide_layouts[6])  # 空白布局
+p.slides.add_slide(p.slide_layouts[6])  # blank layout
 p.save('${file_path}.pptx')
 " 2>/dev/null
             echo "${file_path}.pptx"
@@ -52,26 +52,26 @@ p.save('${file_path}.pptx')
     esac
 }
 
-# 启动指定的WPS应用
+# Start a WPS app
 start_app() {
     local app_type=$1
     local file_path=""
 
     case $app_type in
         "et"|"excel")
-            echo "[WPS-Auto] 启动 Excel..."
+            echo "[WPS-Auto] Start the Excel..."
             file_path=$(create_blank_file "xlsx")
             ;;
         "wps"|"word")
-            echo "[WPS-Auto] 启动 Word..."
+            echo "[WPS-Auto] Start the Word..."
             file_path=$(create_blank_file "docx")
             ;;
         "wpp"|"ppt")
-            echo "[WPS-Auto] 启动 PPT..."
+            echo "[WPS-Auto] Start the PPT..."
             file_path=$(create_blank_file "pptx")
             ;;
         *)
-            echo "[WPS-Auto] 未知应用类型: $app_type"
+            echo "[WPS-Auto] Unknown app type: $app_type"
             return 1
             ;;
     esac
@@ -80,20 +80,20 @@ start_app() {
     return 0
 }
 
-# 关闭所有WPS应用
+# Close all WPS apps
 close_all() {
-    echo "[WPS-Auto] 关闭所有WPS应用..."
+    echo "[WPS-Auto] Close all WPS apps..."
     pkill -f "wpsoffice" 2>/dev/null
     sleep 2
 }
 
-# 等待加载项连接
+# Wait for the add-in to connect
 wait_connection() {
     local expected=$1
     local timeout=${2:-$POLL_TIMEOUT}
     local elapsed=0
 
-    echo "[WPS-Auto] 等待 $expected 连接..."
+    echo "[WPS-Auto] Waiting for $expected to connect..."
 
     while [ $elapsed -lt $timeout ]; do
         result=$(curl -s -X POST "$SERVER_URL/send" -H "Content-Type: application/json" -d '{"action":"getAppInfo"}' 2>/dev/null)
@@ -105,19 +105,19 @@ wait_connection() {
             case $expected in
                 "et"|"excel")
                     if echo "$app_name" | grep -qi "Excel"; then
-                        echo "[WPS-Auto] ✅ Excel 已连接!"
+                        echo "[WPS-Auto] ✅ Excel connected!"
                         return 0
                     fi
                     ;;
                 "wps"|"word")
                     if echo "$app_name" | grep -qi "Word"; then
-                        echo "[WPS-Auto] ✅ Word 已连接!"
+                        echo "[WPS-Auto] ✅ Word connected!"
                         return 0
                     fi
                     ;;
                 "wpp"|"ppt")
                     if echo "$app_name" | grep -qi "PowerPoint"; then
-                        echo "[WPS-Auto] ✅ PPT 已连接!"
+                        echo "[WPS-Auto] ✅ PPT connected!"
                         return 0
                     fi
                     ;;
@@ -128,18 +128,18 @@ wait_connection() {
         elapsed=$((elapsed + 3))
     done
 
-    echo "[WPS-Auto] ❌ 连接超时"
+    echo "[WPS-Auto] ❌ Connection timed out"
     return 1
 }
 
-# 切换应用（核心功能）
+# Switch app (core feature)
 switch_to() {
     local target=$1
 
-    # Issue #17: 检测 WPS 是否已在运行，避免无条件 pkill 杀死已有进程
+    # Issue #17: Check whether WPS is already running, so pkill does not kill an existing process
     if pgrep -f "wpsoffice" >/dev/null 2>&1; then
-        echo "[WPS-Auto] WPS 已在运行，跳过重启"
-        # 仍需等待连接
+        echo "[WPS-Auto] WPS is already running, skipping restart"
+        # Still wait for the connection
         wait_connection "$target"
         return $?
     fi
@@ -151,14 +151,14 @@ switch_to() {
     wait_connection "$target"
 }
 
-# 获取当前连接的应用
+# Get the connected app
 get_current() {
     curl -s -X POST "$SERVER_URL/send" -H "Content-Type: application/json" -d '{"action":"getAppInfo"}' >/dev/null 2>&1
     sleep 2
     cat /tmp/server.log 2>/dev/null | grep "收到结果" | tail -1 | grep -o '"appName":"[^"]*"' | cut -d'"' -f4
 }
 
-# 主入口
+# Main entry point
 case $1 in
     "start")
         start_app "$2"
@@ -173,17 +173,17 @@ case $1 in
         wait_connection "$2" "$3"
         ;;
     "current")
-        echo "当前连接: $(get_current)"
+        echo "Current connection: $(get_current)"
         ;;
     *)
-        echo "WPS自动化脚本 - Mac版 (老王出品)"
+        echo "WPS automation script - Mac)"
         echo ""
-        echo "用法:"
-        echo "  $0 start <app>    启动WPS应用"
-        echo "  $0 stop           关闭所有WPS"
-        echo "  $0 switch <app>   切换到指定应用"
-        echo "  $0 wait <app>     等待应用连接"
-        echo "  $0 current        查看当前连接"
+        echo "Usage:"
+        echo "  $0 start <app>    start a WPS app"
+        echo "  $0 stop           close all WPS"
+        echo "  $0 switch <app>   switch to an app"
+        echo "  $0 wait <app>     wait for an app to connect"
+        echo "  $0 current        show the current connection"
         echo ""
         echo "App: et/excel, wps/word, wpp/ppt"
         ;;

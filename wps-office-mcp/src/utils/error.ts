@@ -1,43 +1,43 @@
 /**
- * Input: 错误信息与错误码
- * Output: 标准化错误对象
- * Pos: MCP 错误处理模块。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * 错误处理工具 - 老王的错误处理系统
- * 报错见了这个模块都得绕道走，艹
+ * Input: error messages and codes
+ * Output: standard error objects
+ * Pos: MCP error handling module. If you change this file, update this header and the README in its folder.
+ * Error handling helpers
+ * Shared by all modules
  */
 
 import { log } from './logger';
 
 /**
- * 错误码枚举 - 各种SB错误都有对应的码
+ * Error codes
  */
 export enum ErrorCode {
-  // 通用错误 1xxx
+  // General errors 1xxx
   UNKNOWN = 1000,
   INVALID_PARAMS = 1001,
   TIMEOUT = 1002,
   INTERNAL_ERROR = 1003,
 
-  // WPS连接错误 2xxx
+  // WPS connection errors 2xxx
   WPS_CONNECTION_FAILED = 2001,
   WPS_NOT_RUNNING = 2002,
   WPS_API_ERROR = 2003,
   WPS_TIMEOUT = 2004,
 
-  // Tool错误 3xxx
+  // Tool errors 3xxx
   TOOL_NOT_FOUND = 3001,
   TOOL_EXECUTION_FAILED = 3002,
   TOOL_INVALID_ARGS = 3003,
   TOOL_ALREADY_REGISTERED = 3004,
 
-  // MCP协议错误 4xxx
+  // MCP protocol errors 4xxx
   MCP_INVALID_REQUEST = 4001,
   MCP_METHOD_NOT_FOUND = 4002,
   MCP_PARSE_ERROR = 4003,
 }
 
 /**
- * 自定义错误基类 - 所有错误的祖宗
+ * Base class of all custom errors
  */
 export class McpError extends Error {
   public readonly code: ErrorCode;
@@ -55,12 +55,12 @@ export class McpError extends Error {
     this.details = details;
     this.timestamp = new Date();
 
-    // 保持正确的原型链
+    // Keep the prototype chain correct
     Object.setPrototypeOf(this, McpError.prototype);
   }
 
   /**
-   * 转换为JSON格式 - 方便传输
+   * Convert to JSON
    */
   toJSON(): Record<string, unknown> {
     return {
@@ -75,7 +75,7 @@ export class McpError extends Error {
 }
 
 /**
- * WPS连接错误 - 连不上WPS就用这个骂
+ * WPS connection error
  */
 export class WpsConnectionError extends McpError {
   constructor(message: string, details?: Record<string, unknown>) {
@@ -86,7 +86,7 @@ export class WpsConnectionError extends McpError {
 }
 
 /**
- * WPS API错误 - WPS API返回的SB错误
+ * WPS API error returned by the WPS API
  */
 export class WpsApiError extends McpError {
   constructor(message: string, details?: Record<string, unknown>) {
@@ -97,7 +97,7 @@ export class WpsApiError extends McpError {
 }
 
 /**
- * Tool不存在错误 - 找不到Tool就骂这个
+ * Tool not found error
  */
 export class ToolNotFoundError extends McpError {
   constructor(toolName: string) {
@@ -108,7 +108,7 @@ export class ToolNotFoundError extends McpError {
 }
 
 /**
- * Tool执行错误 - Tool跑出问题了
+ * Tool execution error
  */
 export class ToolExecutionError extends McpError {
   constructor(toolName: string, originalError: Error, details?: Record<string, unknown>) {
@@ -123,7 +123,7 @@ export class ToolExecutionError extends McpError {
 }
 
 /**
- * 参数验证错误 - 参数传错了就骂这个
+ * Argument validation error
  */
 export class InvalidParamsError extends McpError {
   constructor(message: string, details?: Record<string, unknown>) {
@@ -134,7 +134,7 @@ export class InvalidParamsError extends McpError {
 }
 
 /**
- * 超时错误 - 等太久了，不等了
+ * Timeout error
  */
 export class TimeoutError extends McpError {
   constructor(operation: string, timeoutMs: number) {
@@ -149,11 +149,11 @@ export class TimeoutError extends McpError {
 }
 
 /**
- * 错误处理工具函数
+ * Error helpers
  */
 export const errorUtils = {
   /**
-   * 包装错误 - 把各种SB错误统一包装成McpError
+   * Wrap any error as McpError
    */
   wrap(error: unknown, defaultMessage = 'An error occurred'): McpError {
     if (error instanceof McpError) {
@@ -175,7 +175,7 @@ export const errorUtils = {
   },
 
   /**
-   * 记录并重新抛出错误
+   * Log an error and throw it again
    */
   logAndThrow(error: unknown, context?: string): never {
     const mcpError = errorUtils.wrap(error);
@@ -184,7 +184,7 @@ export const errorUtils = {
   },
 
   /**
-   * 安全执行函数 - 出错了返回默认值，不会炸
+   * Run safely - returns a default value on error
    */
   async safeExecute<T>(
     fn: () => Promise<T>,
@@ -204,7 +204,7 @@ export const errorUtils = {
   },
 
   /**
-   * 判断是否是特定类型的错误
+   * Check for a specific error type
    */
   isErrorCode(error: unknown, code: ErrorCode): boolean {
     return error instanceof McpError && error.code === code;
@@ -212,37 +212,37 @@ export const errorUtils = {
 };
 
 /**
- * 格式化错误信息给用户看
+ * Format an error message for the user
  */
 export const formatErrorForUser = (error: McpError): string => {
   switch (error.code) {
     case ErrorCode.WPS_CONNECTION_FAILED:
     case ErrorCode.WPS_NOT_RUNNING:
-      return '无法连接到WPS Office，请确保WPS已启动并且加载项已安装';
+      return 'Could not connect to WPS Office. Make sure WPS is running and the add-in is installed';
     case ErrorCode.WPS_TIMEOUT:
     case ErrorCode.TIMEOUT:
-      return `操作超时，请稍后重试${error.details?.operation ? '（' + error.details.operation + '）' : ''}`;
+      return ` Operation timed out, try again later${error.details?.operation ? ' (' + error.details.operation + ')' : ''}`;
     case ErrorCode.WPS_API_ERROR:
-      return `WPS接口调用失败: ${error.message}`;
+      return `WPS API call failed: ${error.message}`;
     case ErrorCode.TOOL_NOT_FOUND:
-      return `找不到指定的工具: ${error.details?.toolName}`;
+      return ` Tool not found: ${error.details?.toolName}`;
     case ErrorCode.TOOL_EXECUTION_FAILED:
-      return `工具执行失败${error.details?.toolName ? '（' + error.details.toolName + '）' : ''}: ${error.message}`;
+      return ` Tool failed${error.details?.toolName ? ' (' + error.details.toolName + ')' : ''}: ${error.message}`;
     case ErrorCode.TOOL_INVALID_ARGS:
     case ErrorCode.INVALID_PARAMS:
-      return `参数错误: ${error.message}`;
+      return ` Invalid argument: ${error.message}`;
     case ErrorCode.TOOL_ALREADY_REGISTERED:
-      return `工具已注册，请勿重复注册: ${error.details?.toolName}`;
+      return ` The tool is already registered: ${error.details?.toolName}`;
     case ErrorCode.MCP_INVALID_REQUEST:
-      return '请求格式无效，请检查请求参数';
+      return 'Invalid request format, check the request parameters';
     case ErrorCode.MCP_METHOD_NOT_FOUND:
-      return '请求的方法不存在，请检查方法名称';
+      return 'The requested method does not exist, check the method name';
     case ErrorCode.MCP_PARSE_ERROR:
-      return '消息解析失败，请检查数据格式';
+      return 'The message could not be parsed, check the data format';
     case ErrorCode.INTERNAL_ERROR:
-      return `内部错误: ${error.message}`;
+      return ` Internal error: ${error.message}`;
     default:
-      return `操作失败: ${error.message}`;
+      return ` Operation failed: ${error.message}`;
   }
 };
 

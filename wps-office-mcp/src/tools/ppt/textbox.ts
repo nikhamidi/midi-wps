@@ -1,7 +1,7 @@
 /**
- * Input: 文本框与标题工具参数
- * Output: 文本框操作结果
- * Pos: PPT 文本框与标题工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
+ * Input: text box and title parameters
+ * Output: text box results
+ * Pos: PPT text box and title tools. If you change this file, update this header and the README in its folder.
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -16,17 +16,17 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 删除文本框
+ * Delete a text box
  */
 export const deleteTextboxDefinition: ToolDefinition = {
   name: 'wps_ppt_delete_textbox',
-  description: '删除幻灯片上指定的文本框。',
+  description: 'Delete a text box from a slide.',
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
-      slideIndex: { type: 'number', description: '幻灯片索引（从1开始）' },
-      textboxIndex: { type: 'number', description: '文本框索引' },
+      slideIndex: { type: 'number', description: 'Slide index (starting from 1)' },
+      textboxIndex: { type: 'number', description: 'Text box index' },
     },
     required: ['slideIndex', 'textboxIndex'],
   },
@@ -43,26 +43,26 @@ export const deleteTextboxHandler: ToolHandler = async (
       WpsAppType.PRESENTATION
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `删除文本框失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to delete the text box: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `第${slideIndex}页的文本框${textboxIndex}已删除` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Text box ${textboxIndex} on slide ${slideIndex} deleted ` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `删除文本框出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error deleting the text box: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 获取文本框列表
+ * List the text boxes
  */
 export const getTextboxesDefinition: ToolDefinition = {
   name: 'wps_ppt_get_textboxes',
-  description: '获取幻灯片上所有文本框的列表。',
+  description: 'List all text boxes on a slide.',
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
-      slideIndex: { type: 'number', description: '幻灯片索引（从1开始）' },
+      slideIndex: { type: 'number', description: 'Slide index (starting from 1)' },
     },
     required: ['slideIndex'],
   },
@@ -79,28 +79,28 @@ export const getTextboxesHandler: ToolHandler = async (
       WpsAppType.PRESENTATION
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取文本框列表失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to list the text boxes: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `第${slideIndex}页文本框:\n${JSON.stringify(response.data?.textboxes || [], null, 2)}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Text boxes on slide ${slideIndex}:\n${JSON.stringify(response.data?.textboxes || [], null, 2)}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取文本框列表出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error listing the text boxes: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 设置文本框文本
+ * Set the text of a text box
  */
 export const setTextboxTextDefinition: ToolDefinition = {
   name: 'wps_ppt_set_textbox_text',
-  description: '设置指定文本框的文本内容。',
+  description: 'Set the text of a text box.',
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
-      slideIndex: { type: 'number', description: '幻灯片索引（从1开始）' },
-      textboxIndex: { type: 'number', description: '文本框索引' },
-      text: { type: 'string', description: '文本内容' },
+      slideIndex: { type: 'number', description: 'Slide index (starting from 1)' },
+      textboxIndex: { type: 'number', description: 'Text box index' },
+      text: { type: 'string', description: 'Text' },
     },
     required: ['slideIndex', 'textboxIndex', 'text'],
   },
@@ -119,12 +119,12 @@ export const setTextboxTextHandler: ToolHandler = async (
       WpsAppType.PRESENTATION
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置文本框内容失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to set the text box content: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `文本框内容已更新` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Text box content updated ` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置文本框内容出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error setting the text box content: ${errMsg}` }], error: errMsg };
   }
 };
 
@@ -133,16 +133,16 @@ export const setTextboxTextHandler: ToolHandler = async (
  */
 export const setTextboxStyleDefinition: ToolDefinition = {
   name: 'wps_ppt_set_textbox_style',
-  description: '设置文本框样式（字体大小、颜色、粗体等）。',
+  description: 'Set the style of a text box (font size, colour, bold and more).',
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
-      slideIndex: { type: 'number', description: '幻灯片索引（从1开始）' },
-      textboxIndex: { type: 'number', description: '文本框索引' },
+      slideIndex: { type: 'number', description: 'Slide index (starting from 1)' },
+      textboxIndex: { type: 'number', description: 'Text box index' },
       style: {
         type: 'object',
-        description: '样式对象，包含 fontSize/fontColor/bold/italic/align 等',
+        description: 'Style object with fontSize/fontColor/bold/italic/align and more',
       },
     },
     required: ['slideIndex', 'textboxIndex', 'style'],
@@ -162,26 +162,26 @@ export const setTextboxStyleHandler: ToolHandler = async (
       WpsAppType.PRESENTATION
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置文本框样式失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to set the text box style: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `文本框样式已更新` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Text box style updated ` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置文本框样式出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error setting the text box style: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 获取幻灯片标题
+ * Get the slide title
  */
 export const getSlideTitleDefinition: ToolDefinition = {
   name: 'wps_ppt_get_slide_title',
-  description: '获取指定幻灯片的标题。',
+  description: 'Get the title of a slide.',
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
-      slideIndex: { type: 'number', description: '幻灯片索引（从1开始）' },
+      slideIndex: { type: 'number', description: 'Slide index (starting from 1)' },
     },
     required: ['slideIndex'],
   },
@@ -198,12 +198,12 @@ export const getSlideTitleHandler: ToolHandler = async (
       WpsAppType.PRESENTATION
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取标题失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to get the title: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `第${slideIndex}页标题: ${response.data?.title || '无标题'}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Title of slide ${slideIndex}: ${response.data?.title || 'no title'}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取标题出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error getting the title: ${errMsg}` }], error: errMsg };
   }
 };
 
@@ -212,13 +212,13 @@ export const getSlideTitleHandler: ToolHandler = async (
  */
 export const setSlideSubtitleDefinition: ToolDefinition = {
   name: 'wps_ppt_set_slide_subtitle',
-  description: '设置幻灯片的副标题。',
+  description: 'Set the subtitle of a slide.',
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
-      slideIndex: { type: 'number', description: '幻灯片索引（从1开始）' },
-      subtitle: { type: 'string', description: '副标题内容' },
+      slideIndex: { type: 'number', description: 'Slide index (starting from 1)' },
+      subtitle: { type: 'string', description: 'Subtitle' },
     },
     required: ['slideIndex', 'subtitle'],
   },
@@ -235,27 +235,27 @@ export const setSlideSubtitleHandler: ToolHandler = async (
       WpsAppType.PRESENTATION
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置副标题失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to set the subtitle: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `第${slideIndex}页副标题已设置` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Subtitle of slide ${slideIndex} set ` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置副标题出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error setting the subtitle: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 设置幻灯片正文内容
+ * Set the slide body content
  */
 export const setSlideContentDefinition: ToolDefinition = {
   name: 'wps_ppt_set_slide_content',
-  description: '设置幻灯片的正文内容区域。',
+  description: 'Set the body content area of a slide.',
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
-      slideIndex: { type: 'number', description: '幻灯片索引（从1开始）' },
-      content: { type: 'string', description: '正文内容' },
+      slideIndex: { type: 'number', description: 'Slide index (starting from 1)' },
+      content: { type: 'string', description: 'Body text' },
     },
     required: ['slideIndex', 'content'],
   },
@@ -272,17 +272,17 @@ export const setSlideContentHandler: ToolHandler = async (
       WpsAppType.PRESENTATION
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置正文内容失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to set the body content: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `第${slideIndex}页正文内容已设置` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Body content of slide ${slideIndex} set ` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置正文内容出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error setting the body content: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 导出所有文本框与标题相关的Tools
+ * Export all text box and title Tools
  */
 export const textboxTools: RegisteredTool[] = [
   { definition: deleteTextboxDefinition, handler: deleteTextboxHandler },

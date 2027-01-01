@@ -1,19 +1,19 @@
 /**
- * Input: 行列操作工具参数
- * Output: 行列插入/删除/隐藏/分组结果
- * Pos: Excel 行列操作工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Excel行列操作Tools - 行列管理模块
- * 处理行列的插入、删除、隐藏、显示、分组等操作
+ * Input: row and column tool parameters
+ * Output: row and column insert, delete, hide and group results
+ * Pos: Excel row and column tools. If you change this file, update this header and the README in its folder.
+ * Excel row and column tools
+ * Inserts, deletes, hides, shows and groups rows and columns
  *
- * 包含：
- * - wps_excel_insert_rows: 插入多行
- * - wps_excel_insert_columns: 插入多列
- * - wps_excel_delete_rows: 删除多行
- * - wps_excel_delete_columns: 删除多列
- * - wps_excel_hide_rows: 隐藏行
- * - wps_excel_show_rows: 显示行
- * - wps_excel_show_columns: 显示列
- * - wps_excel_group_rows: 分组行
+ * Contains:
+ * - wps_excel_insert_rows: insert several rows
+ * - wps_excel_insert_columns: insert several columns
+ * - wps_excel_delete_rows: delete several rows
+ * - wps_excel_delete_columns: delete several columns
+ * - wps_excel_hide_rows: hide rows
+ * - wps_excel_show_rows: show rows
+ * - wps_excel_show_columns: show columns
+ * - wps_excel_group_rows: group rows
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -28,18 +28,18 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 插入多行
+ * insert several rows
  */
 export const insertRowsDefinition: ToolDefinition = {
   name: 'wps_excel_insert_rows',
-  description: '在Excel中指定位置插入一行或多行。',
+  description: 'Insert one or more rows at a position in Excel.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      row: { type: 'number', description: '在第几行前插入（从1开始）' },
-      count: { type: 'number', description: '插入行数，默认1' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      row: { type: 'number', description: 'Insert before this row (starting from 1)' },
+      count: { type: 'number', description: 'Number of rows to insert, default 1' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['row'],
   },
@@ -57,28 +57,28 @@ export const insertRowsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `插入行失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to insert rows: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `插入行完成！在第${row}行前插入了${insertCount}行` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Inserted ${insertCount} rows before row ${row}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `插入行出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error inserting rows: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 插入多列
+ * insert several columns
  */
 export const insertColumnsDefinition: ToolDefinition = {
   name: 'wps_excel_insert_columns',
-  description: '在Excel中指定位置插入一列或多列。',
+  description: 'Insert one or more columns at a position in Excel.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      column: { type: 'string', description: '在哪一列前插入，如 A、B、C' },
-      count: { type: 'number', description: '插入列数，默认1' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      column: { type: 'string', description: 'Insert before this column, such as A, B, C' },
+      count: { type: 'number', description: 'Number of columns to insert, default 1' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['column'],
   },
@@ -96,28 +96,28 @@ export const insertColumnsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `插入列失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to insert columns: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `插入列完成！在${column}列前插入了${insertCount}列` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Inserted ${insertCount} columns before column ${column}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `插入列出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error inserting columns: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 删除多行
+ * delete several rows
  */
 export const deleteRowsDefinition: ToolDefinition = {
   name: 'wps_excel_delete_rows',
-  description: '删除Excel中指定位置的一行或多行。',
+  description: 'Delete one or more rows at a position in Excel.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      startRow: { type: 'number', description: '起始行号（从1开始）' },
-      count: { type: 'number', description: '删除行数，默认1' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      startRow: { type: 'number', description: 'Start row number (starting from 1)' },
+      count: { type: 'number', description: 'Number of rows to delete, default 1' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['startRow'],
   },
@@ -135,28 +135,28 @@ export const deleteRowsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `删除行失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to delete rows: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `删除行完成！从第${startRow}行开始删除了${deleteCount}行` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Deleted ${deleteCount} rows starting at row ${startRow}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `删除行出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error deleting rows: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 删除多列
+ * delete several columns
  */
 export const deleteColumnsDefinition: ToolDefinition = {
   name: 'wps_excel_delete_columns',
-  description: '删除Excel中指定位置的一列或多列。',
+  description: 'Delete one or more columns at a position in Excel.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      column: { type: 'string', description: '起始列字母，如 A、B、C' },
-      count: { type: 'number', description: '删除列数，默认1' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      column: { type: 'string', description: 'Start column letter, such as A, B, C' },
+      count: { type: 'number', description: 'Number of columns to delete, default 1' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['column'],
   },
@@ -174,28 +174,28 @@ export const deleteColumnsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `删除列失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to delete columns: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `删除列完成！从${column}列开始删除了${deleteCount}列` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Deleted ${deleteCount} columns starting at column ${column}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `删除列出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error deleting columns: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 隐藏行
+ * hide rows
  */
 export const hideRowsDefinition: ToolDefinition = {
   name: 'wps_excel_hide_rows',
-  description: '隐藏Excel中指定范围的行。',
+  description: 'Hide the rows in an Excel range.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      startRow: { type: 'number', description: '起始行号（从1开始）' },
-      endRow: { type: 'number', description: '结束行号（从1开始）' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      startRow: { type: 'number', description: 'Start row number (starting from 1)' },
+      endRow: { type: 'number', description: 'End row number (starting from 1)' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['startRow', 'endRow'],
   },
@@ -212,28 +212,28 @@ export const hideRowsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `隐藏行失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to hide rows: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `隐藏行完成！已隐藏第${startRow}行到第${endRow}行` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Rows ${startRow} to ${endRow} hidden ` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `隐藏行出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error hiding rows: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 显示行
+ * show rows
  */
 export const showRowsDefinition: ToolDefinition = {
   name: 'wps_excel_show_rows',
-  description: '显示Excel中已隐藏的行。',
+  description: 'Show hidden rows in Excel.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      startRow: { type: 'number', description: '起始行号（从1开始）' },
-      endRow: { type: 'number', description: '结束行号（从1开始）' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      startRow: { type: 'number', description: 'Start row number (starting from 1)' },
+      endRow: { type: 'number', description: 'End row number (starting from 1)' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['startRow', 'endRow'],
   },
@@ -250,28 +250,28 @@ export const showRowsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `显示行失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to show rows: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `显示行完成！已显示第${startRow}行到第${endRow}行` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Rows ${startRow} to ${endRow} shown ` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `显示行出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error showing rows: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 显示列
+ * show columns
  */
 export const showColumnsDefinition: ToolDefinition = {
   name: 'wps_excel_show_columns',
-  description: '显示Excel中已隐藏的列。',
+  description: 'Show hidden columns in Excel.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      startColumn: { type: 'string', description: '起始列字母，如 A' },
-      endColumn: { type: 'string', description: '结束列字母，如 D' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      startColumn: { type: 'string', description: 'Start column letter, such as A' },
+      endColumn: { type: 'string', description: 'End column letter, such as D' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['startColumn', 'endColumn'],
   },
@@ -288,28 +288,28 @@ export const showColumnsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `显示列失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to show columns: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `显示列完成！已显示${startColumn}列到${endColumn}列` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Columns ${startColumn} to ${endColumn} shown ` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `显示列出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error showing columns: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 分组行
+ * group rows
  */
 export const groupRowsDefinition: ToolDefinition = {
   name: 'wps_excel_group_rows',
-  description: '对Excel中指定范围的行进行分组，便于折叠/展开管理。',
+  description: 'Group rows in Excel so they can be collapsed and expanded.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      startRow: { type: 'number', description: '起始行号（从1开始）' },
-      endRow: { type: 'number', description: '结束行号（从1开始）' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      startRow: { type: 'number', description: 'Start row number (starting from 1)' },
+      endRow: { type: 'number', description: 'End row number (starting from 1)' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['startRow', 'endRow'],
   },
@@ -326,17 +326,17 @@ export const groupRowsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `分组行失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to group rows: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `分组行完成！已将第${startRow}行到第${endRow}行分组` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Rows ${startRow} to ${endRow} grouped ` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `分组行出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error grouping rows: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 导出所有行列操作相关的Tools
+ * Export all row and column Tools
  */
 export const rowColumnTools: RegisteredTool[] = [
   { definition: insertRowsDefinition, handler: insertRowsHandler },

@@ -1,27 +1,27 @@
 /**
- * Input: 工作表管理工具参数
- * Output: 工作表操作结果
- * Pos: Excel 工作表管理工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Excel工作表管理Tools
- * 工作表的创建、删除、重命名、复制、移动、切换等操作
+ * Input: worksheet tool parameters
+ * Output: worksheet results
+ * Pos: Excel worksheet tools. If you change this file, update this header and the README in its folder.
+ * Excel worksheet Tools
+ * Creates, deletes, renames, copies, moves and switches worksheets
  *
- * 包含：
- * - wps_excel_create_sheet: 创建新工作表
- * - wps_excel_delete_sheet: 删除指定工作表
- * - wps_excel_rename_sheet: 重命名工作表
- * - wps_excel_copy_sheet: 复制工作表
+ * Contains:
+ * - wps_excel_create_sheet: create a worksheet
+ * - wps_excel_delete_sheet: delete a worksheet
+ * - wps_excel_rename_sheet: Rename a worksheet
+ * - wps_excel_copy_sheet: Copy a worksheet
  * - wps_excel_get_sheet_list: List the worksheets
- * - wps_excel_switch_sheet: 切换工作表
- * - wps_excel_move_sheet: 移动工作表
- * - wps_excel_get_selection: 获取当前选中区域
- * - wps_excel_delete_row: 删除指定行
- * - wps_excel_insert_column: 插入列
- * - wps_excel_delete_column: 删除指定列
+ * - wps_excel_switch_sheet: switch worksheet
+ * - wps_excel_move_sheet: Move a worksheet
+ * - wps_excel_get_selection: Get the current selection
+ * - wps_excel_delete_row: delete rows
+ * - wps_excel_insert_column: Insert columns
+ * - wps_excel_delete_column: delete columns
  * - wps_excel_freeze_panes: Freeze or unfreeze panes
- * - wps_excel_auto_fill: 自动填充单元格区域
- * - wps_excel_set_named_range: 设置命名范围
- * - wps_excel_hide_column: 隐藏/显示列
- * - wps_excel_auto_sum: 对指定列/行自动求和
+ * - wps_excel_auto_fill: auto-fill a range of cells
+ * - wps_excel_set_named_range: set a named range
+ * - wps_excel_hide_column: hide or show columns
+ * - wps_excel_auto_sum: auto-sum columns or rows
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -36,22 +36,22 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 创建新工作表
+ * create a worksheet
  */
 export const createSheetDefinition: ToolDefinition = {
   name: 'wps_excel_create_sheet',
-  description: '在当前工作簿中创建新的工作表。可指定名称和插入位置。',
+  description: 'Create a worksheet in the current workbook, with an optional name and position.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       name: {
         type: 'string',
-        description: '新工作表的名称',
+        description: 'Name of the new worksheet',
       },
       position: {
         type: 'number',
-        description: '插入位置索引（从0开始），不填则添加到末尾',
+        description: 'Position index (starting from 0). Added at the end if left out',
       },
     },
     required: ['name'],
@@ -80,7 +80,7 @@ export const createSheetHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建工作表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the worksheet: ${response.error}` }],
         error: response.error,
       };
     }
@@ -91,7 +91,7 @@ export const createSheetHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `工作表创建成功！\n名称: ${response.data.name}\n位置: 第${response.data.index + 1}个`,
+          text: ` Worksheet created!\nName: ${response.data.name}\nPosition: ${response.data.index + 1}`,
         },
       ],
     };
@@ -100,25 +100,25 @@ export const createSheetHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建工作表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the worksheet: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 删除指定工作表
+ * delete a worksheet
  */
 export const deleteSheetDefinition: ToolDefinition = {
   name: 'wps_excel_delete_sheet',
-  description: '删除当前工作簿中的指定工作表。注意：此操作不可撤销。',
+  description: 'Delete a worksheet from the current workbook. Note: this cannot be undone.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       name: {
         type: 'string',
-        description: '要删除的工作表名称',
+        description: 'Name of the worksheet to delete',
       },
     },
     required: ['name'],
@@ -143,7 +143,7 @@ export const deleteSheetHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `删除工作表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to delete the worksheet: ${response.error}` }],
         error: response.error,
       };
     }
@@ -154,7 +154,7 @@ export const deleteSheetHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `工作表 "${name}" 已成功删除`,
+          text: ` Worksheet "${name}" deleted `,
         },
       ],
     };
@@ -163,29 +163,29 @@ export const deleteSheetHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `删除工作表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error deleting the worksheet: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 重命名工作表
+ * Rename a worksheet
  */
 export const renameSheetDefinition: ToolDefinition = {
   name: 'wps_excel_rename_sheet',
-  description: '重命名当前工作簿中的指定工作表。',
+  description: 'Rename a worksheet in the current workbook.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       oldName: {
         type: 'string',
-        description: '当前工作表名称',
+        description: 'Current worksheet name',
       },
       newName: {
         type: 'string',
-        description: '新的工作表名称',
+        description: 'New worksheet name',
       },
     },
     required: ['oldName', 'newName'],
@@ -214,7 +214,7 @@ export const renameSheetHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `重命名工作表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to rename the worksheet: ${response.error}` }],
         error: response.error,
       };
     }
@@ -225,7 +225,7 @@ export const renameSheetHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `工作表重命名成功！\n"${oldName}" → "${newName}"`,
+          text: ` Worksheet renamed!\n"${oldName}" → "${newName}"`,
         },
       ],
     };
@@ -234,33 +234,33 @@ export const renameSheetHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `重命名工作表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error renaming the worksheet: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 复制工作表
+ * Copy a worksheet
  */
 export const copySheetDefinition: ToolDefinition = {
   name: 'wps_excel_copy_sheet',
-  description: '复制当前工作簿中的指定工作表。可指定新名称和插入位置。',
+  description: 'Copy a worksheet in the current workbook, with an optional new name and position.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       name: {
         type: 'string',
-        description: '要复制的工作表名称',
+        description: 'Name of the worksheet to copy',
       },
       newName: {
         type: 'string',
-        description: '复制后的工作表名称，不填则自动生成',
+        description: 'Name of the copy. Generated if left out',
       },
       position: {
         type: 'number',
-        description: '插入位置索引（从0开始），不填则添加到末尾',
+        description: 'Position index (starting from 0). Added at the end if left out',
       },
     },
     required: ['name'],
@@ -291,7 +291,7 @@ export const copySheetHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `复制工作表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to copy the worksheet: ${response.error}` }],
         error: response.error,
       };
     }
@@ -302,7 +302,7 @@ export const copySheetHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `工作表复制成功！\n源工作表: ${response.data.sourceName}\n新工作表: ${response.data.newName}\n位置: 第${response.data.index + 1}个`,
+          text: ` Worksheet copied!\nSource: ${response.data.sourceName}\nNew worksheet: ${response.data.newName}\nPosition: ${response.data.index + 1}`,
         },
       ],
     };
@@ -311,7 +311,7 @@ export const copySheetHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `复制工作表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error copying the worksheet: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -322,7 +322,7 @@ export const copySheetHandler: ToolHandler = async (
  */
 export const getSheetListDefinition: ToolDefinition = {
   name: 'wps_excel_get_sheet_list',
-  description: '获取当前工作簿的所有工作表列表，包含名称、索引和是否为活动工作表。',
+  description: 'List all worksheets in the current workbook, with name, index and whether active.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
@@ -351,16 +351,16 @@ export const getSheetListHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `获取工作表列表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to list the worksheets: ${response.error}` }],
         error: response.error,
       };
     }
 
     const { sheets, count } = response.data;
-    let output = `当前工作簿共有 ${count} 个工作表：\n\n`;
+    let output = ` The current workbook has ${count} worksheets:\n\n`;
 
     sheets.forEach((sheet) => {
-      const activeFlag = sheet.active ? ' [活动]' : '';
+      const activeFlag = sheet.active ? ' [active]' : '';
       output += `${sheet.index + 1}. ${sheet.name}${activeFlag}\n`;
     });
 
@@ -374,25 +374,25 @@ export const getSheetListHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取工作表列表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error listing the worksheets: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 切换到指定工作表
+ * Switch to a worksheet
  */
 export const switchSheetDefinition: ToolDefinition = {
   name: 'wps_excel_switch_sheet',
-  description: '切换到指定的工作表，使其成为活动工作表。',
+  description: 'Switch to a worksheet and make it the active one.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       name: {
         type: 'string',
-        description: '要切换到的工作表名称',
+        description: 'Name of the worksheet to switch to',
       },
     },
     required: ['name'],
@@ -417,7 +417,7 @@ export const switchSheetHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `切换工作表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to switch worksheet: ${response.error}` }],
         error: response.error,
       };
     }
@@ -428,7 +428,7 @@ export const switchSheetHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `已切换到工作表 "${name}"`,
+          text: ` Switched to worksheet "${name}"`,
         },
       ],
     };
@@ -437,29 +437,29 @@ export const switchSheetHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `切换工作表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error switching worksheet: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 移动工作表到指定位置
+ * Move a worksheet to a position
  */
 export const moveSheetDefinition: ToolDefinition = {
   name: 'wps_excel_move_sheet',
-  description: '移动指定工作表到新的位置。',
+  description: 'Move a worksheet to a new position.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       name: {
         type: 'string',
-        description: '要移动的工作表名称',
+        description: 'Name of the worksheet to move',
       },
       position: {
         type: 'number',
-        description: '目标位置索引（从0开始）',
+        description: 'Target position index (starting from 0)',
       },
     },
     required: ['name', 'position'],
@@ -488,7 +488,7 @@ export const moveSheetHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `移动工作表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to move the worksheet: ${response.error}` }],
         error: response.error,
       };
     }
@@ -499,7 +499,7 @@ export const moveSheetHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `工作表 "${name}" 已移动到第${position + 1}个位置`,
+          text: ` Worksheet "${name}" moved to position ${position + 1}`,
         },
       ],
     };
@@ -508,7 +508,7 @@ export const moveSheetHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `移动工作表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error moving the worksheet: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -519,7 +519,7 @@ export const moveSheetHandler: ToolHandler = async (
  */
 export const getSelectionDefinition: ToolDefinition = {
   name: 'wps_excel_get_selection',
-  description: '获取当前Excel中选中区域的信息，包括范围地址、行列数等。',
+  description: 'Get information about the current Excel selection, including address and number of rows and columns.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
@@ -546,7 +546,7 @@ export const getSelectionHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `获取选中区域失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to get the selection: ${response.error}` }],
         error: response.error,
       };
     }
@@ -559,7 +559,7 @@ export const getSelectionHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `当前选中区域信息：\n工作表: ${sheet}\n范围: ${address}\n行数: ${rowCount}\n列数: ${columnCount}`,
+          text: ` Current selection:\nWorksheet: ${sheet}\nRange: ${address}\nRows: ${rowCount}\nColumns: ${columnCount}`,
         },
       ],
     };
@@ -568,29 +568,29 @@ export const getSelectionHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取选中区域出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error getting the selection: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 删除指定行
+ * delete rows
  */
 export const deleteRowDefinition: ToolDefinition = {
   name: 'wps_excel_delete_row',
-  description: '删除指定行。可指定起始行号和删除行数。',
+  description: 'Delete rows, given a start row and number of rows.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       row: {
         type: 'number',
-        description: '要删除的起始行号（从1开始）',
+        description: 'First row to delete (starting from 1)',
       },
       count: {
         type: 'number',
-        description: '要删除的行数，默认1',
+        description: 'Number of rows to delete, default 1',
       },
     },
     required: ['row'],
@@ -615,7 +615,7 @@ export const deleteRowHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `删除行失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to delete rows: ${response.error}` }],
         error: response.error,
       };
     }
@@ -626,7 +626,7 @@ export const deleteRowHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `已成功删除第${row}行起共${count}行`,
+          text: ` Deleted ${count} rows starting at row ${row}`,
         },
       ],
     };
@@ -635,29 +635,29 @@ export const deleteRowHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `删除行出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error deleting rows: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 插入列
+ * Insert columns
  */
 export const insertColumnDefinition: ToolDefinition = {
   name: 'wps_excel_insert_column',
-  description: '在指定位置插入列。可指定起始列号和插入列数。',
+  description: 'Insert columns at a position, given a start column and number of columns.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       column: {
         type: 'number',
-        description: '要插入的列号（从1开始）',
+        description: 'Column number to insert at (starting from 1)',
       },
       count: {
         type: 'number',
-        description: '要插入的列数，默认1',
+        description: 'Number of columns to insert, default 1',
       },
     },
     required: ['column'],
@@ -682,7 +682,7 @@ export const insertColumnHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `插入列失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to insert columns: ${response.error}` }],
         error: response.error,
       };
     }
@@ -693,7 +693,7 @@ export const insertColumnHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `已在第${column}列处成功插入${count}列`,
+          text: ` Inserted ${count} columns at column ${column}`,
         },
       ],
     };
@@ -702,29 +702,29 @@ export const insertColumnHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入列出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error inserting columns: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 删除指定列
+ * delete columns
  */
 export const deleteColumnDefinition: ToolDefinition = {
   name: 'wps_excel_delete_column',
-  description: '删除指定列。可指定起始列号和删除列数。',
+  description: 'Delete columns, given a start column and number of columns.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       column: {
         type: 'number',
-        description: '要删除的起始列号（从1开始）',
+        description: 'First column to delete (starting from 1)',
       },
       count: {
         type: 'number',
-        description: '要删除的列数，默认1',
+        description: 'Number of columns to delete, default 1',
       },
     },
     required: ['column'],
@@ -749,7 +749,7 @@ export const deleteColumnHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `删除列失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to delete columns: ${response.error}` }],
         error: response.error,
       };
     }
@@ -760,7 +760,7 @@ export const deleteColumnHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `已成功删除第${column}列起共${count}列`,
+          text: ` Deleted ${count} columns starting at column ${column}`,
         },
       ],
     };
@@ -769,7 +769,7 @@ export const deleteColumnHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `删除列出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error deleting columns: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -780,22 +780,22 @@ export const deleteColumnHandler: ToolHandler = async (
  */
 export const freezePanesDefinition: ToolDefinition = {
   name: 'wps_excel_freeze_panes',
-  description: '冻结/取消冻结窗格。可指定冻结的行和列位置。',
+  description: 'Freeze or unfreeze panes at a given row and column.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       row: {
         type: 'number',
-        description: '冻结到第几行（从1开始），不填则不冻结行',
+        description: 'Freeze up to this row (starting from 1). Rows are not frozen if left out',
       },
       column: {
         type: 'number',
-        description: '冻结到第几列（从1开始），不填则不冻结列',
+        description: 'Freeze up to this column (starting from 1). Columns are not frozen if left out',
       },
       freeze: {
         type: 'boolean',
-        description: '是否冻结，默认true。设为false则取消冻结',
+        description: 'Whether to freeze, default true. Set to false to unfreeze',
       },
     },
   },
@@ -823,19 +823,19 @@ export const freezePanesHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `冻结窗格操作失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Freeze panes failed: ${response.error}` }],
         error: response.error,
       };
     }
 
-    const action = freeze ? '冻结' : '取消冻结';
+    const action = freeze ? 'frozen' : 'unfrozen';
     return {
       id: uuidv4(),
       success: true,
       content: [
         {
           type: 'text',
-          text: `窗格${action}成功！${row ? `\n冻结行: ${row}` : ''}${column ? `\n冻结列: ${column}` : ''}`,
+          text: ` Panes ${action}!${row ? `\nFrozen rows: ${row}` : ''}${column ? `\nFrozen columns: ${column}` : ''}`,
         },
       ],
     };
@@ -844,29 +844,29 @@ export const freezePanesHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `冻结窗格操作出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Freeze panes error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 自动填充单元格区域
+ * auto-fill a range of cells
  */
 export const autoFillDefinition: ToolDefinition = {
   name: 'wps_excel_auto_fill',
-  description: '自动填充单元格区域。根据源区域的数据模式自动填充到目标区域。',
+  description: 'Auto-fill a range of cells from the data pattern in a source range.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       sourceRange: {
         type: 'string',
-        description: '源数据区域，如 "A1:A5"',
+        description: 'Source range, such as "A1:A5"',
       },
       targetRange: {
         type: 'string',
-        description: '目标填充区域，如 "A1:A20"',
+        description: 'Target range to fill, such as "A1:A20"',
       },
     },
     required: ['sourceRange', 'targetRange'],
@@ -894,7 +894,7 @@ export const autoFillHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `自动填充失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Auto-fill failed: ${response.error}` }],
         error: response.error,
       };
     }
@@ -905,7 +905,7 @@ export const autoFillHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `自动填充成功！\n源区域: ${sourceRange}\n目标区域: ${targetRange}`,
+          text: ` Auto-fill done!\nSource: ${sourceRange}\nTarget: ${targetRange}`,
         },
       ],
     };
@@ -914,29 +914,29 @@ export const autoFillHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `自动填充出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Auto-fill error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置命名范围
+ * set a named range
  */
 export const setNamedRangeDefinition: ToolDefinition = {
   name: 'wps_excel_set_named_range',
-  description: '设置命名范围。为指定单元格区域创建或更新命名范围。',
+  description: 'Create or update a named range for a range of cells.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       name: {
         type: 'string',
-        description: '命名范围的名称',
+        description: 'Name of the named range',
       },
       range: {
         type: 'string',
-        description: '单元格区域，如 "A1:D10"',
+        description: 'Cell range, such as "A1:D10"',
       },
     },
     required: ['name', 'range'],
@@ -965,7 +965,7 @@ export const setNamedRangeHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置命名范围失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the named range: ${response.error}` }],
         error: response.error,
       };
     }
@@ -976,7 +976,7 @@ export const setNamedRangeHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `命名范围设置成功！\n名称: ${name}\n范围: ${range}`,
+          text: ` Named range set!\nName: ${name}\nRange: ${range}`,
         },
       ],
     };
@@ -985,33 +985,33 @@ export const setNamedRangeHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置命名范围出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the named range: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 隐藏/显示列
+ * hide or show columns
  */
 export const hideColumnDefinition: ToolDefinition = {
   name: 'wps_excel_hide_column',
-  description: '隐藏或显示指定列。可指定起始列号、列数和隐藏/显示状态。',
+  description: 'Hide or show columns, given a start column, number of columns and state.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       column: {
         type: 'number',
-        description: '起始列号（从1开始）',
+        description: 'Start column number (starting from 1)',
       },
       count: {
         type: 'number',
-        description: '列数，默认1',
+        description: 'Number of columns, default 1',
       },
       hide: {
         type: 'boolean',
-        description: '是否隐藏，true为隐藏，false为显示',
+        description: 'Whether to hide: true to hide, false to show',
       },
     },
     required: ['column', 'count', 'hide'],
@@ -1042,19 +1042,19 @@ export const hideColumnHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `${hide ? '隐藏' : '显示'}列失败: ${response.error}` }],
+        content: [{ type: 'text', text: `${hide ? 'Hide' : 'Show'} columns failed: ${response.error}` }],
         error: response.error,
       };
     }
 
-    const action = hide ? '隐藏' : '显示';
+    const action = hide ? 'Hidden' : 'Shown';
     return {
       id: uuidv4(),
       success: true,
       content: [
         {
           type: 'text',
-          text: `已成功${action}第${column}列起共${count}列`,
+          text: `${action}: ${count} columns starting at column ${column}`,
         },
       ],
     };
@@ -1063,29 +1063,29 @@ export const hideColumnHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `隐藏/显示列出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error hiding or showing columns: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 对指定列/行自动求和
+ * auto-sum columns or rows
  */
 export const autoSumDefinition: ToolDefinition = {
   name: 'wps_excel_auto_sum',
-  description: '对指定范围的列或行自动求和，并将结果写入目标单元格。',
+  description: 'Auto-sum the columns or rows in a range and write the result to a target cell.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       range: {
         type: 'string',
-        description: '要求和的数据范围，如 "A1:A10" 或 "B2:F2"',
+        description: 'Range to sum, such as "A1:A10" or "B2:F2"',
       },
       targetCell: {
         type: 'string',
-        description: '求和结果写入的目标单元格，如 "A11" 或 "G2"',
+        description: 'Target cell for the result, such as "A11" or "G2"',
       },
     },
     required: ['range', 'targetCell'],
@@ -1106,7 +1106,7 @@ export const autoSumHandler: ToolHandler = async (
       targetCell: string;
       result: number;
     }>(
-      'autoSum', // NOTE: macOS未实现，仅Windows支持
+      'autoSum', // NOTE: macOS not implemented, Windows only
       { range, targetCell },
       WpsAppType.SPREADSHEET
     );
@@ -1115,7 +1115,7 @@ export const autoSumHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `自动求和失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Auto-sum failed: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1126,7 +1126,7 @@ export const autoSumHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `自动求和成功！\n求和范围: ${range}\n结果写入: ${targetCell}`,
+          text: ` Auto-sum done!\nRange: ${range}\nResult written to: ${targetCell}`,
         },
       ],
     };
@@ -1135,14 +1135,14 @@ export const autoSumHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `自动求和出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Auto-sum error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有工作表管理相关的Tools
+ * Export all worksheet Tools
  */
 export const sheetTools: RegisteredTool[] = [
   { definition: createSheetDefinition, handler: createSheetHandler },

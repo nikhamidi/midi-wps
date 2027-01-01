@@ -1,16 +1,16 @@
 /**
- * Input: 日志消息与上下文
- * Output: 结构化日志输出
- * Pos: MCP 日志系统模块。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * 日志工具 - 老王的日志系统
- * 写日志比写代码还规范，报错了至少知道是哪个SB搞出来的
+ * Input: log messages and context
+ * Output: structured log output
+ * Pos: MCP logging module. If you change this file, update this header and the README in its folder.
+ * Logging helpers
+ * Consistent logs make errors easier to trace
  */
 
 import winston from 'winston';
 import path from 'path';
 
 /**
- * 日志级别枚举
+ * Log levels
  */
 export enum LogLevel {
   ERROR = 'error',
@@ -20,7 +20,7 @@ export enum LogLevel {
 }
 
 /**
- * 自定义日志格式 - 老王风格
+ * Custom log format
  */
 const wangFormat = winston.format.printf(({ level, message, timestamp, ...meta }) => {
   const metaStr = Object.keys(meta).length ? ` | ${JSON.stringify(meta)}` : '';
@@ -28,7 +28,7 @@ const wangFormat = winston.format.printf(({ level, message, timestamp, ...meta }
 });
 
 /**
- * 解析布尔环境变量
+ * Parse a boolean environment variable
  */
 const isEnvTrue = (value?: string): boolean => {
   if (!value) return false;
@@ -36,20 +36,20 @@ const isEnvTrue = (value?: string): boolean => {
 };
 
 /**
- * 创建Logger实例
+ * Create the logger
  */
 const createLogger = (name: string): winston.Logger => {
   const homeDir = process.env.HOME || process.env.USERPROFILE || require('os').homedir();
   const logDir = path.join(homeDir, '.wps-office-mcp', 'logs');
-  // MCP 默认走 stdio 协议，stdout 必须保持纯净；仅在显式开启时才输出 Console 日志
+  // MCP uses stdio by default, so stdout must stay clean. Console logs are only written when turned on explicitly
   const enableConsoleLog = isEnvTrue(process.env.MCP_CONSOLE_LOG);
   const transports: winston.transport[] = [
-    // 文件输出 - 错误单独记录，出问题好找
+    // File output - errors go to a separate file
     new winston.transports.File({
       filename: path.join(logDir, 'error.log'),
       level: 'error',
     }),
-    // 所有日志
+    // All logs
     new winston.transports.File({
       filename: path.join(logDir, 'combined.log'),
     }),
@@ -80,37 +80,37 @@ const createLogger = (name: string): winston.Logger => {
 };
 
 /**
- * 主Logger - MCP Server专用
+ * Main logger for the MCP Server
  */
 export const logger = createLogger('wps-mcp');
 
 /**
- * 创建子Logger - 各模块用自己的
+ * Create a child logger for a module
  */
 export const createChildLogger = (moduleName: string): winston.Logger => {
   return logger.child({ module: moduleName });
 };
 
 /**
- * 快捷日志函数 - 懒人专用
+ * Shortcut log functions
  */
 export const log = {
   /**
-   * 记录信息日志
+   * Log an info message
    */
   info: (message: string, meta?: Record<string, unknown>): void => {
     logger.info(message, meta);
   },
 
   /**
-   * 记录警告日志
+   * Log a warning
    */
   warn: (message: string, meta?: Record<string, unknown>): void => {
     logger.warn(message, meta);
   },
 
   /**
-   * 记录错误日志 - 艹，又出错了
+   * Log an error
    */
   error: (message: string, error?: Error | unknown, meta?: Record<string, unknown>): void => {
     if (error instanceof Error) {
@@ -121,7 +121,7 @@ export const log = {
   },
 
   /**
-   * 记录调试日志 - 排查问题用的
+   * Log a debug message
    */
   debug: (message: string, meta?: Record<string, unknown>): void => {
     logger.debug(message, meta);
@@ -129,7 +129,7 @@ export const log = {
 };
 
 /**
- * 请求日志中间件风格的函数
+ * Request logging
  */
 export const logRequest = (
   method: string,
@@ -139,7 +139,7 @@ export const logRequest = (
 };
 
 /**
- * 响应日志
+ * Response logging
  */
 export const logResponse = (
   method: string,

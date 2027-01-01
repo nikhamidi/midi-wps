@@ -1,15 +1,15 @@
 /**
- * Input: 图表工具参数
- * Output: 图表创建/更新/导出结果
- * Pos: Excel 图表工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Excel图表相关Tools - 数据可视化模块
- * 负责图表的创建、属性更新以及图表/区域导出为图片操作
+ * Input: chart tool parameters
+ * Output: chart create, update and export results
+ * Pos: Excel chart tools. If you change this file, update this header and the README in its folder.
+ * Excel chart tools - data visualisation
+ * Creates charts, updates their properties and exports charts and ranges as images
  *
- * 包含：
- * - wps_excel_create_chart: 创建图表（柱状图、折线图、饼图、散点图等）
- * - wps_excel_update_chart: 更新图表属性（标题、颜色、图例等）
- * - wps_excel_export_chart_as_image: 将工作表中的图表导出为位图（Chart.Export 原生 API）
- * - wps_excel_export_range_as_image: 将指定区域导出为位图（Range.CopyPicture + 临时 ChartObject 经典做法）
+ * Contains:
+ * - wps_excel_create_chart: create a chart (column, line, pie, scatter and more)
+ * - wps_excel_update_chart: update chart properties (title, colours, legend and more)
+ * - wps_excel_export_chart_as_image: export a worksheet chart as an image (native Chart.Export API)
+ * - wps_excel_export_range_as_image: export a range as an image (Range.CopyPicture + temporary ChartObject)
  *
  * @date 2026-01-24
  */
@@ -26,35 +26,35 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 支持的图表类型枚举
- * WPS Excel支持的主流图表类型
+ * Supported chart types
+ * WPS Excel main chart types
  */
 export enum ChartType {
-  /** 簇状柱形图 - 最常用的，比较数值大小 */
+  /** Clustered column - most common, compares values */
   COLUMN_CLUSTERED = 'column_clustered',
-  /** 堆积柱形图 - 看整体和部分关系 */
+  /** Stacked column - parts of a whole */
   COLUMN_STACKED = 'column_stacked',
-  /** 簇状条形图 - 横着的柱形图 */
+  /** Clustered bar - horizontal columns */
   BAR_CLUSTERED = 'bar_clustered',
-  /** 折线图 - 看趋势变化 */
+  /** Line - trends */
   LINE = 'line',
-  /** 带数据标记的折线图 */
+  /** Line with data markers */
   LINE_MARKERS = 'line_markers',
-  /** 饼图 - 看占比 */
+  /** Pie - shares */
   PIE = 'pie',
-  /** 环形图 - 空心饼图 */
+  /** Donut - hollow pie */
   DOUGHNUT = 'doughnut',
-  /** 散点图 - 看相关性 */
+  /** Scatter - correlation */
   SCATTER = 'scatter',
-  /** 面积图 - 强调数量变化的程度 */
+  /** Area - size of change */
   AREA = 'area',
-  /** 雷达图 - 多维度对比 */
+  /** Radar - comparison across dimensions */
   RADAR = 'radar',
 }
 
 /**
- * 图表类型到WPS常量的映射
- * WPS SDK用的是Excel的XlChartType常量
+ * Chart type to WPS constant
+ * WPS SDK uses the Excel XlChartType constants
  */
 const CHART_TYPE_MAP: Record<ChartType, number> = {
   [ChartType.COLUMN_CLUSTERED]: 51,    // xlColumnClustered
@@ -70,84 +70,84 @@ const CHART_TYPE_MAP: Record<ChartType, number> = {
 };
 
 /**
- * 创建图表工具
- * 根据数据范围创建各种类型的图表
+ * Create chart tool
+ * Creates charts of various types from a data range
  */
 export const createChartDefinition: ToolDefinition = {
   name: 'wps_excel_create_chart',
-  description: `在Excel中创建图表。支持柱状图、折线图、饼图、散点图等多种类型。
+  description: ` Create a chart in Excel. Supports column, line, pie, scatter and other types.
 
-使用场景：
-- "帮我用A1:B10的数据画个柱状图" -> 创建 column_clustered
-- "把这些数据做成折线图看趋势" -> 创建 line
-- "显示各部门占比" -> 创建 pie 饼图
-- "分析两个变量的相关性" -> 创建 scatter 散点图
+Use for:
+- "Make a column chart from A1:B10" -> creates column_clustered
+- "Turn this data into a line chart to see the trend" -> creates line
+- "Show the share of each department" -> creates a pie chart
+- "Analyse the correlation between two variables" -> creates a scatter chart
 
 Supported chart types:
-- column_clustered: 簇状柱形图（默认，最常用）
-- column_stacked: 堆积柱形图
-- bar_clustered: 簇状条形图
-- line: 折线图
-- line_markers: 带标记的折线图
-- pie: 饼图
-- doughnut: 环形图
-- scatter: 散点图
-- area: 面积图
-- radar: 雷达图`,
+- column_clustered: clustered column (default, most common)
+- column_stacked: stacked column
+- bar_clustered: clustered bar
+- line: line
+- line_markers: line with markers
+- pie: pie
+- doughnut: donut
+- scatter: scatter
+- area: area
+- radar: radar `,
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       data_range: {
         type: 'string',
-        description: '数据范围，如 A1:C10，图表数据的来源',
+        description: 'Data range, such as A1:C10, the source of the chart data',
       },
       chart_type: {
         type: 'string',
-        description: '图表类型，默认 column_clustered（簇状柱形图）',
+        description: 'Chart type, default column_clustered (clustered column)',
         enum: Object.values(ChartType),
       },
       title: {
         type: 'string',
-        description: '图表标题，如 "销售趋势图"',
+        description: 'Chart title, such as "Sales trend"',
       },
       position: {
         type: 'object',
-        description: '图表位置，不填则自动放在数据右侧',
+        description: 'Chart position. Defaults to the right of the data',
         properties: {
           left: {
             type: 'number',
-            description: '左边距（像素）',
+            description: 'Left offset (pixels)',
           },
           top: {
             type: 'number',
-            description: '上边距（像素）',
+            description: 'Top offset (pixels)',
           },
           width: {
             type: 'number',
-            description: '图表宽度（像素），默认480',
+            description: 'Chart width (pixels), default 480',
           },
           height: {
             type: 'number',
-            description: '图表高度（像素），默认300',
+            description: 'Chart height (pixels), default 300',
           },
         },
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
       has_header: {
         type: 'boolean',
-        description: '数据第一行是否为表头，默认true',
+        description: 'Whether the first row is a header, default true',
       },
       show_legend: {
         type: 'boolean',
-        description: '是否显示图例，默认true',
+        description: 'Whether to show the legend, default true',
       },
       show_data_labels: {
         type: 'boolean',
-        description: '是否显示数据标签，默认false',
+        description: 'Whether to show data labels, default false',
       },
     },
     required: ['data_range'],
@@ -182,7 +182,7 @@ export const createChartHandler: ToolHandler = async (
     show_data_labels?: boolean;
   };
 
-  // 校验数据范围格式
+  // Validate the data range
   if (!data_range || !/^[A-Z]+[0-9]+(:[A-Z]+[0-9]+)?$/i.test(data_range)) {
     return {
       id: uuidv4(),
@@ -190,14 +190,14 @@ export const createChartHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `数据范围格式无效，应为类似 A1:C10 的格式，当前传入: ${data_range}`,
+          text: ` Invalid data range, it should look like A1:C10. Received: ${data_range}`,
         },
       ],
-      error: '数据范围格式无效',
+      error: 'Invalid data range',
     };
   }
 
-  // 校验图表类型
+  // Validate the chart type
   const validChartTypes = Object.values(ChartType);
   if (!validChartTypes.includes(chart_type as ChartType)) {
     return {
@@ -206,15 +206,15 @@ export const createChartHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `不支持的图表类型: ${chart_type}\n支持的类型: ${validChartTypes.join(', ')}`,
+          text: ` Unsupported chart type: ${chart_type}\nSupported types: ${validChartTypes.join(', ')}`,
         },
       ],
-      error: '无效的图表类型',
+      error: 'Invalid chart type',
     };
   }
 
   try {
-    // 获取WPS图表类型常量
+    // Get the WPS chart type constant
     const wpsChartType = CHART_TYPE_MAP[chart_type as ChartType];
 
     const response = await wpsClient.executeMethod<{
@@ -249,7 +249,7 @@ export const createChartHandler: ToolHandler = async (
         id: uuidv4(),
         success: false,
         content: [
-          { type: 'text', text: `创建图表失败: ${response.error || '未知错误'}` },
+          { type: 'text', text: ` Failed to create the chart: ${response.error || 'unknown error'}` },
         ],
         error: response.error,
       };
@@ -264,15 +264,15 @@ export const createChartHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `图表创建成功！
-图表名称: ${result.chartName || 'Chart'}
-图表索引: ${result.chartIndex || 1}
-数据范围: ${result.dataRange || data_range}
-图表类型: ${chart_type}
-位置: 左${pos.left}px, 上${pos.top}px
-尺寸: ${pos.width}x${pos.height}px
+          text: ` Chart created!
+Chart name: ${result.chartName || 'Chart'}
+Chart index: ${result.chartIndex || 1}
+Data range: ${result.dataRange || data_range}
+Chart type: ${chart_type}
+Position: left ${pos.left}px, top ${pos.top}px
+Size: ${pos.width}x${pos.height}px
 
-提示: 可以使用 wps_excel_update_chart 工具修改图表的标题、颜色等属性`,
+Tip: use wps_excel_update_chart to change the title, colours and other properties `,
         },
       ],
     };
@@ -281,75 +281,75 @@ export const createChartHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建图表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the chart: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 更新图表属性工具
- * 支持修改标题、颜色、图例、数据标签等属性
+ * Update chart tool
+ * Can change the title, colours, legend, data labels and more
  */
 export const updateChartDefinition: ToolDefinition = {
   name: 'wps_excel_update_chart',
-  description: `更新Excel图表的属性，包括标题、颜色、图例、数据标签等。
+  description: ` Update the properties of an Excel chart, including title, colours, legend and data labels.
 
-使用场景：
-- "把图表标题改成销售报表" -> 更新 title
-- "隐藏图例" -> 设置 show_legend: false
-- "显示数据标签" -> 设置 show_data_labels: true
-- "改变图表类型为折线图" -> 设置 chart_type: line
+Use for:
+- "Change the chart title to Sales report" -> updates title
+- "Hide the legend" -> sets show_legend: false
+- "Show data labels" -> sets show_data_labels: true
+- "Change the chart to a line chart" -> sets chart_type: line
 
-注意：需要先通过 wps_excel_create_chart 创建图表，或者指定已存在图表的名称/索引`,
+Note: create the chart with wps_excel_create_chart first, or give the name or index of an existing chart `,
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       chart_index: {
         type: 'number',
-        description: '图表索引（从1开始），与chart_name二选一',
+        description: 'Chart index (starting from 1). Use this or chart_name',
       },
       chart_name: {
         type: 'string',
-        description: '图表名称，与chart_index二选一',
+        description: 'Chart name. Use this or chart_index',
       },
       title: {
         type: 'string',
-        description: '新的图表标题',
+        description: 'New chart title',
       },
       chart_type: {
         type: 'string',
-        description: '更改图表类型',
+        description: 'Change the chart type',
         enum: Object.values(ChartType),
       },
       show_legend: {
         type: 'boolean',
-        description: '是否显示图例',
+        description: 'Whether to show the legend',
       },
       legend_position: {
         type: 'string',
-        description: '图例位置：bottom（下）、top（上）、left（左）、right（右）',
+        description: 'Legend position: bottom, top, left, right',
         enum: ['bottom', 'top', 'left', 'right'],
       },
       show_data_labels: {
         type: 'boolean',
-        description: '是否显示数据标签',
+        description: 'Whether to show data labels',
       },
       data_range: {
         type: 'string',
-        description: '更改数据源范围',
+        description: 'Change the source data range',
       },
       colors: {
         type: 'array',
-        description: '系列颜色数组，如 ["#FF0000", "#00FF00", "#0000FF"]',
+        description: 'Array of series colours, such as ["#FF0000", "#00FF00", "#0000FF"]',
         items: {
           type: 'string',
         },
       },
       sheet: {
         type: 'string',
-        description: '图表所在的工作表名称',
+        description: 'Name of the worksheet that contains the chart',
       },
     },
     required: [],
@@ -383,7 +383,7 @@ export const updateChartHandler: ToolHandler = async (
     sheet?: string;
   };
 
-  // 必须指定图表索引或名称
+  // A chart index or name is required
   if (chart_index === undefined && !chart_name) {
     return {
       id: uuidv4(),
@@ -391,14 +391,14 @@ export const updateChartHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: '请指定目标图表，chart_index 或 chart_name 至少填写一个',
+          text: 'Specify the target chart with chart_index or chart_name',
         },
       ],
-      error: '未指定目标图表',
+      error: 'No target chart specified',
     };
   }
 
-  // 校验图表类型（如果指定了）
+  // Validate the chart type (if given)
   if (chart_type) {
     const validChartTypes = Object.values(ChartType);
     if (!validChartTypes.includes(chart_type)) {
@@ -408,15 +408,15 @@ export const updateChartHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `不支持的图表类型: ${chart_type}\n支持的类型: ${validChartTypes.join(', ')}`,
+            text: ` Unsupported chart type: ${chart_type}\nSupported types: ${validChartTypes.join(', ')}`,
           },
         ],
-        error: '无效的图表类型',
+        error: 'Invalid chart type',
       };
     }
   }
 
-  // 校验颜色格式
+  // Validate the colour format
   if (colors && colors.length > 0) {
     const colorRegex = /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/;
     const invalidColors = colors.filter((c) => !colorRegex.test(c));
@@ -427,23 +427,23 @@ export const updateChartHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `颜色格式不对！应该是十六进制格式如 #FF0000，无效的颜色: ${invalidColors.join(', ')}`,
+            text: ` Invalid colour format, use hexadecimal such as #FF0000. Invalid colours: ${invalidColors.join(', ')}`,
           },
         ],
-        error: '颜色格式无效',
+        error: 'Invalid colour format',
       };
     }
   }
 
   try {
-    // 构建更新参数
+    // Build the update parameters
     const updateParams: Record<string, unknown> = {
       chartIndex: chart_index,
       chartName: chart_name,
       sheet,
     };
 
-    // 只添加需要更新的属性
+    // Only add the properties that change
     if (title !== undefined) updateParams.title = title;
     if (chart_type !== undefined) {
       updateParams.chartType = CHART_TYPE_MAP[chart_type];
@@ -469,7 +469,7 @@ export const updateChartHandler: ToolHandler = async (
         id: uuidv4(),
         success: false,
         content: [
-          { type: 'text', text: `更新图表失败: ${response.error || '未知错误'}` },
+          { type: 'text', text: ` Failed to update the chart: ${response.error || 'unknown error'}` },
         ],
         error: response.error,
       };
@@ -483,9 +483,9 @@ export const updateChartHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `图表更新成功！
-图表名称: ${result.chartName}
-更新的属性: ${result.updatedProperties.join(', ')}`,
+          text: ` Chart updated!
+Chart name: ${result.chartName}
+Updated properties: ${result.updatedProperties.join(', ')}`,
         },
       ],
     };
@@ -494,66 +494,66 @@ export const updateChartHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `更新图表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error updating the chart: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 3. 导出图表为图片 ====================
+// ==================== 3. Export a chart as an image ====================
 
 /**
- * 将指定图表导出为位图图片
+ * Exports a chart as an image
  *
- * 底层调用 WPS Excel 原生 Chart.Export(FileName, FilterName)：
- * - 最简单可靠的图表导出方案
- * - 不经过剪贴板，无 PDF/截屏中转造成的失真
+ * Calls the native WPS Chart.Export(FileName, FilterName):
+ * - The simplest and most reliable export
+ * - No clipboard, and no distortion from PDF or screenshots
  *
- * 与 PPT 的 wps_ppt_export_slide_as_image 形成 Issue #15 Roadmap 双子工具，
- * 解决 Claude 通过 Python 转图片造成结构失真的痛点。
+ * Counterpart of wps_ppt_export_slide_as_image (upstream Issue #15),
+ * avoids the distortion of converting to images with Python.
  */
 export const exportChartAsImageDefinition: ToolDefinition = {
   name: 'wps_excel_export_chart_as_image',
-  description: `将工作表中指定的图表导出为位图图片（PNG/JPG/JPEG/GIF/BMP）。
+  description: ` Export a chart from a worksheet as an image (PNG/JPG/JPEG/GIF/BMP).
 
-调用底层 WPS Excel 原生接口 Chart.Export(FileName, FilterName)，最简单可靠，
-实现 1:1 像素级还原，避免通过 PDF + pdf2image 中转造成的版式/字体/坐标轴失真。
+Calls the native WPS Chart.Export(FileName, FilterName) interface, which is simple and reliable,
+and pixel-accurate. This avoids the layout, font and axis distortion of going through PDF + pdf2image.
 
-支持的 format（FilterName）取值：
-- PNG（默认，推荐用于截图与无损展示）
-- JPG / JPEG（自动按 JPG 滤镜处理，体积更小）
-- GIF（限 256 色，适合简单图形）
-- BMP（无压缩位图，文件最大）
+Supported format (FilterName) values:
+- PNG (default, recommended for screenshots and lossless display)
+- JPG / JPEG (handled by the JPG filter, smaller files)
+- GIF (256 colours, suits simple graphics)
+- BMP (uncompressed, largest files)
 
-使用场景：
-- "把 Sheet1 上的 Chart 1 导出成 PNG"
-- "导出销售分析柱状图给我"
-- "把图表保存为高清图片用于报告"
+Use for:
+- "Export Chart 1 on Sheet1 as PNG"
+- "Export the sales analysis column chart for me"
+- "Save the chart as a high-resolution image for a report"
 
-注意：
-- outputPath 必须是绝对路径
-- chartName 通常为 "Chart 1"、"图表 1" 等，可通过 wps_excel_create_chart 返回值或界面查看
-- macOS 上建议输出到 ~/Downloads 等用户可写目录，避免沙箱权限拒绝`,
+Notes:
+- outputPath must be an absolute path
+- chartName is usually "Chart 1". Get it from the result of wps_excel_create_chart or from the WPS window
+- macOS : export to a folder you can write to, such as ~/Downloads, to avoid sandbox permission errors `,
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       chartName: {
         type: 'string',
-        description: '图表名称（如 "Chart 1" 或 "图表 1"）',
+        description: 'Chart name (such as "Chart 1")',
       },
       outputPath: {
         type: 'string',
-        description: '输出图片文件的绝对路径（如 /Users/xxx/Downloads/chart1.png）',
+        description: 'Absolute path of the output image (such as /Users/xxx/Downloads/chart1.png)',
       },
       format: {
         type: 'string',
         enum: ['PNG', 'JPG', 'JPEG', 'GIF', 'BMP'],
-        description: '图片格式，默认 PNG',
+        description: 'Image format, default PNG',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['chartName', 'outputPath'],
@@ -570,7 +570,7 @@ export const exportChartAsImageHandler: ToolHandler = async (
     sheet?: string;
   };
 
-  // 归一化 format：JPEG 在 WPS COM 滤镜表中按 JPG 处理（参考 PPT 同款工具）
+  // Normalise format: JPEG is handled as JPG in WPS COM (same as the PPT tool)
   const rawFormat = (format || 'PNG').toUpperCase();
   const filterName = rawFormat === 'JPEG' ? 'JPG' : rawFormat;
 
@@ -586,7 +586,7 @@ export const exportChartAsImageHandler: ToolHandler = async (
       {
         chartName,
         outputPath,
-        // 跨平台参数对齐：macOS/Windows 底层兼容 path/outputPath 双别名
+        // Cross-platform parameters: both path and outputPath are accepted on macOS and Windows
         path: outputPath,
         format: filterName,
         sheet,
@@ -596,11 +596,11 @@ export const exportChartAsImageHandler: ToolHandler = async (
 
     if (response.success) {
       const text =
-        `图表导出图片成功！\n` +
+        ` Chart exported as an image!\n` +
         ` Charts: ${chartName}\n` +
-        `格式: ${filterName}\n` +
-        `输出路径: ${outputPath}` +
-        (sheet ? `\n工作表: ${sheet}` : '');
+        ` Format: ${filterName}\n` +
+        ` Output path: ${outputPath}` +
+        (sheet ? `\n Worksheet: ${sheet}` : '');
 
       return {
         id: uuidv4(),
@@ -611,7 +611,7 @@ export const exportChartAsImageHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `导出图表为图片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to export the chart as an image: ${response.error}` }],
         error: response.error,
       };
     }
@@ -620,72 +620,72 @@ export const exportChartAsImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `导出图表为图片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error exporting the chart as an image: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 4. 导出区域为图片 ====================
+// ==================== 4. Export a range as an image ====================
 
 /**
- * 将指定区域导出为位图图片
+ * Exports a range as an image
  *
- * 经典做法：Range.CopyPicture + 临时 ChartObject + Chart.Paste + Chart.Export：
- * 1. range.CopyPicture(xlScreen=1, xlBitmap=2) 复制区域为位图到剪贴板
- * 2. sheet.ChartObjects.Add(0, 0, range.Width, range.Height) 创建同尺寸临时图表
- * 3. tempChart.Chart.Paste() 把剪贴板位图粘贴到图表
- * 4. tempChart.Chart.Export(outputPath, format) 导出图表为图片
- * 5. tempChart.Delete() 清理临时图表
+ * Method: Range.CopyPicture + temporary ChartObject + Chart.Paste + Chart.Export:
+ * 1. range.CopyPicture(xlScreen=1, xlBitmap=2) copy the range to the clipboard as a bitmap
+ * 2. sheet.ChartObjects.Add(0, 0, range.Width, range.Height) create a temporary chart of the same size
+ * 3. tempChart.Chart.Paste() paste the clipboard bitmap into the chart
+ * 4. tempChart.Chart.Export(outputPath, format) Export a chart as an image
+ * 5. tempChart.Delete() remove the temporary chart
  *
- * 注意：headless 模式与某些 WPS 版本可能因剪贴板冲突失败，handler 内部需 try/catch + 清理。
+ * Note: may fail in headless mode or on a clipboard conflict in some WPS versions, so the handler needs try/catch and cleanup.
  */
 export const exportRangeAsImageDefinition: ToolDefinition = {
   name: 'wps_excel_export_range_as_image',
-  description: `将工作表中指定区域导出为位图图片（PNG/JPG/JPEG/GIF/BMP）。
+  description: ` Export a range of a worksheet as an image (PNG/JPG/JPEG/GIF/BMP).
 
-实现原理（经典临时图表法）：
-1. Range.CopyPicture 把区域复制为位图到剪贴板
-2. 临时插入一个等尺寸 ChartObject
-3. Chart.Paste 把剪贴板位图贴入图表
-4. Chart.Export 导出图表为图片
-5. 删除临时图表
+How it works (temporary chart method):
+1. Range.CopyPicture copies the range to the clipboard as a bitmap
+2. Insert a temporary, same-size ChartObject
+3. Chart.Paste paste the clipboard bitmap into the chart
+4. Chart.Export Export a chart as an image
+5. Delete the temporary chart
 
-效果：1:1 还原单元格内容、字体、边框、合并单元格、单元格背景色等所有视觉元素，
-避免通过 PDF + pdf2image 中转造成的版式失真。
+Result: reproduces the cell content, fonts, borders, merged cells and background colours,
+and avoids the layout distortion of going through PDF + pdf2image.
 
-支持的 format 取值：
-- PNG（默认）/ JPG / JPEG / GIF / BMP（JPEG 在底层归一化为 JPG）
+Supported format values:
+- PNG (default) / JPG / JPEG / GIF / BMP (JPEG is treated as JPG)
 
-使用场景：
-- "把 A1:F20 表格导出成 PNG"
-- "导出当前月份的销售统计表为图片用于报告"
-- "把这块数据区域保存为图片粘贴到 PPT"
+Use for:
+- "Export the A1:F20 table as PNG"
+- "Export this month sales table as an image for a report"
+- "Save this data area as an image to paste into PPT"
 
-注意：
-- outputPath 必须是绝对路径
-- 此方法依赖剪贴板，并发或 headless 模式下可能失败，handler 内部已包含临时图表清理与异常回滚
-- range 必须为合法 A1 范围格式（如 "A1:F20"），不支持命名范围`,
+Notes:
+- outputPath must be an absolute path
+- This method relies on the clipboard and may fail when run concurrently or headless. The handler cleans up the temporary chart and rolls back on errors
+- range must be a valid A1 range (such as "A1:F20"). Named ranges are not supported `,
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       range: {
         type: 'string',
-        description: '区域地址（如 "A1:F20"）',
+        description: 'Range address (such as "A1:F20")',
       },
       outputPath: {
         type: 'string',
-        description: '输出图片文件的绝对路径（如 /Users/xxx/Downloads/range.png）',
+        description: 'Absolute path of the output image (such as /Users/xxx/Downloads/range.png)',
       },
       format: {
         type: 'string',
         enum: ['PNG', 'JPG', 'JPEG', 'GIF', 'BMP'],
-        description: '图片格式，默认 PNG',
+        description: 'Image format, default PNG',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['range', 'outputPath'],
@@ -702,7 +702,7 @@ export const exportRangeAsImageHandler: ToolHandler = async (
     sheet?: string;
   };
 
-  // 校验 range 格式（与 createChart 保持一致）
+  // Validate the range (same as createChart)
   if (!range || !/^[A-Z]+[0-9]+(:[A-Z]+[0-9]+)?$/i.test(range)) {
     return {
       id: uuidv4(),
@@ -710,14 +710,14 @@ export const exportRangeAsImageHandler: ToolHandler = async (
       content: [
         {
           type: 'text',
-          text: `区域格式无效，应为类似 A1:F20 的格式，当前传入: ${range}`,
+          text: ` Invalid range, it should look like A1:F20. Received: ${range}`,
         },
       ],
-      error: '区域格式无效',
+      error: 'Invalid range',
     };
   }
 
-  // 归一化 format：JPEG → JPG
+  // Normalise format: JPEG → JPG
   const rawFormat = (format || 'PNG').toUpperCase();
   const filterName = rawFormat === 'JPEG' ? 'JPG' : rawFormat;
 
@@ -733,7 +733,7 @@ export const exportRangeAsImageHandler: ToolHandler = async (
       {
         range,
         outputPath,
-        // 跨平台参数对齐：macOS/Windows 底层兼容 path/outputPath 双别名
+        // Cross-platform parameters: both path and outputPath are accepted on macOS and Windows
         path: outputPath,
         format: filterName,
         sheet,
@@ -743,11 +743,11 @@ export const exportRangeAsImageHandler: ToolHandler = async (
 
     if (response.success) {
       const text =
-        `区域导出图片成功！\n` +
-        `区域: ${range}\n` +
-        `格式: ${filterName}\n` +
-        `输出路径: ${outputPath}` +
-        (sheet ? `\n工作表: ${sheet}` : '');
+        ` Range exported as an image!\n` +
+        ` Range: ${range}\n` +
+        ` Format: ${filterName}\n` +
+        ` Output path: ${outputPath}` +
+        (sheet ? `\n Worksheet: ${sheet}` : '');
 
       return {
         id: uuidv4(),
@@ -758,7 +758,7 @@ export const exportRangeAsImageHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `导出区域为图片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to export the range as an image: ${response.error}` }],
         error: response.error,
       };
     }
@@ -767,14 +767,14 @@ export const exportRangeAsImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `导出区域为图片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error exporting the range as an image: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有图表相关的Tools
+ * Export all chart Tools
  */
 export const chartTools: RegisteredTool[] = [
   { definition: createChartDefinition, handler: createChartHandler },

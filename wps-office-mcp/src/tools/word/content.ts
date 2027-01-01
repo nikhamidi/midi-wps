@@ -1,22 +1,22 @@
 /**
- * Input: Word 内容操作参数
- * Output: 文档内容变更结果
- * Pos: Word 内容工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Word内容操作Tools - 文档内容编辑模块
- * 处理文档内容的插入、查找替换、表格、段落格式、页眉页脚等操作
+ * Input: Word content parameters
+ * Output: document content changes
+ * Pos: Word content tools. If you change this file, update this header and the README in its folder.
+ * Word content tools - document editing
+ * Inserts text, finds and replaces, and handles tables, paragraph formats, headers and footers
  *
- * 包含：
- * - wps_word_insert_text: 插入文本到文档
- * - wps_word_find_replace: 查找替换功能
+ * Contains:
+ * - wps_word_insert_text: insert text in the document
+ * - wps_word_find_replace: find and replace
  * - wps_word_insert_table: Insert a table
- * - wps_word_set_paragraph: 设置段落格式
- * - wps_word_insert_header: 插入页眉
- * - wps_word_insert_footer: 插入页脚
- * - wps_word_get_active_document: 获取当前文档信息
- * - wps_word_insert_page_break: 插入分页符
+ * - wps_word_set_paragraph: set the paragraph format
+ * - wps_word_insert_header: insert a header
+ * - wps_word_insert_footer: insert a footer
+ * - wps_word_get_active_document: Get the current document
+ * - wps_word_insert_page_break: insert a page break
  * - wps_word_insert_comment: Insert a comment
  * - wps_word_set_font_style: Set the font style of the selected text
- * - wps_word_set_text_color: 设置文字颜色
+ * - wps_word_set_text_color: set the text colour
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -31,37 +31,37 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 插入文本到文档
- * 可以在光标位置、文档开头或结尾插入文本
+ * insert text in the document
+ * Inserts text at the cursor, or the start or end of the document
  */
 export const insertTextDefinition: ToolDefinition = {
   name: 'wps_word_insert_text',
-  description: `在Word文档中插入文本。
+  description: ` Insert text in a Word document.
 
-使用场景：
-- "在文档开头加个标题"
-- "在光标位置插入这段话"
-- "在文档末尾添加备注"`,
+Use for:
+- "Add a title at the start of the document"
+- "Insert this paragraph at the cursor"
+- "Add a note at the end of the document"`,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
       text: {
         type: 'string',
-        description: '要插入的文本内容',
+        description: 'Text to insert',
       },
       position: {
         type: 'string',
-        description: '插入位置，可选值: "cursor"(光标位置), "start"(文档开头), "end"(文档结尾)。默认cursor',
+        description: 'Insert position: "cursor", "start" (start of document) or "end" (end of document). Default cursor',
         enum: ['cursor', 'start', 'end'],
       },
       style: {
         type: 'string',
-        description: '插入后应用的样式，如 "标题 1"、"正文"',
+        description: 'Style to apply after inserting, as named in WPS, such as "Heading 1" or "Normal"',
       },
       new_paragraph: {
         type: 'boolean',
-        description: '插入后是否新起一段，默认false',
+        description: 'Whether to start a new paragraph after inserting, default false',
       },
     },
     required: ['text'],
@@ -82,13 +82,13 @@ export const insertTextHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '要插入的文本不能为空！' }],
-      error: '文本内容为空',
+      content: [{ type: 'text', text: 'The text to insert cannot be empty!' }],
+      error: 'Text is empty',
     };
   }
 
   try {
-    // 处理换行符，如果需要新段落
+    // Handle line breaks when a new paragraph is needed
     const finalText = new_paragraph ? text + '\n' : text;
 
     const response = await wpsClient.executeMethod<{
@@ -108,8 +108,8 @@ export const insertTextHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const positionText =
-        position === 'start' ? '文档开头' :
-        position === 'end' ? '文档结尾' : '光标位置';
+        position === 'start' ? 'start of document' :
+        position === 'end' ? 'end of document' : 'cursor position';
 
       return {
         id: uuidv4(),
@@ -117,7 +117,7 @@ export const insertTextHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `文本插入成功！\n位置: ${positionText}\n字符数: ${response.data.textLength}${style ? `\n应用样式: ${style}` : ''}`,
+            text: ` Text inserted!\nPosition: ${positionText}\nCharacters: ${response.data.textLength}${style ? `\nStyle: ${style}` : ''}`,
           },
         ],
       };
@@ -125,7 +125,7 @@ export const insertTextHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `插入文本失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to insert text: ${response.error}` }],
         error: response.error,
       };
     }
@@ -134,52 +134,52 @@ export const insertTextHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入文本出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error inserting text: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 查找替换功能
- * 支持全文批量查找替换文本
+ * find and replace
+ * Finds and replaces text in the whole document
  */
 export const findReplaceDefinition: ToolDefinition = {
   name: 'wps_word_find_replace',
-  description: `在Word文档中查找并替换文本。
+  description: ` Find and replace text in a Word document.
 
-使用场景：
-- "把所有的'公司'替换成'集团'"
-- "把文档里的错别字改过来"
-- "批量替换某个词"
+Use for:
+- "Replace every 'Company' with 'Group'"
+- "Fix the typos in the document"
+- "Replace a word everywhere"
 
-支持选项：
-- 区分大小写
-- 全字匹配
-- 全部替换或仅替换一处`,
+Options:
+- Match case
+- Match whole words
+- Replace everything or only one match `,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
       find_text: {
         type: 'string',
-        description: '要查找的文本',
+        description: 'Text to find',
       },
       replace_text: {
         type: 'string',
-        description: '替换为的文本，如果只是查找不替换，可以不填',
+        description: 'Replacement text. Leave out to only search',
       },
       replace_all: {
         type: 'boolean',
-        description: '是否全部替换，默认true',
+        description: 'Whether to replace everything, default true',
       },
       match_case: {
         type: 'boolean',
-        description: '是否区分大小写，默认false',
+        description: 'Whether to match case, default false',
       },
       match_whole_word: {
         type: 'boolean',
-        description: '是否全字匹配，默认false',
+        description: 'Whether to match whole words, default false',
       },
     },
     required: ['find_text'],
@@ -201,13 +201,13 @@ export const findReplaceHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '查找文本不能为空！' }],
-      error: '查找文本为空',
+      content: [{ type: 'text', text: 'The text to find cannot be empty!' }],
+      error: 'Search text is empty',
     };
   }
 
   try {
-    // 如果没有替换文本，就只是查找
+    // Without replacement text, this is only a search
     const isReplaceMode = replace_text !== undefined && replace_text !== null;
 
     const response = await wpsClient.executeMethod<{
@@ -221,7 +221,7 @@ export const findReplaceHandler: ToolHandler = async (
       {
         findText: find_text,
         replaceText: isReplaceMode ? replace_text : '',
-        replaceAll: replace_all !== false, // 默认true
+        replaceAll: replace_all !== false, // default true
         matchCase: match_case || false,
         matchWholeWord: match_whole_word || false,
         replaceMode: isReplaceMode,
@@ -240,7 +240,7 @@ export const findReplaceHandler: ToolHandler = async (
             content: [
               {
                 type: 'text',
-                text: `未找到 "${find_text}"，没有进行替换`,
+                text: `"${find_text}" was not found, nothing was replaced `,
               },
             ],
           };
@@ -251,7 +251,7 @@ export const findReplaceHandler: ToolHandler = async (
           content: [
             {
               type: 'text',
-              text: `替换完成！\n查找: "${find_text}"\n替换为: "${replace_text}"\n替换了 ${result.count} 处`,
+              text: ` Replaced!\nFind: "${find_text}"\nReplace with: "${replace_text}"\nReplacements: ${result.count}`,
             },
           ],
         };
@@ -262,7 +262,7 @@ export const findReplaceHandler: ToolHandler = async (
           content: [
             {
               type: 'text',
-              text: `查找完成！\n"${find_text}" 在文档中出现了 ${result.count} 次`,
+              text: ` Search done!\n"${find_text}" appears ${result.count} times in the document `,
             },
           ],
         };
@@ -271,7 +271,7 @@ export const findReplaceHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `查找替换失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Find and replace failed: ${response.error}` }],
         error: response.error,
       };
     }
@@ -280,14 +280,14 @@ export const findReplaceHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `查找替换出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Find and replace error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 插入表格到文档光标位置
+ * Insert a table at the cursor
  */
 export const insertTableDefinition: ToolDefinition = {
   name: 'wps_word_insert_table',
@@ -296,8 +296,8 @@ export const insertTableDefinition: ToolDefinition = {
   inputSchema: {
     type: 'object',
     properties: {
-      rows: { type: 'number', description: '表格行数' },
-      cols: { type: 'number', description: '表格列数' },
+      rows: { type: 'number', description: 'Number of rows' },
+      cols: { type: 'number', description: 'Number of columns' },
     },
     required: ['rows', 'cols'],
   },
@@ -317,23 +317,23 @@ export const insertTableHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: true,
-        content: [{ type: 'text', text: `已插入 ${rows}×${cols} 表格` }],
+        content: [{ type: 'text', text: ` Inserted a ${rows}×${cols} table ` }],
       };
     }
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入表格失败: ${response.error}` }],
+      content: [{ type: 'text', text: ` Failed to insert the table: ${response.error}` }],
       error: response.error,
     };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `插入表格出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error inserting the table: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 设置当前段落格式
+ * Set the format of the current paragraph
  */
 export const setParagraphDefinition: ToolDefinition = {
   name: 'wps_word_set_paragraph',
@@ -342,8 +342,8 @@ export const setParagraphDefinition: ToolDefinition = {
   inputSchema: {
     type: 'object',
     properties: {
-      alignment: { type: 'string', description: '对齐方式: left/center/right/justify' },
-      lineSpacing: { type: 'number', description: '行间距倍数，如1.5、2' },
+      alignment: { type: 'string', description: 'Alignment: left/center/right/justify' },
+      lineSpacing: { type: 'number', description: 'Line spacing multiple, such as 1.5, 2' },
     },
   },
 };
@@ -362,23 +362,23 @@ export const setParagraphHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: true,
-        content: [{ type: 'text', text: '段落格式已设置' }],
+        content: [{ type: 'text', text: 'Paragraph format set' }],
       };
     }
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置段落失败: ${response.error}` }],
+      content: [{ type: 'text', text: ` Failed to set the paragraph: ${response.error}` }],
       error: response.error,
     };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置段落出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error setting the paragraph: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 获取当前活动文档信息
+ * Get the active document
  */
 export const getActiveDocumentDefinition: ToolDefinition = {
   name: 'wps_word_get_active_document',
@@ -410,47 +410,47 @@ export const getActiveDocumentHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: true,
-        content: [{ type: 'text', text: `当前文档: ${d.name}\n路径: ${d.path}\n页数: ${d.pageCount}\n字数: ${d.wordCount}` }],
+        content: [{ type: 'text', text: ` Current document: ${d.name}\nPath: ${d.path}\nPages: ${d.pageCount}\nWords: ${d.wordCount}` }],
       };
     }
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取文档信息失败: ${response.error}` }],
+      content: [{ type: 'text', text: ` Failed to get the document information: ${response.error}` }],
       error: response.error,
     };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取文档信息出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error getting the document information: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 在文档中插入图片
+ * Insert an image in the document
  */
 export const insertImageDefinition: ToolDefinition = {
   name: 'wps_word_insert_image',
-  description: `在Word文档中插入图片。
+  description: ` Insert an image in a Word document.
 
-使用场景：
-- "在文档中插入一张图片"
-- "把这个截图放到文档里"
-- "在光标位置插入logo"`,
+Use for:
+- "Insert an image in the document"
+- "Put this screenshot in the document"
+- "Insert a logo at the cursor: logo"`,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
       imagePath: {
         type: 'string',
-        description: '图片文件路径',
+        description: 'Image file path',
       },
       width: {
         type: 'number',
-        description: '图片宽度（磅），可选',
+        description: 'Image width (points), optional',
       },
       height: {
         type: 'number',
-        description: '图片高度（磅），可选',
+        description: 'Image height (points), optional',
       },
     },
     required: ['imagePath'],
@@ -470,13 +470,13 @@ export const insertImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '图片路径不能为空！' }],
-      error: '图片路径为空',
+      content: [{ type: 'text', text: 'The image path cannot be empty!' }],
+      error: 'Image path is empty',
     };
   }
 
   try {
-    // 跨平台参数对齐：macOS/Windows 底层均优先读取 params.path，同时保留 imagePath/filePath 别名
+    // Cross-platform parameters: both macOS and Windows read params.path first, imagePath and filePath are kept as aliases
     const response = await wpsClient.executeMethod<{
       success: boolean;
       message: string;
@@ -493,7 +493,7 @@ export const insertImageHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `图片插入成功！\n路径: ${imagePath}${width ? `\n宽度: ${width}磅` : ''}${height ? `\n高度: ${height}磅` : ''}`,
+            text: ` Image inserted!\nPath: ${imagePath}${width ? `\nWidth: ${width} pt` : ''}${height ? `\nHeight: ${height} pt ` : ''}`,
           },
         ],
       };
@@ -501,7 +501,7 @@ export const insertImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入图片失败: ${response.error}` }],
+      content: [{ type: 'text', text: ` Failed to insert the image: ${response.error}` }],
       error: response.error,
     };
   } catch (error) {
@@ -509,14 +509,14 @@ export const insertImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入图片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error inserting the image: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有内容操作相关的Tools
+ * Export all content Tools
  */
 export const insertPageBreakDefinition: ToolDefinition = {
   name: 'wps_word_insert_page_break',
@@ -541,10 +541,10 @@ export const insertPageBreakHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: response.success,
-      content: [{ type: 'text', text: response.success ? '分页符已插入' : (response.data as any)?.message || '插入失败' }],
+      content: [{ type: 'text', text: response.success ? 'Page break inserted' : (response.data as any)?.message || 'Insert failed' }],
     };
   } catch (e: any) {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `插入分页符出错: ${e.message}` }], error: e.message };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error inserting the page break: ${e.message}` }], error: e.message };
   }
 };
 
@@ -555,10 +555,10 @@ export const setFontStyleDefinition: ToolDefinition = {
   inputSchema: {
     type: 'object',
     properties: {
-      fontName: { type: 'string', description: '字体名称' },
-      fontSize: { type: 'number', description: '字号' },
-      bold: { type: 'boolean', description: '是否加粗' },
-      italic: { type: 'boolean', description: '是否斜体' },
+      fontName: { type: 'string', description: 'Font name' },
+      fontSize: { type: 'number', description: 'Font size' },
+      bold: { type: 'boolean', description: 'Whether bold' },
+      italic: { type: 'boolean', description: 'Whether italic' },
     },
     required: [],
   },
@@ -576,15 +576,15 @@ export const setFontStyleHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: response.success,
-      content: [{ type: 'text', text: response.success ? '字体已设置' : (response.data as any)?.message || '设置失败' }],
+      content: [{ type: 'text', text: response.success ? 'Font set' : (response.data as any)?.message || 'Setting failed' }],
     };
   } catch (e: any) {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置字体出错: ${e.message}` }], error: e.message };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error setting the font: ${e.message}` }], error: e.message };
   }
 };
 
 /**
- * 插入批注到文档选中内容
+ * Insert a comment on the selection
  */
 export const insertCommentDefinition: ToolDefinition = {
   name: 'wps_word_insert_comment',
@@ -593,7 +593,7 @@ export const insertCommentDefinition: ToolDefinition = {
   inputSchema: {
     type: 'object',
     properties: {
-      text: { type: 'string', description: '批注内容' },
+      text: { type: 'string', description: 'Comment text' },
     },
     required: ['text'],
   },
@@ -604,7 +604,7 @@ export const insertCommentHandler: ToolHandler = async (
 ): Promise<ToolCallResult> => {
   const { text } = args as { text: string };
   if (!text || text.trim() === '') {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: '批注内容不能为空！' }], error: '批注内容为空' };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: 'The comment cannot be empty!' }], error: 'Comment is empty' };
   }
   try {
     const response = await wpsClient.executeMethod<{ success: boolean; message: string }>(
@@ -615,15 +615,15 @@ export const insertCommentHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: response.success,
-      content: [{ type: 'text', text: response.success ? '批注已插入' : (response.data as any)?.message || '插入失败' }],
+      content: [{ type: 'text', text: response.success ? 'Comment inserted' : (response.data as any)?.message || 'Insert failed' }],
     };
   } catch (e: any) {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `插入批注出错: ${e.message}` }], error: e.message };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error inserting the comment: ${e.message}` }], error: e.message };
   }
 };
 
 /**
- * 设置选中文字的颜色
+ * Set the colour of the selected text
  */
 export const setTextColorDefinition: ToolDefinition = {
   name: 'wps_word_set_text_color',
@@ -632,7 +632,7 @@ export const setTextColorDefinition: ToolDefinition = {
   inputSchema: {
     type: 'object',
     properties: {
-      color: { type: 'string', description: '颜色值，如 "#FF0000"、"red"' },
+      color: { type: 'string', description: 'Colour, such as "#FF0000", "red"' },
     },
     required: ['color'],
   },
@@ -643,46 +643,46 @@ export const setTextColorHandler: ToolHandler = async (
 ): Promise<ToolCallResult> => {
   const { color } = args as { color: string };
   if (!color || color.trim() === '') {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: '颜色值不能为空！' }], error: '颜色值为空' };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: 'The colour cannot be empty!' }], error: 'Colour is empty' };
   }
   try {
     const response = await wpsClient.executeMethod<{ success: boolean; message: string }>(
-      'setTextColor', // NOTE: macOS未实现，仅Windows支持
+      'setTextColor', // NOTE: macOS not implemented, Windows only
       { color },
       WpsAppType.WRITER
     );
     return {
       id: uuidv4(),
       success: response.success,
-      content: [{ type: 'text', text: response.success ? `文字颜色已设置为 ${color}` : (response.data as any)?.message || '设置失败' }],
+      content: [{ type: 'text', text: response.success ? ` Text colour set to ${color}` : (response.data as any)?.message || 'Setting failed' }],
     };
   } catch (e: any) {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置文字颜色出错: ${e.message}` }], error: e.message };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error setting the text colour: ${e.message}` }], error: e.message };
   }
 };
 
 /**
- * 获取文档段落结构
- * 返回段落的文本、样式、位置信息，用于了解文档结构和识别填写位置
+ * Get the paragraph structure of the document
+ * Returns the text, style and position of paragraphs, to understand the document and find where to fill in
  */
 export const getParagraphsDefinition: ToolDefinition = {
   name: 'wps_word_get_paragraphs',
-  description: `获取Word文档的段落结构信息，返回每段的文本、样式和字符位置。
+  description: ` Get the paragraph structure of a Word document: the text, style and character position of each paragraph.
 
-使用场景：
-- "了解文档的结构"
-- "查看文档有哪些段落"
-- "帮我看看模板里有哪些需要填写的位置"
-- 在填写模板前，先读取文档结构以识别填写位置
+Use for:
+- "Understand the structure of the document"
+- "Show the paragraphs in the document"
+- "Show me which parts of the template need filling in"
+- Read the document structure before filling in a template, to find the places to fill
 
-返回信息包括：段落索引、文本内容、样式名称、字符起止位置。
-支持分页获取（startParagraph/endParagraph），默认返回前50段。`,
+Returns the paragraph index, text, style name and start and end character positions.
+Supports paging (startParagraph/endParagraph). Returns the first 50 paragraphs by default. `,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
-      start_paragraph: { type: 'number', description: '起始段落索引（从1开始），默认1' },
-      end_paragraph: { type: 'number', description: '结束段落索引，默认为起始+49' },
+      start_paragraph: { type: 'number', description: 'First paragraph index (starting from 1), default 1' },
+      end_paragraph: { type: 'number', description: 'Last paragraph index, default is the first +49' },
     },
     required: [],
   },
@@ -713,13 +713,13 @@ export const getParagraphsHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: true,
-        content: [{ type: 'text', text: `文档段落结构（共${totalCount}段，返回${returnedCount}段）：\n${lines.join('\n')}` }],
+        content: [{ type: 'text', text: ` Paragraph structure (${totalCount} in total, ${returnedCount} returned):\n${lines.join('\n')}` }],
       };
     }
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取段落结构失败: ${response.error}` }],
+      content: [{ type: 'text', text: ` Failed to get the paragraph structure: ${response.error}` }],
       error: response.error,
     };
   } catch (error) {
@@ -727,35 +727,35 @@ export const getParagraphsHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取段落结构出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error getting the paragraph structure: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 查找文本返回位置（不替换）
- * 返回匹配文本的位置信息和上下文，供后续精确操作使用
+ * Find text and return positions (no replacing)
+ * Returns the position and context of matches, for exact operations later
  */
 export const findInDocumentDefinition: ToolDefinition = {
   name: 'wps_word_find_in_document',
-  description: `在Word文档中查找文本并返回位置信息，不执行替换操作。
+  description: ` Find text in a Word document and return its positions without replacing anything.
 
-使用场景：
-- "找一下'项目名称'在文档的哪个位置"
-- "看看文档里有哪些地方需要填写"
-- 在使用smart_fill_field之前，先用此工具定位关键字
+Use for:
+- "Find where 'Project name' is in the document"
+- "See which parts of the document need filling in"
+- Locate a keyword with this tool before using smart_fill_field
 
-返回信息包括：匹配文本、字符起止位置、所在段落索引、上下文（前后50字符）。
-与find_replace不同，此工具仅查找不替换，返回位置信息供后续操作使用。`,
+Returns the matched text, start and end character positions, paragraph index and context (50 characters either side).
+Unlike find_replace, this only searches. It returns positions for later operations. `,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
-      find_text: { type: 'string', description: '要查找的文本' },
-      match_case: { type: 'boolean', description: '是否区分大小写，默认false' },
-      match_whole_word: { type: 'boolean', description: '是否全字匹配，默认false' },
-      max_results: { type: 'number', description: '最大返回结果数，默认20' },
+      find_text: { type: 'string', description: 'Text to find' },
+      match_case: { type: 'boolean', description: 'Whether to match case, default false' },
+      match_whole_word: { type: 'boolean', description: 'Whether to match whole words, default false' },
+      max_results: { type: 'number', description: 'Maximum number of results, default 20' },
     },
     required: ['find_text'],
   },
@@ -774,8 +774,8 @@ export const findInDocumentHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '查找文本不能为空！' }],
-      error: '查找文本为空',
+      content: [{ type: 'text', text: 'The text to find cannot be empty!' }],
+      error: 'Search text is empty',
     };
   }
   try {
@@ -797,19 +797,19 @@ export const findInDocumentHandler: ToolHandler = async (
     if (response.success && response.data) {
       const { results, count, findText } = response.data;
       if (count === 0) {
-        return { id: uuidv4(), success: true, content: [{ type: 'text', text: `未找到 "${findText}"` }] };
+        return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Not found: "${findText}"` }] };
       }
-      const lines = results.map((r) => `  段落${r.paragraphIndex} [${r.start}-${r.end}]: ...${r.context}...`);
+      const lines = results.map((r) => `  Paragraph ${r.paragraphIndex} [${r.start}-${r.end}]: ...${r.context}...`);
       return {
         id: uuidv4(),
         success: true,
-        content: [{ type: 'text', text: `找到 "${findText}" 共${count}处：\n${lines.join('\n')}` }],
+        content: [{ type: 'text', text: ` Found "${findText}" ${count} times:\n${lines.join('\n')}` }],
       };
     }
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `查找失败: ${response.error}` }],
+      content: [{ type: 'text', text: ` Search failed: ${response.error}` }],
       error: response.error,
     };
   } catch (error) {
@@ -817,43 +817,43 @@ export const findInDocumentHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `查找出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Search error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 智能填写模板字段
- * 自动判断关键字附近的填写模式（下划线/冒号后/标签后/占位符），在正确位置插入内容并保持格式
+ * Fill in template fields intelligently
+ * Detects the fill pattern near a keyword (underline, after colon, after label, placeholder), inserts the content in the right place and keeps the formatting
  */
 export const smartFillFieldDefinition: ToolDefinition = {
   name: 'wps_word_smart_fill_field',
-  description: `智能填写Word模板中的字段。自动识别关键字附近的填写模式，在正确位置插入内容并保持原有格式。
+  description: ` Fill in fields in a Word template intelligently. Detects the fill pattern near a keyword, inserts the content in the right place and keeps the original formatting.
 
-使用场景：
-- "把项目名称填写为'XX信息化项目'"
-- "填写建设单位为'XX公司'"
-- "模板里的项目编号填上'2026-001'"
-- 任何需要在模板文档中"填写"而非"替换"的场景
+Use for:
+- "Fill in the project name as 'XX system project'"
+- "Fill in the client as 'XX Company'"
+- "Fill in the project number in the template: '2026-001'"
+- Any case where a template needs "filling in" rather than "replacing"
 
-支持的填写模式（fill_mode，默认auto自动判断）：
-- auto: 自动判断（推荐）
-- underline: 关键字后有下划线___，替换下划线为填写内容
-- afterColon: 关键字后有冒号（：或:），在冒号后插入
-- afterLabel: 关键字是标签，直接在关键字后插入
-- placeholder: 关键字被{}或【】包裹，替换整个占位符
+Supported fill modes (fill_mode, default auto):
+- auto: detect automatically (recommended)
+- underline: the keyword is followed by an underline ___, which is replaced with the content
+- afterColon: the keyword is followed by a colon (full-width or :), and the content goes after it
+- afterLabel: the keyword is a label, and the content goes directly after it
+- placeholder: the keyword is inside {} or full-width brackets, and the whole placeholder is replaced
 
-重要：模板填写场景应优先使用此工具，而非find_replace。find_replace会删除关键字本身并可能破坏格式。`,
+Important: to fill in templates, use this tool rather than find_replace, which deletes the keyword itself and may break the formatting. `,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
-      keyword: { type: 'string', description: '要填写的关键字（如"项目名称"、"建设单位"）' },
-      value: { type: 'string', description: '要填写的值（如"XX信息化项目"）' },
+      keyword: { type: 'string', description: 'Keyword to fill in (such as "Project name" or "Client")' },
+      value: { type: 'string', description: 'Value to fill in (such as "XX system project")' },
       fill_mode: {
         type: 'string',
-        description: '填写模式: auto(自动判断), underline(下划线), afterColon(冒号后), afterLabel(标签后), placeholder(占位符)。默认auto',
+        description: 'Fill mode: auto, underline, afterColon, afterLabel, placeholder. Default auto',
         enum: ['auto', 'underline', 'afterColon', 'afterLabel', 'placeholder'],
       },
     },
@@ -866,10 +866,10 @@ export const smartFillFieldHandler: ToolHandler = async (
 ): Promise<ToolCallResult> => {
   const { keyword, value, fill_mode } = args as { keyword: string; value: string; fill_mode?: string };
   if (!keyword || keyword.trim() === '') {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: '关键字不能为空！' }], error: '关键字为空' };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: 'The keyword cannot be empty!' }], error: 'Keyword is empty' };
   }
   if (value == null) {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: '填写值不能为空（空字符串将清除该字段内容）' }], error: '填写值为空' };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: 'The value cannot be missing (an empty string clears the field)' }], error: 'Value is missing' };
   }
   try {
     const response = await wpsClient.executeMethod<{
@@ -884,13 +884,13 @@ export const smartFillFieldHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: true,
-        content: [{ type: 'text', text: `填写完成！\n关键字: "${keyword}"\n填写值: "${value}"\n填写模式: ${fillMode}\n结果: ${result}` }],
+        content: [{ type: 'text', text: ` Filled in!\nKeyword: "${keyword}"\nValue: "${value}"\nFill mode: ${fillMode}\nResult: ${result}` }],
       };
     }
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `填写失败: ${response.error}` }],
+      content: [{ type: 'text', text: ` Fill failed: ${response.error}` }],
       error: response.error,
     };
   } catch (error) {
@@ -898,31 +898,31 @@ export const smartFillFieldHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `填写出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Fill error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 替换书签内容
- * 通过书签名定位并替换内容，保持书签位置格式
+ * Replace bookmark content
+ * Finds a bookmark by name and replaces its content, keeping the position and formatting
  */
 export const replaceBookmarkContentDefinition: ToolDefinition = {
   name: 'wps_word_replace_bookmark_content',
-  description: `替换Word文档中书签的内容。通过书签名定位，替换书签范围内的文本，保持原有格式。
+  description: ` Replace the content of a bookmark in a Word document. Finds the bookmark by name, replaces its text and keeps the original formatting.
 
-使用场景：
-- "把书签'project_name'的内容改为'XX项目'"
-- 模板文档使用书签标记填写位置时使用
+Use for:
+- "Change the content of bookmark 'project_name' to 'XX project'"
+- When a template marks the places to fill with bookmarks
 
-注意：替换后书签会自动重建，不会丢失。`,
+Note: the bookmark is recreated automatically after replacing, so it is not lost. `,
   category: ToolCategory.DOCUMENT,
   inputSchema: {
     type: 'object',
     properties: {
-      name: { type: 'string', description: '书签名称' },
-      text: { type: 'string', description: '要替换为的文本内容' },
+      name: { type: 'string', description: 'Bookmark name' },
+      text: { type: 'string', description: 'New text' },
     },
     required: ['name', 'text'],
   },
@@ -933,10 +933,10 @@ export const replaceBookmarkContentHandler: ToolHandler = async (
 ): Promise<ToolCallResult> => {
   const { name, text } = args as { name: string; text: string };
   if (!name || name.trim() === '') {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: '书签名称不能为空！' }], error: '书签名称为空' };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: 'The bookmark name cannot be empty!' }], error: 'Bookmark name is empty' };
   }
   if (text == null) {
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: '替换文本不能为空（空字符串将清空书签）' }], error: '替换文本为空' };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: 'The replacement text cannot be missing (an empty string clears the bookmark)' }], error: 'Replacement text is missing' };
   }
   try {
     const response = await wpsClient.executeMethod<{
@@ -946,13 +946,13 @@ export const replaceBookmarkContentHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: true,
-        content: [{ type: 'text', text: `书签内容替换完成！\n书签: "${name}"\n新内容: "${text}"` }],
+        content: [{ type: 'text', text: ` Bookmark content replaced!\nBookmark: "${name}"\nNew content: "${text}"` }],
       };
     }
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `替换书签内容失败: ${response.error}` }],
+      content: [{ type: 'text', text: ` Failed to replace the bookmark content: ${response.error}` }],
       error: response.error,
     };
   } catch (error) {
@@ -960,7 +960,7 @@ export const replaceBookmarkContentHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `替换书签内容出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error replacing the bookmark content: ${errMsg}` }],
       error: errMsg,
     };
   }

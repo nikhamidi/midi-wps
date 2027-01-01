@@ -1,21 +1,21 @@
 /**
- * Input: PPT 形状操作参数（删除、获取、位置、阴影、渐变、边框、透明度、对齐、分布、组合）
- * Output: 形状操作结果
- * Pos: PPT 形状基础工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT形状基础Tools - 形状管理模块
- * 处理形状的删除、获取、定位、样式设置、对齐分布和组合操作
+ * Input: PPT shape parameters (delete, list, position, shadow, gradient, border, transparency, align, distribute, group)
+ * Output: shape results
+ * Pos: PPT basic shape tools. If you change this file, update this header and the README in its folder.
+ * PPT basic shape tools
+ * Deletes, lists, positions, styles, aligns, distributes and groups shapes
  *
- * 包含：
- * - wps_ppt_delete_shape: 删除形状
- * - wps_ppt_get_shapes: 获取幻灯片中的形状列表
- * - wps_ppt_set_shape_position: 设置形状位置和大小
- * - wps_ppt_set_shape_shadow: 设置形状阴影
- * - wps_ppt_set_shape_gradient: 设置形状渐变填充
- * - wps_ppt_set_shape_border: 设置形状边框
- * - wps_ppt_set_shape_transparency: 设置形状透明度
- * - wps_ppt_align_shapes: 对齐多个形状
- * - wps_ppt_distribute_shapes: 等距分布多个形状
- * - wps_ppt_group_shapes: 组合多个形状
+ * Contains:
+ * - wps_ppt_delete_shape: Delete a shape
+ * - wps_ppt_get_shapes: list the shapes on a slide
+ * - wps_ppt_set_shape_position: set the position and size of a shape
+ * - wps_ppt_set_shape_shadow: set a shape shadow
+ * - wps_ppt_set_shape_gradient: Set a shape gradient fill
+ * - wps_ppt_set_shape_border: Set a shape border
+ * - wps_ppt_set_shape_transparency: Set the shape transparency
+ * - wps_ppt_align_shapes: Align several shapes
+ * - wps_ppt_distribute_shapes: distribute several shapes evenly
+ * - wps_ppt_group_shapes: group several shapes
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -29,26 +29,26 @@ import {
 import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
-// ==================== 1. 删除形状 ====================
+// ==================== 1. Delete a shape ====================
 
 export const deleteShapeDefinition: ToolDefinition = {
   name: 'wps_ppt_delete_shape',
-  description: `删除幻灯片中指定的形状。
+  description: ` Delete a shape from a slide.
 
-使用场景：
-- "删除第2页的第3个形状"
-- "移除这个形状"`,
+Use for:
+- "Delete shape 3 on slide 2"
+- "Remove this shape"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
     },
     required: ['slideIndex', 'shapeIndex'],
@@ -80,7 +80,7 @@ export const deleteShapeHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `形状删除成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个`,
+            text: ` Shape deleted!\nSlide: ${slideIndex}\nShape: ${shapeIndex}`,
           },
         ],
       };
@@ -88,7 +88,7 @@ export const deleteShapeHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `删除形状失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to delete the shape: ${response.error}` }],
         error: response.error,
       };
     }
@@ -97,30 +97,30 @@ export const deleteShapeHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `删除形状出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error deleting the shape: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 2. 获取形状列表 ====================
+// ==================== 2. List the shapes ====================
 
 export const getShapesDefinition: ToolDefinition = {
   name: 'wps_ppt_get_shapes',
-  description: `获取幻灯片中所有形状的列表信息。
+  description: ` List all shapes on a slide.
 
-返回每个形状的类型、位置、大小等属性。
+Returns the type, position and size of each shape.
 
-使用场景：
-- "这页PPT有哪些形状"
-- "列出第3页的所有元素"`,
+Use for:
+- "Which shapes are on this slide?"
+- "List all elements on slide 3"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
     },
     required: ['slideIndex'],
@@ -155,10 +155,10 @@ export const getShapesHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const shapes = response.data.shapes;
-      let output = `幻灯片第 ${slideIndex} 页的形状列表（共 ${shapes.length} 个）：\n\n`;
+      let output = ` Shapes on slide ${slideIndex} (${shapes.length} in total):\n\n`;
       shapes.forEach((s) => {
         output += `[${s.index}] ${s.name} (${s.type})\n`;
-        output += `    位置: (${s.left}, ${s.top}) 大小: ${s.width} x ${s.height}\n`;
+        output += `    Position: (${s.left}, ${s.top}) Size: ${s.width} x ${s.height}\n`;
       });
 
       return {
@@ -170,7 +170,7 @@ export const getShapesHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `获取形状列表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to list the shapes: ${response.error}` }],
         error: response.error,
       };
     }
@@ -179,49 +179,49 @@ export const getShapesHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取形状列表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error listing the shapes: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 3. 设置形状位置 ====================
+// ==================== 3. Set the shape position ====================
 
 export const setShapePositionDefinition: ToolDefinition = {
   name: 'wps_ppt_set_shape_position',
-  description: `设置幻灯片中指定形状的位置和大小。
+  description: ` Set the position and size of a shape on a slide.
 
-使用场景：
-- "把这个形状移到左上角"
-- "调整形状大小"
-- "设置形状位置为(100, 200)"`,
+Use for:
+- "Move this shape to the top left"
+- "Resize the shape"
+- "Set the shape position to (100, 200)"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       left: {
         type: 'number',
-        description: '左边距（磅）',
+        description: 'Left offset (points)',
       },
       top: {
         type: 'number',
-        description: '上边距（磅）',
+        description: 'Top offset (points)',
       },
       width: {
         type: 'number',
-        description: '宽度（磅），可选',
+        description: 'Width (points), optional',
       },
       height: {
         type: 'number',
-        description: '高度（磅），可选',
+        description: 'Height (points), optional',
       },
     },
     required: ['slideIndex', 'shapeIndex', 'left', 'top'],
@@ -251,9 +251,9 @@ export const setShapePositionHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      let text = `形状位置设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n位置: (${left}, ${top})`;
-      if (width !== undefined) text += `\n宽度: ${width}`;
-      if (height !== undefined) text += `\n高度: ${height}`;
+      let text = ` Shape position set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nPosition: (${left}, ${top})`;
+      if (width !== undefined) text += `\n Width: ${width}`;
+      if (height !== undefined) text += `\n Height: ${height}`;
 
       return {
         id: uuidv4(),
@@ -264,7 +264,7 @@ export const setShapePositionHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置形状位置失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the shape position: ${response.error}` }],
         error: response.error,
       };
     }
@@ -273,51 +273,51 @@ export const setShapePositionHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置形状位置出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the shape position: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 4. 设置形状阴影 ====================
+// ==================== 4. set a shape shadow ====================
 
 export const setShapeShadowDefinition: ToolDefinition = {
   name: 'wps_ppt_set_shape_shadow',
-  description: `设置幻灯片中指定形状的阴影效果。
+  description: ` Set the shadow of a shape on a slide.
 
-shadow对象属性：
-- enabled: 是否启用阴影 (boolean)
-- color: 阴影颜色，如 "#000000"
-- blur: 模糊半径（磅）
-- offsetX: 水平偏移（磅）
-- offsetY: 垂直偏移（磅）
-- opacity: 透明度 (0-1)
+shadow object properties:
+- enabled: Whether to show a shadow (boolean)
+- color: shadow colour, such as "#000000"
+- blur: blur radius (points)
+- offsetX: horizontal offset (points)
+- offsetY: vertical offset (points)
+- opacity: Transparency (0-1)
 
-使用场景：
-- "给这个形状加阴影"
-- "设置阴影效果"`,
+Use for:
+- "Add a shadow to this shape"
+- "Set a shadow effect"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       shadow: {
         type: 'object',
-        description: '阴影配置对象',
+        description: 'Shadow object',
         properties: {
-          enabled: { type: 'boolean', description: '是否启用阴影' },
-          color: { type: 'string', description: '阴影颜色' },
-          blur: { type: 'number', description: '模糊半径（磅）' },
-          offsetX: { type: 'number', description: '水平偏移（磅）' },
-          offsetY: { type: 'number', description: '垂直偏移（磅）' },
-          opacity: { type: 'number', description: '透明度 (0-1)' },
+          enabled: { type: 'boolean', description: 'Whether to show a shadow' },
+          color: { type: 'string', description: 'Shadow colour' },
+          blur: { type: 'number', description: 'blur radius (points)' },
+          offsetX: { type: 'number', description: 'horizontal offset (points)' },
+          offsetY: { type: 'number', description: 'vertical offset (points)' },
+          opacity: { type: 'number', description: 'Transparency (0-1)' },
         },
       },
     },
@@ -351,7 +351,7 @@ export const setShapeShadowHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `形状阴影设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个`,
+            text: ` Shape shadow set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}`,
           },
         ],
       };
@@ -359,7 +359,7 @@ export const setShapeShadowHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置形状阴影失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the shape shadow: ${response.error}` }],
         error: response.error,
       };
     }
@@ -368,52 +368,52 @@ export const setShapeShadowHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置形状阴影出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the shape shadow: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 5. 设置形状渐变填充 ====================
+// ==================== 5. Set a shape gradient fill ====================
 
 export const setShapeGradientDefinition: ToolDefinition = {
   name: 'wps_ppt_set_shape_gradient',
-  description: `设置幻灯片中指定形状的渐变填充效果。
+  description: ` Set the gradient fill of a shape on a slide.
 
-gradient对象属性：
-- type: 渐变类型，"linear"(线性) 或 "radial"(径向)
-- angle: 渐变角度（0-360，仅线性渐变）
-- stops: 渐变色标数组 [{color: "#FF0000", position: 0}, {color: "#0000FF", position: 1}]
+gradient object properties:
+- type: gradient type, "linear" or "radial" (circular)
+- angle: gradient angle (0-360, linear only)
+- stops: array of gradient stops [{color: "#FF0000", position: 0}, {color: "#0000FF", position: 1}]
 
-使用场景：
-- "给形状加渐变色"
-- "设置从红到蓝的渐变"`,
+Use for:
+- "Add a gradient to the shape"
+- "Set a gradient from red to blue"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       gradient: {
         type: 'object',
-        description: '渐变配置对象',
+        description: 'Gradient object',
         properties: {
-          type: { type: 'string', description: '渐变类型: linear 或 radial', enum: ['linear', 'radial'] },
-          angle: { type: 'number', description: '渐变角度（0-360）' },
+          type: { type: 'string', description: 'Gradient type: linear or radial', enum: ['linear', 'radial'] },
+          angle: { type: 'number', description: 'Gradient angle (0-360)' },
           stops: {
             type: 'array',
-            description: '渐变色标数组',
+            description: 'array of gradient stops ',
             items: {
               type: 'object',
               properties: {
-                color: { type: 'string', description: '颜色值' },
-                position: { type: 'number', description: '位置 (0-1)' },
+                color: { type: 'string', description: 'Colour' },
+                position: { type: 'number', description: 'Position (0-1)' },
               },
             },
           },
@@ -450,7 +450,7 @@ export const setShapeGradientHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `形状渐变填充设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个`,
+            text: ` Shape gradient set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}`,
           },
         ],
       };
@@ -458,7 +458,7 @@ export const setShapeGradientHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置形状渐变失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the shape gradient: ${response.error}` }],
         error: response.error,
       };
     }
@@ -467,47 +467,47 @@ export const setShapeGradientHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置形状渐变出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the shape gradient: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 6. 设置形状边框 ====================
+// ==================== 6. Set a shape border ====================
 
 export const setShapeBorderDefinition: ToolDefinition = {
   name: 'wps_ppt_set_shape_border',
-  description: `设置幻灯片中指定形状的边框样式。
+  description: ` Set the border style of a shape on a slide.
 
-border对象属性：
-- enabled: 是否启用边框 (boolean)
-- color: 边框颜色，如 "#000000"
-- weight: 边框粗细（磅）
-- style: 边框样式，如 "solid"(实线)、"dash"(虚线)、"dot"(点线)
+border object properties:
+- enabled: Whether to show a border (boolean)
+- color: border colour, such as "#000000"
+- weight: Border weight (points)
+- style: border style, such as "solid", "dash" or "dot" (dotted)
 
-使用场景：
-- "给形状加边框"
-- "设置红色虚线边框"`,
+Use for:
+- "Add a border to the shape"
+- "Set a red dashed border"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       border: {
         type: 'object',
-        description: '边框配置对象',
+        description: 'Border object',
         properties: {
-          enabled: { type: 'boolean', description: '是否启用边框' },
-          color: { type: 'string', description: '边框颜色' },
-          weight: { type: 'number', description: '边框粗细（磅）' },
-          style: { type: 'string', description: '边框样式', enum: ['solid', 'dash', 'dot', 'dash_dot', 'dash_dot_dot'] },
+          enabled: { type: 'boolean', description: 'Whether to show a border' },
+          color: { type: 'string', description: 'Border colour' },
+          weight: { type: 'number', description: 'Border weight (points)' },
+          style: { type: 'string', description: 'Border style', enum: ['solid', 'dash', 'dot', 'dash_dot', 'dash_dot_dot'] },
         },
       },
     },
@@ -541,7 +541,7 @@ export const setShapeBorderHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `形状边框设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个`,
+            text: ` Shape border set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}`,
           },
         ],
       };
@@ -549,7 +549,7 @@ export const setShapeBorderHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置形状边框失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the shape border: ${response.error}` }],
         error: response.error,
       };
     }
@@ -558,36 +558,36 @@ export const setShapeBorderHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置形状边框出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the shape border: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 7. 设置形状透明度 ====================
+// ==================== 7. Set the shape transparency ====================
 
 export const setShapeTransparencyDefinition: ToolDefinition = {
   name: 'wps_ppt_set_shape_transparency',
-  description: `设置幻灯片中指定形状的透明度。
+  description: ` Set the transparency of a shape on a slide.
 
-使用场景：
-- "把这个形状设为半透明"
-- "设置形状透明度为50%"`,
+Use for:
+- "Make this shape semi-transparent"
+- "Set the shape transparency to 50%"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       transparency: {
         type: 'number',
-        description: '透明度值 (0-100)，0为完全不透明，100为完全透明',
+        description: 'Transparency (0-100): 0 is fully opaque, 100 is fully transparent',
       },
     },
     required: ['slideIndex', 'shapeIndex', 'transparency'],
@@ -620,7 +620,7 @@ export const setShapeTransparencyHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `形状透明度设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n透明度: ${transparency}%`,
+            text: ` Shape transparency set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nTransparency: ${transparency}%`,
           },
         ],
       };
@@ -628,7 +628,7 @@ export const setShapeTransparencyHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置形状透明度失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the shape transparency: ${response.error}` }],
         error: response.error,
       };
     }
@@ -637,45 +637,45 @@ export const setShapeTransparencyHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置形状透明度出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the shape transparency: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 8. 对齐多个形状 ====================
+// ==================== 8. Align several shapes ====================
 
 export const alignShapesDefinition: ToolDefinition = {
   name: 'wps_ppt_align_shapes',
-  description: `对齐幻灯片中的多个形状。
+  description: ` Align several shapes on a slide.
 
-支持的对齐方式：
-- left: 左对齐
-- center: 水平居中
-- right: 右对齐
-- top: 顶部对齐
-- middle: 垂直居中
-- bottom: 底部对齐
+Supported alignments:
+- left: align left
+- center: centre horizontally
+- right: right-align
+- top: align top
+- middle: centre vertically
+- bottom: align bottom
 
-使用场景：
-- "把这几个形状左对齐"
-- "让第1、3、5个形状垂直居中"`,
+Use for:
+- "Align these shapes to the left"
+- "Centre shapes 1, 3 and 5 vertically"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndices: {
         type: 'array',
         items: { type: 'number' },
-        description: '要对齐的形状索引数组（从1开始）',
+        description: 'Array of shape indexes to align (starting from 1)',
       },
       alignment: {
         type: 'string',
-        description: '对齐方式',
+        description: 'Alignment',
         enum: ['left', 'center', 'right', 'top', 'middle', 'bottom'],
       },
     },
@@ -705,12 +705,12 @@ export const alignShapesHandler: ToolHandler = async (
 
     if (response.success) {
       const alignName: Record<string, string> = {
-        left: '左对齐',
-        center: '水平居中',
-        right: '右对齐',
-        top: '顶部对齐',
-        middle: '垂直居中',
-        bottom: '底部对齐',
+        left: 'align left',
+        center: 'centre horizontally',
+        right: 'right-align',
+        top: 'align top',
+        middle: 'centre vertically',
+        bottom: 'align bottom',
       };
 
       return {
@@ -719,7 +719,7 @@ export const alignShapesHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `形状对齐完成！\n幻灯片: 第 ${slideIndex} 页\n对齐方式: ${alignName[alignment] || alignment}\n形状数量: ${shapeIndices.length} 个`,
+            text: ` Shapes aligned!\nSlide: ${slideIndex}\nAlignment: ${alignName[alignment] || alignment}\nShapes: ${shapeIndices.length}`,
           },
         ],
       };
@@ -727,7 +727,7 @@ export const alignShapesHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `对齐形状失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to align the shapes: ${response.error}` }],
         error: response.error,
       };
     }
@@ -736,41 +736,41 @@ export const alignShapesHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `对齐形状出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error aligning the shapes: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 9. 等距分布多个形状 ====================
+// ==================== 9. distribute several shapes evenly ====================
 
 export const distributeShapesDefinition: ToolDefinition = {
   name: 'wps_ppt_distribute_shapes',
-  description: `等距分布幻灯片中的多个形状。
+  description: ` Distribute several shapes evenly on a slide.
 
-支持的分布方向：
-- horizontal: 水平等距分布
-- vertical: 垂直等距分布
+Supported directions:
+- horizontal: distribute horizontally
+- vertical: distribute vertically
 
-使用场景：
-- "让这些形状水平等距排列"
-- "垂直均匀分布这些元素"`,
+Use for:
+- "Space these shapes evenly across the slide"
+- "Distribute these elements evenly from top to bottom"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndices: {
         type: 'array',
         items: { type: 'number' },
-        description: '要分布的形状索引数组（从1开始）',
+        description: 'Array of shape indexes to distribute (starting from 1)',
       },
       direction: {
         type: 'string',
-        description: '分布方向',
+        description: 'Direction',
         enum: ['horizontal', 'vertical'],
       },
     },
@@ -798,7 +798,7 @@ export const distributeShapesHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      const dirName = direction === 'horizontal' ? '水平等距' : '垂直等距';
+      const dirName = direction === 'horizontal' ? 'horizontal' : 'vertical';
 
       return {
         id: uuidv4(),
@@ -806,7 +806,7 @@ export const distributeShapesHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `形状分布完成！\n幻灯片: 第 ${slideIndex} 页\n分布方向: ${dirName}\n形状数量: ${shapeIndices.length} 个`,
+            text: ` Shapes distributed!\nSlide: ${slideIndex}\nDirection: ${dirName}\nShapes: ${shapeIndices.length}`,
           },
         ],
       };
@@ -814,7 +814,7 @@ export const distributeShapesHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `分布形状失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to distribute the shapes: ${response.error}` }],
         error: response.error,
       };
     }
@@ -823,33 +823,33 @@ export const distributeShapesHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `分布形状出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error distributing the shapes: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 10. 组合多个形状 ====================
+// ==================== 10. group several shapes ====================
 
 export const groupShapesDefinition: ToolDefinition = {
   name: 'wps_ppt_group_shapes',
-  description: `将幻灯片中的多个形状组合为一个组。
+  description: ` Group several shapes on a slide.
 
-使用场景：
-- "把这几个形状组合在一起"
-- "将第1、2、3个形状编组"`,
+Use for:
+- "Group these shapes together"
+- "Group shapes 1, 2 and 3"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndices: {
         type: 'array',
         items: { type: 'number' },
-        description: '要组合的形状索引数组（从1开始，至少2个）',
+        description: 'Array of shape indexes to group (starting from 1, at least 2)',
       },
     },
     required: ['slideIndex', 'shapeIndices'],
@@ -876,9 +876,9 @@ export const groupShapesHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      let text = `形状组合成功！\n幻灯片: 第 ${slideIndex} 页\n组合形状: ${shapeIndices.length} 个`;
+      let text = ` Shapes grouped!\nSlide: ${slideIndex}\nShapes: ${shapeIndices.length}`;
       if (response.data?.groupIndex) {
-        text += `\n组合索引: ${response.data.groupIndex}`;
+        text += `\n Group index: ${response.data.groupIndex}`;
       }
 
       return {
@@ -890,7 +890,7 @@ export const groupShapesHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `组合形状失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to group the shapes: ${response.error}` }],
         error: response.error,
       };
     }
@@ -899,14 +899,14 @@ export const groupShapesHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `组合形状出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error grouping the shapes: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有形状基础相关的Tools
+ * Export all basic shape Tools
  */
 export const shapeBasicTools: RegisteredTool[] = [
   { definition: deleteShapeDefinition, handler: deleteShapeHandler },

@@ -1,27 +1,27 @@
 /**
- * Input: Jest 配置项
- * Output: 测试框架配置
- * Pos: Jest 配置文件。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Jest配置 - 老王的测试框架配置
- * 这配置要是跑不起来，老王把键盘吃了
+ * Input: Jest configuration
+ * Output: test framework configuration
+ * Pos: Jest configuration. If you change this file, update this header and the README in its folder.
+ * Jest configuration - test framework settings
+ * Used by the npm test scripts
  */
 
 module.exports = {
-  // 测试环境用Node
+  // Test environment: Node
   testEnvironment: 'node',
 
-  // 测试文件匹配规则
+  // Test file patterns
   testMatch: [
     '<rootDir>/src/tests/**/*.test.ts',
     '<rootDir>/src/tests/**/*.spec.ts'
   ],
 
-  // 模块路径映射，和tsconfig保持一致
+  // Module path mapping, same as tsconfig
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1'
   },
 
-  // 覆盖率配置 - 要看看测试覆盖多少代码
+  // Coverage settings
   collectCoverageFrom: [
     'src/**/*.ts',
     '!src/tests/**',
@@ -29,15 +29,15 @@ module.exports = {
     '!src/index.ts'
   ],
 
-  // 覆盖率报告目录
+  // Coverage report folder
   coverageDirectory: 'coverage',
 
-  // 覆盖率报告格式
+  // Coverage report formats
   coverageReporters: ['text', 'lcov', 'html'],
 
-  // 覆盖率阈值 - 最低要求，达不到就报错
-  // 注：由于utils/logger.ts和utils/error.ts被mock了，实际覆盖率会偏低
-  // 后续可以通过添加更多测试来提高覆盖率
+  // Coverage thresholds, lower values fail
+  // Note: utils/logger.ts and utils/error.ts are mocked, so real coverage is a little lower
+  // More tests can raise the coverage later
   coverageThreshold: {
     global: {
       branches: 5,
@@ -47,31 +47,31 @@ module.exports = {
     }
   },
 
-  // 设置超时时间（毫秒）
+  // Timeout (milliseconds)
   testTimeout: 35000,
 
-  // 显示详细测试结果
+  // Show detailed test results
   verbose: true,
 
-  // 在每个测试文件运行前清理mock
+  // Clear before each test file: mock
   clearMocks: true,
 
-  // 在测试失败时强制退出
+  // Force exit when tests fail
   forceExit: true,
 
-  // 根目录
+  // Root folder
   rootDir: '.',
 
-  // 模块文件扩展名
+  // Module file extensions
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
 
-  // 使用ts-jest转换TypeScript
+  // Use ts-jest to transform TypeScript
   transform: {
     '^.+\\.tsx?$': ['ts-jest', {
       tsconfig: 'tsconfig.json'
     }]
   },
 
-  // 测试运行前的设置文件
+  // Setup files to run before the tests
   setupFilesAfterEnv: ['<rootDir>/src/tests/setup.ts']
 };

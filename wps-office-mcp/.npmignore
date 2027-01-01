@@ -1,16 +1,16 @@
-# 源码和测试
+# Source code and tests
 src/
 tests/
 *.test.ts
 *.spec.ts
 
-# 配置文件
+# Configuration files
 tsconfig.json
 jest.config.js
 .eslintrc*
 .prettierrc*
 
-# 开发依赖
+# Development dependencies
 node_modules/
 
 # Logs and temporary files

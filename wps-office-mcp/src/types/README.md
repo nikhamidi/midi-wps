@@ -1,3 +1,3 @@
 index.ts, tools.ts, wps.ts
-MCP 服务端类型定义目录。
+MCP server type definitions.
 If the structure here changes, update this file too.

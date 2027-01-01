@@ -1,14 +1,14 @@
 /**
- * Input: PPT 表格操作参数
- * Output: 表格操作结果
- * Pos: PPT 表格工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT表格Tools - 表格管理模块
- * 处理表格的插入、单元格读写、样式设置等操作
+ * Input: PPT table parameters
+ * Output: table results
+ * Pos: PPT table tools. If you change this file, update this header and the README in its folder.
+ * PPT table tools
+ * Inserts tables, reads and writes cells, and sets styles
  *
- * 包含：
+ * Contains:
  * - wps_ppt_insert_table: Insert a table on a slide
- * - wps_ppt_set_table_cell: 设置表格单元格文本
- * - wps_ppt_get_table_cell: 获取表格单元格文本
+ * - wps_ppt_set_table_cell: set the text of a table cell
+ * - wps_ppt_get_table_cell: get the text of a table cell
  * - wps_ppt_set_table_style: Set the overall table style
  * - wps_ppt_set_table_cell_style: Set the style of a table cell
  * - wps_ppt_set_table_row_style: Set the style of a table row
@@ -27,43 +27,43 @@ import { WpsAppType } from '../../types/wps';
 
 /**
  * Insert a table on a slide
- * 支持指定行列数和位置
+ * Number of rows, number of columns and position can be given
  */
 export const insertPptTableDefinition: ToolDefinition = {
   name: 'wps_ppt_insert_table',
-  description: `在幻灯片中插入表格。
+  description: ` Insert a table on a slide.
 
-支持指定：
-- 表格行列数
-- 表格位置（左上角坐标）
+You can set:
+- Number of rows and columns
+- Table position (top-left corner)
 
-使用场景：
-- "在第2页插入一个3行4列的表格"
-- "添加一个表格到当前页"
-- "插入数据表格"`,
+Use for:
+- "Insert a table with 3 rows and 4 columns on slide 2"
+- "Add a table to the current slide"
+- "Insert a data table"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       rows: {
         type: 'number',
-        description: '表格行数',
+        description: 'Number of rows',
       },
       cols: {
         type: 'number',
-        description: '表格列数',
+        description: 'Number of columns',
       },
       left: {
         type: 'number',
-        description: '表格左上角X坐标（磅），可选',
+        description: 'X position of the top-left corner (points), optional',
       },
       top: {
         type: 'number',
-        description: '表格左上角Y坐标（磅），可选',
+        description: 'Y position of the top-left corner (points), optional',
       },
     },
     required: ['slideIndex', 'rows', 'cols'],
@@ -99,7 +99,7 @@ export const insertPptTableHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `表格插入成功！\n幻灯片: 第 ${slideIndex} 页\n规格: ${rows} 行 × ${cols} 列\n表格索引: ${response.data.tableIndex}`,
+            text: ` Table inserted!\nSlide: ${slideIndex}\nSize: ${rows} rows × ${cols} columns\nTable index: ${response.data.tableIndex}`,
           },
         ],
       };
@@ -107,7 +107,7 @@ export const insertPptTableHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `插入表格失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to insert the table: ${response.error}` }],
         error: response.error,
       };
     }
@@ -116,47 +116,47 @@ export const insertPptTableHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入表格出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error inserting the table: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置表格单元格文本
- * 修改指定单元格的内容
+ * set the text of a table cell
+ * Change the content of a cell
  */
 export const setPptTableCellDefinition: ToolDefinition = {
   name: 'wps_ppt_set_table_cell',
-  description: `设置PPT表格中指定单元格的文本内容。
+  description: ` Set the text of a cell in a PPT table.
 
-使用场景：
-- "把表格第1行第2列的内容改成'销售额'"
-- "设置单元格文本"
-- "填写表格内容"`,
+Use for:
+- "Change row 1, column 2 of the table to 'Sales'"
+- "Set the cell text"
+- "Fill in the table"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       tableIndex: {
         type: 'number',
-        description: '表格索引（从1开始）',
+        description: 'Table index (starting from 1)',
       },
       row: {
         type: 'number',
-        description: '行号（从1开始）',
+        description: 'Row number (starting from 1)',
       },
       col: {
         type: 'number',
-        description: '列号（从1开始）',
+        description: 'Column number (starting from 1)',
       },
       text: {
         type: 'string',
-        description: '要设置的文本内容',
+        description: 'Text to set',
       },
     },
     required: ['slideIndex', 'tableIndex', 'row', 'col', 'text'],
@@ -191,7 +191,7 @@ export const setPptTableCellHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `单元格文本设置成功！\n幻灯片: 第 ${slideIndex} 页\n表格: 第 ${tableIndex} 个\n位置: 第 ${row} 行第 ${col} 列\n内容: ${text}`,
+            text: ` Cell text set!\nSlide: ${slideIndex}\nTable: ${tableIndex}\nPosition: row ${row}, column ${col}\nContent: ${text}`,
           },
         ],
       };
@@ -199,7 +199,7 @@ export const setPptTableCellHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置单元格文本失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the cell text: ${response.error}` }],
         error: response.error,
       };
     }
@@ -208,43 +208,43 @@ export const setPptTableCellHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置单元格文本出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the cell text: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 获取表格单元格文本
- * 读取指定单元格的内容
+ * get the text of a table cell
+ * Read the content of a cell
  */
 export const getPptTableCellDefinition: ToolDefinition = {
   name: 'wps_ppt_get_table_cell',
-  description: `获取PPT表格中指定单元格的文本内容。
+  description: ` Get the text of a cell in a PPT table.
 
-使用场景：
-- "读取表格第1行第1列的内容"
-- "获取单元格文本"
-- "查看表格数据"`,
+Use for:
+- "Read row 1, column 1 of the table"
+- "Get the cell text"
+- "Show the table data"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       tableIndex: {
         type: 'number',
-        description: '表格索引（从1开始）',
+        description: 'Table index (starting from 1)',
       },
       row: {
         type: 'number',
-        description: '行号（从1开始）',
+        description: 'Row number (starting from 1)',
       },
       col: {
         type: 'number',
-        description: '列号（从1开始）',
+        description: 'Column number (starting from 1)',
       },
     },
     required: ['slideIndex', 'tableIndex', 'row', 'col'],
@@ -279,7 +279,7 @@ export const getPptTableCellHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `单元格内容获取成功！\n幻灯片: 第 ${slideIndex} 页\n表格: 第 ${tableIndex} 个\n位置: 第 ${row} 行第 ${col} 列\n内容: ${response.data.text}`,
+            text: ` Cell content:\nSlide: ${slideIndex}\nTable: ${tableIndex}\nPosition: row ${row}, column ${col}\nContent: ${response.data.text}`,
           },
         ],
       };
@@ -287,7 +287,7 @@ export const getPptTableCellHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `获取单元格内容失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to get the cell content: ${response.error}` }],
         error: response.error,
       };
     }
@@ -296,7 +296,7 @@ export const getPptTableCellHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取单元格内容出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error getting the cell content: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -304,41 +304,41 @@ export const getPptTableCellHandler: ToolHandler = async (
 
 /**
  * Set the overall table style
- * 支持边框、背景色、字体等整体样式配置
+ * Supports borders, background, fonts and other table styles
  */
 export const setPptTableStyleDefinition: ToolDefinition = {
   name: 'wps_ppt_set_table_style',
-  description: `设置PPT表格的整体样式。
+  description: ` Set the overall style of a PPT table.
 
-支持的样式属性（通过style对象传入）：
-- borderColor: 边框颜色（如 "#000000"）
-- borderWidth: 边框宽度（磅）
-- backgroundColor: 背景色（如 "#FFFFFF"）
-- fontName: 字体名称（如 "微软雅黑"）
-- fontSize: 字体大小（磅）
-- fontColor: 字体颜色（如 "#333333"）
-- headerBackground: 表头行背景色
-- alternateRowColor: 隔行变色颜色
+Style properties (passed in the style object):
+- borderColor: border colour (such as "#000000")
+- borderWidth: border width (points)
+- backgroundColor: background colour (such as "#FFFFFF")
+- fontName: font name (such as "Microsoft YaHei")
+- fontSize: font size (points)
+- fontColor: font colour (such as "#333333")
+- headerBackground: header row background
+- alternateRowColor: alternate row colour
 
-使用场景：
-- "设置表格为蓝色主题"
-- "修改表格边框和背景"
-- "美化表格样式"`,
+Use for:
+- "Give the table a blue theme"
+- "Change the table border and background"
+- "Make the table look better"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       tableIndex: {
         type: 'number',
-        description: '表格索引（从1开始）',
+        description: 'Table index (starting from 1)',
       },
       style: {
         type: 'object',
-        description: '样式配置对象，包含borderColor、borderWidth、backgroundColor、fontName、fontSize、fontColor、headerBackground、alternateRowColor等属性',
+        description: 'Style object with borderColor, borderWidth, backgroundColor, fontName, fontSize, fontColor, headerBackground, alternateRowColor and similar properties',
       },
     },
     required: ['slideIndex', 'tableIndex', 'style'],
@@ -365,14 +365,14 @@ export const setPptTableStyleHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      const styleKeys = Object.keys(style).join('、');
+      const styleKeys = Object.keys(style).join(', ');
       return {
         id: uuidv4(),
         success: true,
         content: [
           {
             type: 'text',
-            text: `表格样式设置成功！\n幻灯片: 第 ${slideIndex} 页\n表格: 第 ${tableIndex} 个\n已设置属性: ${styleKeys}`,
+            text: ` Table style set!\nSlide: ${slideIndex}\nTable: ${tableIndex}\nProperties set: ${styleKeys}`,
           },
         ],
       };
@@ -380,7 +380,7 @@ export const setPptTableStyleHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置表格样式失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the table style: ${response.error}` }],
         error: response.error,
       };
     }
@@ -389,7 +389,7 @@ export const setPptTableStyleHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置表格样式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the table style: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -397,49 +397,49 @@ export const setPptTableStyleHandler: ToolHandler = async (
 
 /**
  * Set the style of a table cell
- * 修改指定单元格的样式（字体、颜色、背景等）
+ * Change the style of a cell (font, colour, background and more)
  */
 export const setPptTableCellStyleDefinition: ToolDefinition = {
   name: 'wps_ppt_set_table_cell_style',
-  description: `设置PPT表格中指定单元格的样式。
+  description: ` Set the style of a cell in a PPT table.
 
-支持的样式属性（通过style对象传入）：
-- backgroundColor: 单元格背景色
-- fontName: 字体名称
-- fontSize: 字体大小（磅）
-- fontColor: 字体颜色
-- bold: 是否加粗（boolean）
-- italic: 是否斜体（boolean）
-- alignment: 文本对齐方式（left/center/right）
-- verticalAlignment: 垂直对齐方式（top/middle/bottom）
+Style properties (passed in the style object):
+- backgroundColor: cell background colour
+- fontName: Font name
+- fontSize: font size (points)
+- fontColor: Font colour
+- bold: whether bold (boolean)
+- italic: whether italic (boolean)
+- alignment: text alignment (left/center/right)
+- verticalAlignment: vertical alignment (top/middle/bottom)
 
-使用场景：
-- "把表格第1行第1列的背景设为蓝色"
-- "加粗标题单元格"
-- "设置单元格居中对齐"`,
+Use for:
+- "Make the background of row 1, column 1 blue"
+- "Make the header cells bold"
+- "Centre the cell text"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       tableIndex: {
         type: 'number',
-        description: '表格索引（从1开始）',
+        description: 'Table index (starting from 1)',
       },
       row: {
         type: 'number',
-        description: '行号（从1开始）',
+        description: 'Row number (starting from 1)',
       },
       col: {
         type: 'number',
-        description: '列号（从1开始）',
+        description: 'Column number (starting from 1)',
       },
       style: {
         type: 'object',
-        description: '样式配置对象，包含backgroundColor、fontName、fontSize、fontColor、bold、italic、alignment、verticalAlignment等属性',
+        description: 'Style object with backgroundColor, fontName, fontSize, fontColor, bold, italic, alignment, verticalAlignment and similar properties',
       },
     },
     required: ['slideIndex', 'tableIndex', 'row', 'col', 'style'],
@@ -468,14 +468,14 @@ export const setPptTableCellStyleHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      const styleKeys = Object.keys(style).join('、');
+      const styleKeys = Object.keys(style).join(', ');
       return {
         id: uuidv4(),
         success: true,
         content: [
           {
             type: 'text',
-            text: `单元格样式设置成功！\n幻灯片: 第 ${slideIndex} 页\n表格: 第 ${tableIndex} 个\n位置: 第 ${row} 行第 ${col} 列\n已设置属性: ${styleKeys}`,
+            text: ` Cell style set!\nSlide: ${slideIndex}\nTable: ${tableIndex}\nPosition: row ${row}, column ${col}\nProperties set: ${styleKeys}`,
           },
         ],
       };
@@ -483,7 +483,7 @@ export const setPptTableCellStyleHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置单元格样式失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the cell style: ${response.error}` }],
         error: response.error,
       };
     }
@@ -492,7 +492,7 @@ export const setPptTableCellStyleHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置单元格样式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the cell style: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -500,45 +500,45 @@ export const setPptTableCellStyleHandler: ToolHandler = async (
 
 /**
  * Set the style of a table row
- * 批量修改指定行的样式
+ * Change the style of a whole row
  */
 export const setPptTableRowStyleDefinition: ToolDefinition = {
   name: 'wps_ppt_set_table_row_style',
-  description: `设置PPT表格中指定行的样式。
+  description: ` Set the style of a row in a PPT table.
 
-支持的样式属性（通过style对象传入）：
-- backgroundColor: 行背景色
-- fontName: 字体名称
-- fontSize: 字体大小（磅）
-- fontColor: 字体颜色
-- bold: 是否加粗（boolean）
-- italic: 是否斜体（boolean）
-- alignment: 文本对齐方式（left/center/right）
-- height: 行高（磅）
+Style properties (passed in the style object):
+- backgroundColor: row background colour
+- fontName: Font name
+- fontSize: font size (points)
+- fontColor: Font colour
+- bold: whether bold (boolean)
+- italic: whether italic (boolean)
+- alignment: text alignment (left/center/right)
+- height: row height (points)
 
-使用场景：
-- "把表头行设为蓝色背景白色字"
-- "加粗第一行"
-- "设置表格行高"`,
+Use for:
+- "Give the header row a blue background and white text"
+- "Make the first row bold"
+- "Set the row height"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       tableIndex: {
         type: 'number',
-        description: '表格索引（从1开始）',
+        description: 'Table index (starting from 1)',
       },
       row: {
         type: 'number',
-        description: '行号（从1开始）',
+        description: 'Row number (starting from 1)',
       },
       style: {
         type: 'object',
-        description: '样式配置对象，包含backgroundColor、fontName、fontSize、fontColor、bold、italic、alignment、height等属性',
+        description: 'Style object with backgroundColor, fontName, fontSize, fontColor, bold, italic, alignment, height and similar properties',
       },
     },
     required: ['slideIndex', 'tableIndex', 'row', 'style'],
@@ -566,14 +566,14 @@ export const setPptTableRowStyleHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      const styleKeys = Object.keys(style).join('、');
+      const styleKeys = Object.keys(style).join(', ');
       return {
         id: uuidv4(),
         success: true,
         content: [
           {
             type: 'text',
-            text: `表格行样式设置成功！\n幻灯片: 第 ${slideIndex} 页\n表格: 第 ${tableIndex} 个\n行: 第 ${row} 行\n已设置属性: ${styleKeys}`,
+            text: ` Row style set!\nSlide: ${slideIndex}\nTable: ${tableIndex}\nRow: ${row}\nProperties set: ${styleKeys}`,
           },
         ],
       };
@@ -581,7 +581,7 @@ export const setPptTableRowStyleHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置行样式失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the row style: ${response.error}` }],
         error: response.error,
       };
     }
@@ -590,14 +590,14 @@ export const setPptTableRowStyleHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置行样式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the row style: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有表格相关的Tools
+ * Export all table Tools
  */
 export const tableTools: RegisteredTool[] = [
   { definition: insertPptTableDefinition, handler: insertPptTableHandler },

@@ -1,21 +1,21 @@
 /**
- * Input: Word 操作参数
- * Output: Word 操作结果
- * Pos: macOS 加载项 Word 处理器。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Word操作处理器 - Mac版WPS加载项
- * 使用WPS JavaScript API实现Word文档操作
- * @author 老李（参考老王的PowerShell实现）
+ * Input: Word operation parameters
+ * Output: Word operation result
+ * Pos: macOS add-in Word handler. If you change this file, update this header and the README in its folder.
+ * Word operation handler - WPS add-in for Mac
+ * Implements Word operations with the WPS JavaScript API
+ * @author Laoli (based on the PowerShell version by Laowang)
  */
 
 /**
- * 获取当前活动文档信息
+ * Get the active document
  */
 function getActiveDocument(params) {
     try {
         var app = Application;
         var doc = app.ActiveDocument;
         if (!doc) {
-            return { success: false, error: '没有打开的文档' };
+            return { success: false, error: 'No document is open' };
         }
         return {
             success: true,
@@ -33,18 +33,18 @@ function getActiveDocument(params) {
 }
 
 /**
- * 读取文档文本内容
+ * Read the document text
  */
 function getDocumentText(params) {
     try {
         var app = Application;
         var doc = app.ActiveDocument;
         if (!doc) {
-            return { success: false, error: '没有打开的文档' };
+            return { success: false, error: 'No document is open' };
         }
         var text = doc.Content.Text;
         var length = text.length;
-        // 限制返回长度，防止内存爆炸
+        // Limit the returned length to protect memory
         if (length > 10000) {
             text = text.substring(0, 10000) + '...(truncated)';
         }
@@ -58,7 +58,7 @@ function getDocumentText(params) {
 }
 
 /**
- * 插入文本
+ * Insert text
  * @param {Object} params - { text: string, position?: 'start'|'end'|'cursor' }
  */
 function insertText(params) {
@@ -66,7 +66,7 @@ function insertText(params) {
         var app = Application;
         var doc = app.ActiveDocument;
         if (!doc) {
-            return { success: false, error: '没有打开的文档' };
+            return { success: false, error: 'No document is open' };
         }
         var text = params.text || '';
         var position = params.position || 'cursor';
@@ -99,7 +99,7 @@ function setFont(params) {
         var app = Application;
         var doc = app.ActiveDocument;
         if (!doc) {
-            return { success: false, error: '没有打开的文档' };
+            return { success: false, error: 'No document is open' };
         }
         var range = (params.range === 'all') ? doc.Content : app.Selection.Range;
 
@@ -123,14 +123,14 @@ function findReplace(params) {
         var app = Application;
         var doc = app.ActiveDocument;
         if (!doc) {
-            return { success: false, error: '没有打开的文档' };
+            return { success: false, error: 'No document is open' };
         }
         var find = doc.Content.Find;
         find.ClearFormatting();
         find.Replacement.ClearFormatting();
         find.Text = params.findText;
         find.Replacement.Text = params.replaceText || '';
-        // replaceType: 1=单个, 2=全部
+        // replaceType: 1=one, 2=all
         var replaceType = params.replaceAll ? 2 : 1;
         var result = find.Execute(
             params.findText,  // FindText
@@ -160,14 +160,14 @@ function insertTable(params) {
         var app = Application;
         var doc = app.ActiveDocument;
         if (!doc) {
-            return { success: false, error: '没有打开的文档' };
+            return { success: false, error: 'No document is open' };
         }
         var rows = params.rows || 3;
         var cols = params.cols || 3;
         var range = app.Selection.Range;
         var table = doc.Tables.Add(range, rows, cols);
 
-        // 填充数据
+        // Fill in data
         if (params.data && Array.isArray(params.data)) {
             var maxRows = Math.min(params.data.length, rows);
             for (var r = 0; r < maxRows; r++) {
@@ -180,7 +180,7 @@ function insertTable(params) {
                 }
             }
         }
-        // 启用边框
+        // Turn on borders
         table.Borders.Enable = true;
         return { success: true };
     } catch (e) {
@@ -189,7 +189,7 @@ function insertTable(params) {
 }
 
 /**
- * 应用样式
+ * Apply a style
  * @param {Object} params - { styleName: string }
  */
 function applyStyle(params) {
@@ -203,7 +203,7 @@ function applyStyle(params) {
     }
 }
 
-// 导出模块
+// Export the module
 module.exports = {
     getActiveDocument: getActiveDocument,
     getDocumentText: getDocumentText,

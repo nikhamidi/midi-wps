@@ -1,45 +1,45 @@
 /**
- * Input: MCP Server 指令与加载项事件
- * Output: WPS 应用侧执行结果
- * Pos: macOS WPS 加载项主入口。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Claude助手 - Mac版（轮询模式）
- * 加载项作为HTTP客户端，轮询MCP Server获取命令
+ * Input: MCP Server commands and add-in events
+ * Output: WPS results from the WPS app
+ * Pos: macOS WPS add-in main entry. If you change this file, update this header and the README in its folder.
+ * Claude Assistant - Mac (polling mode)
+ * The add-in is an HTTP client that polls the MCP Server for commands
  *
- * 架构：MCP Server (HTTP服务端:58891) ← 轮询 ← WPS加载项 (HTTP客户端)
+ * Architecture: MCP Server (HTTP server :58891) ← polling ← WPS add-in (HTTP client)
  *
- * @author 老王
+ * @author Laowang
  */
 
 var CONFIG = {
     SERVER_URL: 'http://127.0.0.1:58891',
-    POLL_INTERVAL: 500  // 轮询间隔ms
+    POLL_INTERVAL: 500  // polling interval ms
 };
 
 var _ribbonUI = null;
 var _pollTimer = null;
 var _isPolling = false;
 
-// ==================== 加载项生命周期 ====================
+// ==================== Add-in lifecycle ====================
 
 function OnAddinLoad(ribbonUI) {
     _ribbonUI = ribbonUI;
-    console.log('=== Claude助手 (轮询模式) 加载中 ===');
+    console.log('=== Claude Assistant (polling mode) loading ===');
     startPolling();
     return true;
 }
 
 function OnStatusClick() {
-    var status = _isPolling ? '轮询中 (间隔: ' + CONFIG.POLL_INTERVAL + 'ms)' : '已停止';
-    alert('Claude助手 状态: ' + status + '\n服务器: ' + CONFIG.SERVER_URL);
+    var status = _isPolling ? 'Polling (interval: ' + CONFIG.POLL_INTERVAL + 'ms)' : 'Stopped';
+    alert('Claude Assistant status: ' + status + '\nServer: ' + CONFIG.SERVER_URL);
     return true;
 }
 
-// ==================== 轮询逻辑 ====================
+// ==================== Polling ====================
 
 function startPolling() {
     if (_pollTimer) return;
     _isPolling = true;
-    console.log('开始轮询 MCP Server: ' + CONFIG.SERVER_URL);
+    console.log('Start polling MCP Server: ' + CONFIG.SERVER_URL);
     poll();
 }
 
@@ -49,7 +49,7 @@ function stopPolling() {
         _pollTimer = null;
     }
     _isPolling = false;
-    console.log('停止轮询');
+    console.log('Stop polling');
 }
 
 function poll() {
@@ -68,25 +68,25 @@ function poll() {
                         handleCommand(response.command);
                     }
                 } catch (e) {
-                    console.error('解析响应失败:', e);
+                    console.error('Failed to parse the response:', e);
                 }
             }
             scheduleNextPoll();
         };
 
         xhr.onerror = function() {
-            console.log('轮询失败，服务器可能未启动');
+            console.log('Polling failed, the server may not be running');
             scheduleNextPoll();
         };
 
         xhr.ontimeout = function() {
-            console.log('轮询超时 (' + xhr.timeout + 'ms)，将重新尝试');
+            console.log('Polling timed out (' + xhr.timeout + 'ms), retrying');
             scheduleNextPoll();
         };
 
         xhr.send();
     } catch (e) {
-        console.error('轮询异常:', e);
+        console.error('Polling error:', e);
         scheduleNextPoll();
     }
 }
@@ -105,11 +105,11 @@ function sendResult(requestId, result) {
             result: result
         }));
     } catch (e) {
-        console.error('发送结果失败:', e);
+        console.error('Failed to send the result:', e);
     }
 }
 
-// ==================== 工具函数 ====================
+// ==================== Helper functions ====================
 
 function getAppType() {
     try {
@@ -117,8 +117,8 @@ function getAppType() {
             var appName = '';
             try { appName = Application.Name || ''; } catch (e) {}
 
-            // Mac版WPS可能返回不同的名称，增加更多匹配
-            if (appName.indexOf('Tables') !== -1 || appName.indexOf('Excel') !== -1 || appName.indexOf('ET') !== -1 || appName.indexOf('Spreadsheet') !== -1) {
+            // Mac WPS may return different names, so match several
+            if (appName.indexOf('表格') !== -1 || appName.indexOf('Excel') !== -1 || appName.indexOf('ET') !== -1 || appName.indexOf('Spreadsheet') !== -1) {
                 return 'et';
             }
             if (appName.indexOf('演示') !== -1 || appName.indexOf('Presentation') !== -1 || appName.indexOf('WPP') !== -1 || appName.indexOf('Slide') !== -1) {
@@ -128,7 +128,7 @@ function getAppType() {
                 return 'wps';
             }
 
-            // 兜底：通过检测活动对象类型判断
+            // Fallback: detect the app from the type of the active object
             try {
                 if (Application.ActiveDocument) return 'wps';
             } catch (e) {}
@@ -143,20 +143,20 @@ function getAppType() {
     return 'unknown';
 }
 
-// ==================== 命令处理 ====================
+// ==================== Command handling ====================
 
 function handleCommand(cmd) {
-    console.log('收到命令:', cmd.action);
+    console.log('Command received:', cmd.action);
     var result;
 
     try {
         switch (cmd.action) {
-            // 通用
+            // General
             case 'ping':
                 result = { success: true, message: 'pong', timestamp: Date.now() };
                 break;
             case 'wireCheck':
-                result = { success: true, message: 'WPS MCP Bridge 已连接' };
+                result = { success: true, message: 'WPS MCP Bridge connected' };
                 break;
             case 'getAppInfo':
                 result = handleGetAppInfo();
@@ -222,7 +222,7 @@ function handleCommand(cmd) {
                 result = handleBeautifySlide(cmd.params);
                 break;
 
-            // PPT 演示文稿操作
+            // PPT presentations
             case 'createPresentation':
                 result = handleCreatePresentation(cmd.params);
                 break;
@@ -239,7 +239,7 @@ function handleCommand(cmd) {
                 result = handleSwitchPresentation(cmd.params);
                 break;
 
-            // PPT 幻灯片操作
+            // PPT slides
             case 'deleteSlide':
                 result = handleDeleteSlide(cmd.params);
                 break;
@@ -268,7 +268,7 @@ function handleCommand(cmd) {
                 result = handleSetSlideNotes(cmd.params);
                 break;
 
-            // PPT 文本框操作
+            // PPT text boxes
             case 'addTextBox':
                 result = handleAddTextBox(cmd.params);
                 break;
@@ -285,7 +285,7 @@ function handleCommand(cmd) {
                 result = handleSetTextBoxStyle(cmd.params);
                 break;
 
-            // PPT 标题操作
+            // PPT titles
             case 'setSlideTitle':
                 result = handleSetSlideTitle(cmd.params);
                 break;
@@ -299,7 +299,7 @@ function handleCommand(cmd) {
                 result = handleSetSlideContent(cmd.params);
                 break;
 
-            // PPT 形状操作
+            // PPT shapes
             case 'addShape':
                 result = handleAddShape(cmd.params);
                 break;
@@ -319,7 +319,7 @@ function handleCommand(cmd) {
                 result = handleSetShapePosition(cmd.params);
                 break;
 
-            // PPT 图片操作
+            // PPT images
             case 'insertPptImage':
                 result = handleInsertPptImage(cmd.params);
                 break;
@@ -333,7 +333,7 @@ function handleCommand(cmd) {
                 result = handleExportSlideAsImage(cmd.params);
                 break;
 
-            // PPT 表格操作
+            // PPT tables
             case 'insertPptTable':
                 result = handleInsertPptTable(cmd.params);
                 break;
@@ -395,7 +395,7 @@ function handleCommand(cmd) {
                 result = handleAddArrow(cmd.params);
                 break;
 
-            // PPT 专业美化工具
+            // PPT design tools
             case 'applyColorScheme':
                 result = handleApplyColorScheme(cmd.params);
                 break;
@@ -418,7 +418,7 @@ function handleCommand(cmd) {
                 result = handleBeautifyAllSlides(cmd.params);
                 break;
 
-            // PPT 高端能力 - 数据可视化组件
+            // PPT advanced - data visualisation
             case 'createProgressBar':
                 result = handleCreateProgressBar(cmd.params);
                 break;
@@ -432,7 +432,7 @@ function handleCommand(cmd) {
                 result = handleCreateDonutChart(cmd.params);
                 break;
 
-            // PPT 高端能力 - 智能布局工具
+            // PPT advanced - layout tools
             case 'autoLayout':
                 result = handleAutoLayout(cmd.params);
                 break;
@@ -443,7 +443,7 @@ function handleCommand(cmd) {
                 result = handleCreateGrid(cmd.params);
                 break;
 
-            // PPT 高端能力 - 高级动画组合
+            // PPT advanced - animation sets
             case 'addAnimationPreset':
                 result = handleAddAnimationPreset(cmd.params);
                 break;
@@ -451,7 +451,7 @@ function handleCommand(cmd) {
                 result = handleAddEmphasisAnimation(cmd.params);
                 break;
 
-            // PPT 高端能力 - 流程图/组织架构图
+            // PPT advanced - flowcharts and organisation charts
             case 'createFlowChart':
                 result = handleCreateFlowChart(cmd.params);
                 break;
@@ -462,7 +462,7 @@ function handleCommand(cmd) {
                 result = handleCreateTimeline(cmd.params);
                 break;
 
-            // PPT 高端能力 - 母版操作
+            // PPT advanced - slide master
             case 'getSlideMaster':
                 result = handleGetSlideMaster(cmd.params);
                 break;
@@ -473,7 +473,7 @@ function handleCommand(cmd) {
                 result = handleAddMasterElement(cmd.params);
                 break;
 
-            // PPT 高端能力 - 3D效果
+            // PPT advanced - 3D effects
             case 'set3DRotation':
                 result = handleSet3DRotation(cmd.params);
                 break;
@@ -487,7 +487,7 @@ function handleCommand(cmd) {
                 result = handleCreate3DText(cmd.params);
                 break;
 
-            // PPT 图表操作
+            // PPT charts
             case 'insertPptChart':
                 result = handleInsertPptChart(cmd.params);
                 break;
@@ -512,7 +512,7 @@ function handleCommand(cmd) {
                 result = handleSetAnimationOrder(cmd.params);
                 break;
 
-            // PPT 切换效果
+            // PPT transitions
             case 'setSlideTransition':
                 result = handleSetSlideTransition(cmd.params);
                 break;
@@ -523,7 +523,7 @@ function handleCommand(cmd) {
                 result = handleApplyTransitionToAll(cmd.params);
                 break;
 
-            // PPT 主题/背景
+            // PPT theme and background
             case 'setSlideBackground':
                 result = handleSetSlideBackground(cmd.params);
                 break;
@@ -534,7 +534,7 @@ function handleCommand(cmd) {
                 result = handleSetBackgroundImage(cmd.params);
                 break;
 
-            // PPT 超链接
+            // PPT hyperlinks
             case 'addPptHyperlink':
                 result = handleAddPptHyperlink(cmd.params);
                 break;
@@ -542,7 +542,7 @@ function handleCommand(cmd) {
                 result = handleRemovePptHyperlink(cmd.params);
                 break;
 
-            // PPT 页眉页脚
+            // PPT headers and footers
             case 'setSlideNumber':
                 result = handleSetSlideNumber(cmd.params);
                 break;
@@ -561,7 +561,7 @@ function handleCommand(cmd) {
                 result = handleReplacePptText(cmd.params);
                 break;
 
-            // PPT 放映
+            // PPT slide show
             case 'startSlideShow':
                 result = handleStartSlideShow(cmd.params);
                 break;
@@ -569,7 +569,7 @@ function handleCommand(cmd) {
                 result = handleEndSlideShow(cmd.params);
                 break;
 
-            // Word 高级功能
+            // Word advanced features
             case 'findReplace':
                 result = handleFindReplace(cmd.params);
                 break;
@@ -622,7 +622,7 @@ function handleCommand(cmd) {
                 result = handleInsertImage(cmd.params);
                 break;
 
-            // Excel 高级功能
+            // Excel advanced features
             case 'sortRange':
                 result = handleSortRange(cmd.params);
                 break;
@@ -660,7 +660,7 @@ function handleCommand(cmd) {
                 result = handleDiagnoseFormula(cmd.params);
                 break;
 
-            // Excel 工作表操作
+            // Excel worksheets
             case 'createSheet':
                 result = handleCreateSheet(cmd.params);
                 break;
@@ -683,7 +683,7 @@ function handleCommand(cmd) {
                 result = handleMoveSheet(cmd.params);
                 break;
 
-            // Excel 单元格格式
+            // Excel cell formatting
             case 'setCellFormat':
                 result = handleSetCellFormat(cmd.params);
                 break;
@@ -715,7 +715,7 @@ function handleCommand(cmd) {
                 result = handleUnfreezePanes(cmd.params);
                 break;
 
-            // Excel 美化增强
+            // Excel extra styling
             case 'autoFitAll':
                 result = handleAutoFitAll(cmd.params);
                 break;
@@ -732,7 +732,7 @@ function handleCommand(cmd) {
                 result = handleSetNumberFormat(cmd.params);
                 break;
 
-            // Excel 行列操作
+            // Excel rows and columns
             case 'insertRows':
                 result = handleInsertRows(cmd.params);
                 break;
@@ -758,7 +758,7 @@ function handleCommand(cmd) {
                 result = handleShowColumns(cmd.params);
                 break;
 
-            // Excel 条件格式
+            // Excel conditional formatting
             case 'addConditionalFormat':
                 result = handleAddConditionalFormat(cmd.params);
                 break;
@@ -769,7 +769,7 @@ function handleCommand(cmd) {
                 result = handleGetConditionalFormats(cmd.params);
                 break;
 
-            // Excel 数据验证
+            // Excel data validation
             case 'addDataValidation':
                 result = handleAddDataValidation(cmd.params);
                 break;
@@ -788,7 +788,7 @@ function handleCommand(cmd) {
                 result = handleReplaceInSheet(cmd.params);
                 break;
 
-            // Excel 高级数据处理
+            // Excel advanced data processing
             case 'copyRange':
                 result = handleCopyRange(cmd.params);
                 break;
@@ -808,7 +808,7 @@ function handleCommand(cmd) {
                 result = handleSubtotal(cmd.params);
                 break;
 
-            // Excel 命名区域
+            // Excel named ranges
             case 'createNamedRange':
                 result = handleCreateNamedRange(cmd.params);
                 break;
@@ -819,7 +819,7 @@ function handleCommand(cmd) {
                 result = handleGetNamedRanges(cmd.params);
                 break;
 
-            // Excel 批注功能
+            // Excel comments
             case 'addCellComment':
                 result = handleAddCellComment(cmd.params);
                 break;
@@ -830,7 +830,7 @@ function handleCommand(cmd) {
                 result = handleGetCellComments(cmd.params);
                 break;
 
-            // Excel 保护功能
+            // Excel protection
             case 'protectSheet':
                 result = handleProtectSheet(cmd.params);
                 break;
@@ -841,7 +841,7 @@ function handleCommand(cmd) {
                 result = handleProtectWorkbook(cmd.params);
                 break;
 
-            // P0 - 财务/金融核心功能
+            // P0 - core finance features
             case 'openWorkbook':
                 result = handleOpenWorkbook(cmd.params);
                 break;
@@ -867,7 +867,7 @@ function handleCommand(cmd) {
                 result = handleClearRange(cmd.params);
                 break;
 
-            // P1 - 财务/金融重要补充
+            // P1 - important finance additions
             case 'refreshLinks':
                 result = handleRefreshLinks(cmd.params);
                 break;
@@ -890,7 +890,7 @@ function handleCommand(cmd) {
                 result = handleWrapText(cmd.params);
                 break;
 
-            // P2 - 扩展功能
+            // P2 - extensions
             case 'setPrintArea':
                 result = handleSetPrintArea(cmd.params);
                 break;
@@ -907,7 +907,7 @@ function handleCommand(cmd) {
                 result = handleLockCells(cmd.params);
                 break;
 
-            // 通用高级功能
+            // General advanced features
             case 'convertToPDF':
                 result = handleConvertToPDF(cmd.params);
                 break;
@@ -919,16 +919,16 @@ function handleCommand(cmd) {
                 break;
 
             default:
-                result = { success: false, error: '未知命令: ' + cmd.action };
+                result = { success: false, error: 'Unknown command: ' + cmd.action };
         }
     } catch (e) {
-        result = { success: false, error: '命令执行异常: ' + (e.message || String(e)) };
+        result = { success: false, error: 'Command error: ' + (e.message || String(e)) };
     }
 
     sendResult(cmd.requestId, result);
 }
 
-// ==================== 通用 Handlers ====================
+// ==================== General Handlers ====================
 
 function handleGetAppInfo() {
     try {
@@ -955,7 +955,7 @@ function handleGetSelectedText() {
             var text = Application.Selection.Text || '';
             return { success: true, data: { text: text.trim() } };
         }
-        return { success: false, error: 'Application.Selection 不可用' };
+        return { success: false, error: 'Application.Selection is not available' };
     } catch (e) {
         return { success: false, error: e.message };
     }
@@ -967,7 +967,7 @@ function handleSetSelectedText(params) {
             Application.Selection.Text = params.text || '';
             return { success: true };
         }
-        return { success: false, error: 'Application.Selection 不可用' };
+        return { success: false, error: 'Application.Selection is not available' };
     } catch (e) {
         return { success: false, error: e.message };
     }
@@ -978,7 +978,7 @@ function handleSetSelectedText(params) {
 function handleGetActiveWorkbook() {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
 
         var sheets = [];
         for (var i = 1; i <= wb.Sheets.Count; i++) {
@@ -999,7 +999,7 @@ function handleGetActiveWorkbook() {
     }
 }
 
-// 辅助函数：数字列号转字母
+// Helper: column number to letter
 function colToLetter(col) {
     var letter = '';
     while (col > 0) {
@@ -1016,15 +1016,15 @@ function handleGetCellValue(params) {
         if (typeof sheet === 'string') {
             sheet = Application.ActiveWorkbook.Sheets.Item(sheet);
         }
-        // 支持两种方式：cell地址（如"A1"）或 row/col数字
+        // Accepts a cell address (such as "A1") or row/col numbers
         var cellAddr;
         if (params.cell) {
             cellAddr = params.cell;
         } else if (params.row && params.col) {
-            // Mac版不支持sheet.Cells()，转成A1格式
+            // Mac does not support sheet.Cells(), so convert to A1 format
             cellAddr = colToLetter(params.col) + params.row;
         } else {
-            return { success: false, error: '请指定单元格位置(cell或row/col)' };
+            return { success: false, error: 'Specify a cell position (cell or row/col)' };
         }
         var cell = sheet.Range(cellAddr);
         return { success: true, data: { value: cell.Value, formula: cell.Formula } };
@@ -1039,15 +1039,15 @@ function handleSetCellValue(params) {
         if (typeof sheet === 'string') {
             sheet = Application.ActiveWorkbook.Sheets.Item(sheet);
         }
-        // 支持两种方式：cell地址（如"A1"）或 row/col数字
+        // Accepts a cell address (such as "A1") or row/col numbers
         var cellAddr;
         if (params.cell) {
             cellAddr = params.cell;
         } else if (params.row && params.col) {
-            // Mac版不支持sheet.Cells()，转成A1格式
+            // Mac does not support sheet.Cells(), so convert to A1 format
             cellAddr = colToLetter(params.col) + params.row;
         } else {
-            return { success: false, error: '请指定单元格位置(cell或row/col)' };
+            return { success: false, error: 'Specify a cell position (cell or row/col)' };
         }
         var cell = sheet.Range(cellAddr);
         cell.Value2 = params.value;
@@ -1065,7 +1065,7 @@ function handleGetRangeData(params) {
         }
         var range = sheet.Range(params.range);
 
-        // Mac版WPS：用Range("A1")格式 + Value2
+        // Mac WPS: use Range("A1") format + Value2
         var data = [];
         var rowCount = range.Rows.Count;
         var colCount = range.Columns.Count;
@@ -1094,18 +1094,18 @@ function handleSetRangeData(params) {
         if (typeof sheet === 'string') {
             sheet = Application.ActiveWorkbook.Sheets.Item(sheet);
         }
-        // Mac版WPS不支持批量赋值range.Value = data，需要逐个单元格写入
+        // Mac WPS does not support range.Value = data in bulk, so write cell by cell
         var data = params.data;
         if (!data || !Array.isArray(data)) {
-            return { success: false, error: '数据格式错误，需要二维数组' };
+            return { success: false, error: 'Invalid data format, a two-dimensional array is required' };
         }
 
-        // 解析起始位置
+        // Parse the start position
         var startRange = sheet.Range(params.range);
         var startRow = startRange.Row;
         var startCol = startRange.Column;
 
-        // 逐个单元格写入
+        // Write cell by cell
         for (var r = 0; r < data.length; r++) {
             var rowData = data[r];
             if (Array.isArray(rowData)) {
@@ -1127,7 +1127,7 @@ function handleSetFormula(params) {
         if (typeof sheet === 'string') {
             sheet = Application.ActiveWorkbook.Sheets.Item(sheet);
         }
-        // 支持两种方式：cell地址（如"C10"）或 row/col数字
+        // Accepts a cell address (such as "C10") or row/col numbers
         var cell;
         if (params.cell) {
             cell = sheet.Range(params.cell);
@@ -1136,7 +1136,7 @@ function handleSetFormula(params) {
         } else if (params.range) {
             cell = sheet.Range(params.range);
         } else {
-            return { success: false, error: '请指定单元格位置(cell或row/col)' };
+            return { success: false, error: 'Specify a cell position (cell or row/col)' };
         }
         cell.Formula = params.formula;
         return { success: true, data: { cell: cell.Address, calculatedValue: cell.Value } };
@@ -1147,7 +1147,7 @@ function handleSetFormula(params) {
 
 // ==================== Word Handlers ====================
 
-// 获取所有打开的Word文档
+// List all open Word documents
 function handleGetOpenDocuments(params) {
     try {
         var documents = [];
@@ -1166,7 +1166,7 @@ function handleGetOpenDocuments(params) {
     }
 }
 
-// 切换活动Word文档
+// Switch the active Word document
 function handleSwitchDocument(params) {
     try {
         var doc = Application.Documents.Item(params.name || params.index);
@@ -1177,13 +1177,13 @@ function handleSwitchDocument(params) {
     }
 }
 
-// 打开Word文档
+// Open a Word document
 function handleOpenDocument(params) {
     try {
-        if (!params.path) return { success: false, error: '请提供文档路径' };
+        if (!params.path) return { success: false, error: 'Specify the document path' };
         var doc = Application.Documents.Open(params.path);
         if (!doc) {
-            return { success: false, error: '无法打开文档：文件可能不存在、格式不支持或路径无效。旧版 .doc 文件请先在 WPS 中手动打开或另存为 .docx。' };
+            return { success: false, error: 'Cannot open the document: it may not exist, the format may not be supported or the path may be invalid. For old .doc files, open them in WPS first or save them as .docx.' };
         }
         return { success: true, data: { name: doc.Name, path: doc.FullName, paragraphs: doc.Paragraphs.Count } };
     } catch (e) {
@@ -1194,7 +1194,7 @@ function handleOpenDocument(params) {
 function handleGetActiveDocument() {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         return {
             success: true,
@@ -1213,12 +1213,12 @@ function handleGetActiveDocument() {
 function handleGetDocumentText() {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
-        // Mac版用Selection.WholeStory选中全文再获取
+        if (!doc) return { success: false, error: 'No document is open' };
+        // Mac selects everything with Selection.WholeStory, then reads it
         var sel = Application.Selection;
         sel.WholeStory();
         var text = sel.Text || '';
-        // 取消选择，恢复光标
+        // Clear the selection and restore the cursor
         sel.Collapse(1);
         return { success: true, data: { text: text } };
     } catch (e) {
@@ -1229,7 +1229,7 @@ function handleGetDocumentText() {
 function handleInsertText(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var pos = params.position || 'end';
         var range;
@@ -1254,7 +1254,7 @@ function handleInsertText(params) {
 function handleGetActivePresentation() {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
 
         return {
             success: true,
@@ -1272,9 +1272,9 @@ function handleGetActivePresentation() {
 function handleAddSlide(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
 
-        // WPS PPT布局常量映射
+        // WPS PPT layout constants
         var layoutMap = {
             'title': 1,           // ppLayoutTitle
             'title_content': 2,   // ppLayoutText
@@ -1288,21 +1288,21 @@ function handleAddSlide(params) {
         var layout = typeof layoutInput === 'string' ? (layoutMap[layoutInput] || 2) : layoutInput;
         var slide = ppt.Slides.Add(index, layout);
 
-        // 设置标题（带防护）
+        // Set the title (guarded)
         if (params.title && slide && slide.Shapes) {
             try {
                 if (slide.Shapes.HasTitle && slide.Shapes.Title) {
                     slide.Shapes.Title.TextFrame.TextRange.Text = params.title;
                 }
             } catch (titleErr) {
-                // 标题设置失败不影响整体
+                // A title failure does not stop the rest
             }
         }
 
-        // 设置内容（带防护）
+        // Set the content (guarded)
         if (params.content && slide && slide.Shapes) {
             try {
-                // 遍历找到内容占位符
+                // Look for the content placeholder
                 for (var i = 1; i <= slide.Shapes.Count; i++) {
                     var shape = slide.Shapes.Item(i);
                     if (shape.Type === 14 && shape.PlaceholderFormat) { // msoPlaceholder
@@ -1314,7 +1314,7 @@ function handleAddSlide(params) {
                     }
                 }
             } catch (contentErr) {
-                // 内容设置失败不影响整体
+                // A content failure does not stop the rest
             }
         }
 
@@ -1324,7 +1324,7 @@ function handleAddSlide(params) {
     }
 }
 
-// ==================== PPT 高级 Handlers ====================
+// ==================== PPT advanced Handlers ====================
 
 var COLOR_SCHEMES = {
     business: { title: 0x2F5496, body: 0x333333 },
@@ -1336,7 +1336,7 @@ var COLOR_SCHEMES = {
 function handleUnifyFont(params) {
     try {
         var pres = Application.ActivePresentation;
-        if (!pres) return { success: false, error: '没有打开的演示文稿' };
+        if (!pres) return { success: false, error: 'No presentation is open' };
 
         var fontName = params.fontName || 'Microsoft YaHei';
         var count = 0;
@@ -1363,7 +1363,7 @@ function handleUnifyFont(params) {
 function handleBeautifySlide(params) {
     try {
         var pres = Application.ActivePresentation;
-        if (!pres) return { success: false, error: '没有打开的演示文稿' };
+        if (!pres) return { success: false, error: 'No presentation is open' };
 
         var slideIndex = params.slideIndex || Application.ActiveWindow.Selection.SlideRange.SlideIndex;
         var slide = pres.Slides.Item(slideIndex);
@@ -1391,9 +1391,9 @@ function handleBeautifySlide(params) {
     }
 }
 
-// ==================== PPT 演示文稿操作 Handlers ====================
+// ==================== PPT presentations Handlers ====================
 
-// 创建新演示文稿
+// Create a presentation
 function handleCreatePresentation(params) {
     try {
         var ppt = Application.Presentations.Add();
@@ -1403,10 +1403,10 @@ function handleCreatePresentation(params) {
     }
 }
 
-// 打开演示文稿
+// Open a presentation
 function handleOpenPresentation(params) {
     try {
-        if (!params.path) return { success: false, error: '请提供演示文稿路径' };
+        if (!params.path) return { success: false, error: 'Specify the presentation path' };
         var ppt = Application.Presentations.Open(params.path);
         return { success: true, data: { name: ppt.Name, path: ppt.FullName, slideCount: ppt.Slides.Count } };
     } catch (e) {
@@ -1414,11 +1414,11 @@ function handleOpenPresentation(params) {
     }
 }
 
-// 关闭演示文稿
+// Close a presentation
 function handleClosePresentation(params) {
     try {
         var ppt = params.name ? Application.Presentations.Item(params.name) : Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有找到演示文稿' };
+        if (!ppt) return { success: false, error: 'Presentation not found' };
         var name = ppt.Name;
         ppt.Close();
         return { success: true, data: { closed: name } };
@@ -1427,7 +1427,7 @@ function handleClosePresentation(params) {
     }
 }
 
-// 获取所有打开的演示文稿
+// List all open presentations
 function handleGetOpenPresentations(params) {
     try {
         var presentations = [];
@@ -1441,7 +1441,7 @@ function handleGetOpenPresentations(params) {
     }
 }
 
-// 切换演示文稿
+// Switch presentation
 function handleSwitchPresentation(params) {
     try {
         var ppt = Application.Presentations.Item(params.name || params.index);
@@ -1452,13 +1452,13 @@ function handleSwitchPresentation(params) {
     }
 }
 
-// ==================== PPT 幻灯片操作 Handlers ====================
+// ==================== PPT slides Handlers ====================
 
-// 删除幻灯片
+// Delete a slide
 function handleDeleteSlide(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.index || params.slideIndex;
         ppt.Slides.Item(index).Delete();
         return { success: true, data: { deleted: index } };
@@ -1467,11 +1467,11 @@ function handleDeleteSlide(params) {
     }
 }
 
-// 复制幻灯片
+// Duplicate a slide
 function handleDuplicateSlide(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.index || params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var newSlide = slide.Duplicate();
@@ -1481,11 +1481,11 @@ function handleDuplicateSlide(params) {
     }
 }
 
-// 移动幻灯片
+// Move a slide
 function handleMoveSlide(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var fromIndex = params.from || params.fromIndex;
         var toIndex = params.to || params.toIndex;
         ppt.Slides.Item(fromIndex).MoveTo(toIndex);
@@ -1495,22 +1495,22 @@ function handleMoveSlide(params) {
     }
 }
 
-// 获取幻灯片数量
+// Get the number of slides
 function handleGetSlideCount(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         return { success: true, data: { count: ppt.Slides.Count } };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// 获取幻灯片信息
+// Get slide information
 function handleGetSlideInfo(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.index || params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shapes = [];
@@ -1524,11 +1524,11 @@ function handleGetSlideInfo(params) {
     }
 }
 
-// 切换到指定幻灯片
+// Switch to a slide
 function handleSwitchSlide(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.index || params.slideIndex;
         Application.ActiveWindow.View.GotoSlide(index);
         return { success: true, data: { currentSlide: index } };
@@ -1537,11 +1537,11 @@ function handleSwitchSlide(params) {
     }
 }
 
-// 设置幻灯片布局
+// Set the slide layout
 function handleSetSlideLayout(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.index || params.slideIndex || 1;
         var layoutMap = { 'title': 1, 'titleContent': 2, 'blank': 12, 'twoColumn': 4, 'comparison': 5, 'titleOnly': 11 };
         var layout = layoutMap[params.layout] || params.layout || 2;
@@ -1552,11 +1552,11 @@ function handleSetSlideLayout(params) {
     }
 }
 
-// 获取幻灯片备注
+// Get the slide notes
 function handleGetSlideNotes(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.index || params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var notes = '';
@@ -1569,11 +1569,11 @@ function handleGetSlideNotes(params) {
     }
 }
 
-// 设置幻灯片备注
+// Set the slide notes
 function handleSetSlideNotes(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.index || params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         slide.NotesPage.Shapes.Item(2).TextFrame.TextRange.Text = params.notes || '';
@@ -1583,13 +1583,13 @@ function handleSetSlideNotes(params) {
     }
 }
 
-// ==================== PPT 文本框操作 Handlers ====================
+// ==================== PPT text boxes Handlers ====================
 
 // Add a text box
 function handleAddTextBox(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var left = params.left || 100;
@@ -1612,11 +1612,11 @@ function handleAddTextBox(params) {
     }
 }
 
-// 删除文本框
+// Delete a text box
 function handleDeleteTextBox(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.name || params.shapeIndex);
@@ -1627,11 +1627,11 @@ function handleDeleteTextBox(params) {
     }
 }
 
-// 获取所有文本框
+// List all text boxes
 function handleGetTextBoxes(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var textBoxes = [];
@@ -1649,11 +1649,11 @@ function handleGetTextBoxes(params) {
     }
 }
 
-// 设置文本框内容
+// Set the text box content
 function handleSetTextBoxText(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.name || params.shapeIndex);
@@ -1668,7 +1668,7 @@ function handleSetTextBoxText(params) {
 function handleSetTextBoxStyle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.name || params.shapeIndex);
@@ -1691,13 +1691,13 @@ function handleSetTextBoxStyle(params) {
     }
 }
 
-// ==================== PPT 标题操作 Handlers ====================
+// ==================== PPT titles Handlers ====================
 
-// 设置幻灯片标题
+// Set the slide title
 function handleSetSlideTitle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         if (slide.Shapes.HasTitle) {
@@ -1709,11 +1709,11 @@ function handleSetSlideTitle(params) {
     }
 }
 
-// 获取幻灯片标题
+// Get the slide title
 function handleGetSlideTitle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var title = '';
@@ -1730,7 +1730,7 @@ function handleGetSlideTitle(params) {
 function handleSetSlideSubtitle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         for (var i = 1; i <= slide.Shapes.Count; i++) {
@@ -1740,17 +1740,17 @@ function handleSetSlideSubtitle(params) {
                 return { success: true, data: { slideIndex: index, subtitle: params.subtitle } };
             }
         }
-        return { success: false, error: '未找到副标题占位符' };
+        return { success: false, error: 'Subtitle placeholder not found' };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// 设置幻灯片内容
+// Set the slide content
 function handleSetSlideContent(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         for (var i = 1; i <= slide.Shapes.Count; i++) {
@@ -1760,19 +1760,19 @@ function handleSetSlideContent(params) {
                 return { success: true, data: { slideIndex: index } };
             }
         }
-        return { success: false, error: '未找到内容占位符' };
+        return { success: false, error: 'Content placeholder not found' };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// ==================== PPT 形状操作 Handlers ====================
+// ==================== PPT shapes Handlers ====================
 
 // Add a shape
 function handleAddShape(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shapeTypeMap = { 'rectangle': 1, 'oval': 9, 'triangle': 7, 'diamond': 4, 'pentagon': 51, 'hexagon': 52, 'arrow': 13, 'star': 12, 'heart': 21, 'cloud': 179 };
@@ -1795,11 +1795,11 @@ function handleAddShape(params) {
     }
 }
 
-// 删除形状
+// Delete a shape
 function handleDeleteShape(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.name || params.shapeIndex);
@@ -1810,11 +1810,11 @@ function handleDeleteShape(params) {
     }
 }
 
-// 获取所有形状
+// List all shapes
 function handleGetShapes(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shapes = [];
@@ -1828,11 +1828,11 @@ function handleGetShapes(params) {
     }
 }
 
-// 设置形状样式
+// Set the shape style
 function handleSetShapeStyle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.name || params.shapeIndex);
@@ -1853,11 +1853,11 @@ function handleSetShapeStyle(params) {
     }
 }
 
-// 设置形状文本
+// Set the shape text
 function handleSetShapeText(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.name || params.shapeIndex);
@@ -1868,11 +1868,11 @@ function handleSetShapeText(params) {
     }
 }
 
-// 设置形状位置
+// Set the shape position
 function handleSetShapePosition(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.name || params.shapeIndex);
@@ -1886,13 +1886,13 @@ function handleSetShapePosition(params) {
     }
 }
 
-// ==================== PPT 图片操作 Handlers ====================
+// ==================== PPT images Handlers ====================
 
 // Insert an image
 function handleInsertPptImage(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var left = params.left || 100;
@@ -1906,11 +1906,11 @@ function handleInsertPptImage(params) {
     }
 }
 
-// 删除图片
+// Delete an image
 function handleDeletePptImage(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.name || params.shapeIndex);
@@ -1921,11 +1921,11 @@ function handleDeletePptImage(params) {
     }
 }
 
-// 设置图片样式
+// Set the image style
 function handleSetImageStyle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.name || params.shapeIndex);
@@ -1940,19 +1940,19 @@ function handleSetImageStyle(params) {
     }
 }
 
-// 导出幻灯片为位图图片（PNG/JPG/GIF/BMP）
-// 调用 WPS PowerPoint 原生 Slide.Export(FileName, FilterName, ScaleWidth, ScaleHeight)
-// 1:1 像素级还原，避免 PDF 中转造成的版式失真
+// Export a slide as an image (PNG/JPG/GIF/BMP)
+// Calls the native WPS Slide.Export(FileName, FilterName, ScaleWidth, ScaleHeight)
+// 1:1 pixel-accurate, avoids the distortion of going through PDF
 function handleExportSlideAsImage(params) {
     try {
         var pres = Application.ActivePresentation;
-        if (!pres) return { success: false, error: '没有打开的演示文稿' };
+        if (!pres) return { success: false, error: 'No presentation is open' };
         var slideIndex = params.slideIndex || 1;
         var slide = pres.Slides.Item(slideIndex);
         var outputPath = params.outputPath || params.path;
-        if (!outputPath) return { success: false, error: '缺少输出路径 outputPath' };
+        if (!outputPath) return { success: false, error: 'Missing output path outputPath' };
         var rawFormat = (params.format || 'PNG').toString().toUpperCase();
-        // JPEG 在底层 COM 中按 JPG 滤镜处理
+        // JPEG is handled by the JPG filter in COM
         var filterName = rawFormat === 'JPEG' ? 'JPG' : rawFormat;
         var width = params.width || 1280;
         var height = params.height || 720;
@@ -1968,17 +1968,17 @@ function handleExportSlideAsImage(params) {
             }
         };
     } catch (e) {
-        return { success: false, error: '导出幻灯片为图片失败: ' + e.message };
+        return { success: false, error: 'Failed to export the slide as an image: ' + e.message };
     }
 }
 
-// ==================== PPT 表格操作 Handlers ====================
+// ==================== PPT tables Handlers ====================
 
 // Insert a table
 function handleInsertPptTable(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var rows = params.rows || 3;
@@ -1994,24 +1994,24 @@ function handleInsertPptTable(params) {
     }
 }
 
-// 设置表格单元格
+// Set a table cell
 function handleSetPptTableCell(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
 
-        // 修复：遍历所有shapes找到表格，而不是直接用tableIndex
+        // Fix: loop over all shapes to find the table instead of using tableIndex
         var shape = null;
         var tableCount = 0;
         var targetTableIndex = params.tableIndex || 1;
 
         if (params.tableName) {
-            // 用名称查找
+            // Find by name
             shape = slide.Shapes.Item(params.tableName);
         } else {
-            // 遍历找第N个表格
+            // Loop to find table N
             for (var i = 1; i <= slide.Shapes.Count; i++) {
                 var s = slide.Shapes.Item(i);
                 if (s.HasTable) {
@@ -2025,11 +2025,11 @@ function handleSetPptTableCell(params) {
         }
 
         if (!shape || !shape.HasTable) {
-            return { success: false, error: '找不到表格，slideIndex=' + index + ', tableIndex=' + targetTableIndex + ', 共找到' + tableCount + '个表格' };
+            return { success: false, error: 'Table not found, slideIndex=' + index + ', tableIndex=' + targetTableIndex + ', tables found: ' + tableCount + '' };
         }
 
         var cell = shape.Table.Cell(params.row, params.col);
-        // 兼容 text 和 value 两种参数名
+        // Accept both text and value as the parameter name
         var textValue = params.text || params.value || '';
         cell.Shape.TextFrame.TextRange.Text = textValue;
         return { success: true, data: { row: params.row, col: params.col, text: textValue } };
@@ -2038,11 +2038,11 @@ function handleSetPptTableCell(params) {
     }
 }
 
-// 获取表格单元格
+// Get a table cell
 function handleGetPptTableCell(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.tableName || params.tableIndex);
@@ -2054,11 +2054,11 @@ function handleGetPptTableCell(params) {
     }
 }
 
-// 设置表格样式
+// Set the table style
 function handleSetPptTableStyle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.tableName || params.tableIndex);
@@ -2072,15 +2072,15 @@ function handleSetPptTableStyle(params) {
     }
 }
 
-// 设置表格单元格样式（P0核心功能）
+// Set the table cell style (P0, core feature)
 function handleSetPptTableCellStyle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
 
-        // 遍历找表格
+        // Loop to find the table
         var shape = null;
         var tableCount = 0;
         var targetTableIndex = params.tableIndex || 1;
@@ -2101,13 +2101,13 @@ function handleSetPptTableCellStyle(params) {
         }
 
         if (!shape || !shape.HasTable) {
-            return { success: false, error: '找不到表格' };
+            return { success: false, error: 'Table not found' };
         }
 
         var cell = shape.Table.Cell(params.row, params.col);
         var cellShape = cell.Shape;
 
-        // 背景色
+        // Background colour
         if (params.backgroundColor) {
             var bgColor = params.backgroundColor.replace('#', '');
             var r = parseInt(bgColor.substr(0, 2), 16);
@@ -2118,7 +2118,7 @@ function handleSetPptTableCellStyle(params) {
             cellShape.Fill.ForeColor.RGB = r + g * 256 + b * 65536;
         }
 
-        // 字体颜色
+        // Font colour
         if (params.fontColor) {
             var fc = params.fontColor.replace('#', '');
             var fr = parseInt(fc.substr(0, 2), 16);
@@ -2127,17 +2127,17 @@ function handleSetPptTableCellStyle(params) {
             cellShape.TextFrame.TextRange.Font.Color.RGB = fr + fg * 256 + fb * 65536;
         }
 
-        // 字号
+        // Font size
         if (params.fontSize) {
             cellShape.TextFrame.TextRange.Font.Size = params.fontSize;
         }
 
-        // 加粗
+        // Bold
         if (params.bold !== undefined) {
             cellShape.TextFrame.TextRange.Font.Bold = params.bold;
         }
 
-        // 对齐
+        // Alignment
         if (params.alignment) {
             var alignMap = { 'left': 1, 'center': 2, 'right': 3 };
             cellShape.TextFrame.TextRange.ParagraphFormat.Alignment = alignMap[params.alignment] || 2;
@@ -2149,15 +2149,15 @@ function handleSetPptTableCellStyle(params) {
     }
 }
 
-// 批量设置表格行样式（P0核心功能 - 美化表头）
+// Set the style of a table row (P0, core feature - header styling)
 function handleSetPptTableRowStyle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
 
-        // 遍历找表格
+        // Loop to find the table
         var shape = null;
         var tableCount = 0;
         var targetTableIndex = params.tableIndex || 1;
@@ -2174,14 +2174,14 @@ function handleSetPptTableRowStyle(params) {
         }
 
         if (!shape || !shape.HasTable) {
-            return { success: false, error: '找不到表格' };
+            return { success: false, error: 'Table not found' };
         }
 
         var table = shape.Table;
         var row = params.row || 1;
         var colCount = table.Columns.Count;
 
-        // 解析颜色
+        // Parse the colour
         var bgColor = null;
         if (params.backgroundColor) {
             var bg = params.backgroundColor.replace('#', '');
@@ -2200,7 +2200,7 @@ function handleSetPptTableRowStyle(params) {
             fontColor = fr + fg * 256 + fb * 65536;
         }
 
-        // 遍历行中的所有单元格
+        // Loop over all cells in the row
         for (var col = 1; col <= colCount; col++) {
             var cell = table.Cell(row, col);
             var cellShape = cell.Shape;
@@ -2235,19 +2235,19 @@ function handleSetPptTableRowStyle(params) {
     }
 }
 
-// ==================== PPT 高级美化 Handlers ====================
+// ==================== PPT advanced design Handlers ====================
 
-// 设置形状阴影效果
+// Set a shape shadow
 function handleSetShapeShadow(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeIndex || params.shapeName);
 
         var shadow = shape.Shadow;
         shadow.Visible = true;
-        shadow.Type = params.type || 2; // msoShadow21 (外阴影)
+        shadow.Type = params.type || 2; // msoShadow21 (outer shadow)
         shadow.Blur = params.blur || 10;
         shadow.OffsetX = params.offsetX || 3;
         shadow.OffsetY = params.offsetY || 3;
@@ -2267,17 +2267,17 @@ function handleSetShapeShadow(params) {
     }
 }
 
-// 设置渐变背景
+// Set a gradient background
 function handleSetBackgroundGradient(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var fill = slide.Background.Fill;
         fill.TwoColorGradient(params.direction || 1, 1); // 1=msoGradientHorizontal
 
-        // 起始颜色
+        // Start colour
         if (params.color1) {
             var c1 = params.color1.replace('#', '');
             var r1 = parseInt(c1.substr(0, 2), 16);
@@ -2286,7 +2286,7 @@ function handleSetBackgroundGradient(params) {
             fill.ForeColor.RGB = r1 + g1 * 256 + b1 * 65536;
         }
 
-        // 结束颜色
+        // End colour
         if (params.color2) {
             var c2 = params.color2.replace('#', '');
             var r2 = parseInt(c2.substr(0, 2), 16);
@@ -2301,11 +2301,11 @@ function handleSetBackgroundGradient(params) {
     }
 }
 
-// 设置形状渐变填充
+// Set a shape gradient fill
 function handleSetShapeGradient(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeIndex || params.shapeName);
 
@@ -2334,11 +2334,11 @@ function handleSetShapeGradient(params) {
     }
 }
 
-// 设置形状边框
+// Set a shape border
 function handleSetShapeBorder(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeIndex || params.shapeName);
 
@@ -2368,11 +2368,11 @@ function handleSetShapeBorder(params) {
     }
 }
 
-// 设置形状透明度
+// Set the shape transparency
 function handleSetShapeTransparency(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeIndex || params.shapeName);
 
@@ -2384,15 +2384,15 @@ function handleSetShapeTransparency(params) {
     }
 }
 
-// 设置形状圆角
+// Set rounded corners
 function handleSetShapeRoundness(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeIndex || params.shapeName);
 
-        // 圆角调整 (0-1之间) - 修复赋值语法
+        // Corner radius (0-1), fixed assignment syntax
         if (shape.Adjustments && shape.Adjustments.Count > 0) {
             var adj = shape.Adjustments;
             adj(1) = params.roundness || 0.2;
@@ -2404,15 +2404,15 @@ function handleSetShapeRoundness(params) {
     }
 }
 
-// 批量设置形状样式（一次性设置多个属性）
+// Set several shape properties at once
 function handleSetShapeFullStyle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeIndex || params.shapeName);
 
-        // 填充色
+        // Fill colour
         if (params.fillColor) {
             var fc = params.fillColor.replace('#', '');
             var fr = parseInt(fc.substr(0, 2), 16);
@@ -2423,12 +2423,12 @@ function handleSetShapeFullStyle(params) {
             shape.Fill.ForeColor.RGB = fr + fg * 256 + fb * 65536;
         }
 
-        // 透明度
+        // Transparency
         if (params.transparency !== undefined) {
             shape.Fill.Transparency = params.transparency;
         }
 
-        // 边框
+        // Border
         if (params.borderColor) {
             var bc = params.borderColor.replace('#', '');
             var br = parseInt(bc.substr(0, 2), 16);
@@ -2444,7 +2444,7 @@ function handleSetShapeFullStyle(params) {
             shape.Line.Visible = false;
         }
 
-        // 阴影
+        // Shadow
         if (params.shadow) {
             shape.Shadow.Visible = true;
             shape.Shadow.Blur = params.shadowBlur || 8;
@@ -2453,7 +2453,7 @@ function handleSetShapeFullStyle(params) {
             shape.Shadow.Transparency = params.shadowTransparency || 0.6;
         }
 
-        // 文字样式
+        // Text style
         if (shape.HasTextFrame && shape.TextFrame.HasText) {
             var textRange = shape.TextFrame.TextRange;
             if (params.fontColor) {
@@ -2474,11 +2474,11 @@ function handleSetShapeFullStyle(params) {
     }
 }
 
-// 对齐多个形状
+// Align several shapes
 function handleAlignShapes(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var alignMap = {
@@ -2487,7 +2487,7 @@ function handleAlignShapes(params) {
         };
         var alignType = alignMap[params.alignment] || 1;
 
-        // 选择指定的形状
+        // Select the given shapes
         var shapeIndices = params.shapeIndices || [];
         if (shapeIndices.length >= 2) {
             var range = slide.Shapes.Range(shapeIndices);
@@ -2500,11 +2500,11 @@ function handleAlignShapes(params) {
     }
 }
 
-// 分布形状（等间距）
+// Distribute shapes evenly
 function handleDistributeShapes(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var distributeType = params.direction === 'vertical' ? 1 : 0;
@@ -2521,11 +2521,11 @@ function handleDistributeShapes(params) {
     }
 }
 
-// 组合形状
+// Group shapes
 function handleGroupShapes(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var shapeIndices = params.shapeIndices || [];
@@ -2535,17 +2535,17 @@ function handleGroupShapes(params) {
             return { success: true, data: { name: group.Name } };
         }
 
-        return { success: false, error: '至少需要2个形状' };
+        return { success: false, error: 'At least 2 shapes are required' };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// 复制形状
+// Duplicate a shape
 function handleDuplicateShape(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeIndex || params.shapeName);
 
@@ -2559,11 +2559,11 @@ function handleDuplicateShape(params) {
     }
 }
 
-// 设置形状层级
+// Set the shape order
 function handleSetShapeZOrder(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeIndex || params.shapeName);
 
@@ -2579,14 +2579,14 @@ function handleSetShapeZOrder(params) {
     }
 }
 
-// 添加连接线
+// Add a connector
 function handleAddConnector(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
-        var connectorType = params.type === 'curved' ? 2 : 1; // 1=直线, 2=曲线
+        var connectorType = params.type === 'curved' ? 2 : 1; // 1=straight, 2=curved
         var connector = slide.Shapes.AddConnector(connectorType,
             params.startX || 0, params.startY || 0,
             params.endX || 100, params.endY || 100);
@@ -2606,18 +2606,18 @@ function handleAddConnector(params) {
     }
 }
 
-// 添加箭头
+// Add an arrow
 function handleAddArrow(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var line = slide.Shapes.AddLine(
             params.startX || 0, params.startY || 0,
             params.endX || 100, params.endY || 100);
 
-        line.Line.EndArrowheadStyle = 2; // 箭头
+        line.Line.EndArrowheadStyle = 2; // arrow
         line.Line.EndArrowheadLength = 2;
         line.Line.EndArrowheadWidth = 2;
 
@@ -2636,13 +2636,13 @@ function handleAddArrow(params) {
     }
 }
 
-// ==================== PPT 图表操作 Handlers ====================
+// ==================== PPT charts Handlers ====================
 
-// 插入图表
+// Insert a chart
 function handleInsertPptChart(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var chartTypeMap = { 'column': 51, 'bar': 57, 'line': 4, 'pie': 5, 'area': 1, 'scatter': -4169, 'doughnut': -4120 };
@@ -2658,11 +2658,11 @@ function handleInsertPptChart(params) {
     }
 }
 
-// 设置图表数据
+// Set the chart data
 function handleSetPptChartData(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.chartName || params.chartIndex);
@@ -2681,11 +2681,11 @@ function handleSetPptChartData(params) {
     }
 }
 
-// 设置图表样式
+// Set the chart style
 function handleSetPptChartStyle(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.chartName || params.chartIndex);
@@ -2703,13 +2703,13 @@ function handleSetPptChartStyle(params) {
     }
 }
 
-// ==================== PPT 专业美化 Handlers ====================
+// ==================== PPT professional design Handlers ====================
 
-// 应用专业配色方案到幻灯片所有形状
+// Apply a colour scheme to all shapes on a slide
 function handleApplyColorScheme(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var schemes = {
@@ -2729,11 +2729,11 @@ function handleApplyColorScheme(params) {
         }
 
         var count = 0;
-        // 遍历所有形状应用配色
+        // Loop over all shapes to apply the colours
         for (var i = 1; i <= slide.Shapes.Count; i++) {
             var shape = slide.Shapes.Item(i);
             try {
-                // 根据形状类型应用不同颜色
+                // Use different colours by shape type
                 if (shape.HasTextFrame && shape.TextFrame.HasText) {
                     shape.TextFrame.TextRange.Font.Color.RGB = hexToRgb(scheme.text);
                 }
@@ -2742,7 +2742,7 @@ function handleApplyColorScheme(params) {
                     shape.Fill.ForeColor.RGB = hexToRgb(count % 2 === 0 ? scheme.primary : scheme.secondary);
                     count++;
                 }
-            } catch (e) { /* 跳过不支持的形状 */ }
+            } catch (e) { /* skip unsupported shapes */ }
         }
 
         // Set the background
@@ -2757,11 +2757,11 @@ function handleApplyColorScheme(params) {
     }
 }
 
-// 一键美化幻灯片
+// Beautify a slide in one step
 function handleAutoBeautifySlide(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var style = params.style || 'business';
@@ -2772,7 +2772,7 @@ function handleAutoBeautifySlide(params) {
         };
         var scheme = schemes[style] || schemes['business'];
 
-        // 设置渐变背景
+        // Set a gradient background
         var fill = slide.Background.Fill;
         fill.TwoColorGradient(1, 1);
         var c1 = scheme.bg1.replace('#', '');
@@ -2787,7 +2787,7 @@ function handleAutoBeautifySlide(params) {
         var b2 = parseInt(c2.substr(4, 2), 16);
         fill.BackColor.RGB = r2 + g2 * 256 + b2 * 65536;
 
-        // 添加装饰条
+        // Add a decorative bar
         var accentBar = slide.Shapes.AddShape(1, 50, slide.Master.Height - 80, slide.Master.Width - 100, 6);
         var ca = scheme.accent.replace('#', '');
         var ra = parseInt(ca.substr(0, 2), 16);
@@ -2803,11 +2803,11 @@ function handleAutoBeautifySlide(params) {
     }
 }
 
-// 创建KPI卡片组
+// Create a set of KPI cards
 function handleCreateKpiCards(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var cards = params.cards || [];
@@ -2826,10 +2826,10 @@ function handleCreateKpiCards(params) {
             var colorIdx = i % colors.length;
             var color = card.color || colors[colorIdx];
 
-            // 创建卡片形状
-            var shape = slide.Shapes.AddShape(5, x, startY, cardWidth, cardHeight); // 5 = 圆角矩形
+            // Create the card shape
+            var shape = slide.Shapes.AddShape(5, x, startY, cardWidth, cardHeight); // 5 = rounded rectangle
 
-            // 设置渐变填充
+            // Set the gradient fill
             var c = color.replace('#', '');
             var r = parseInt(c.substr(0, 2), 16);
             var g = parseInt(c.substr(2, 2), 16);
@@ -2837,22 +2837,22 @@ function handleCreateKpiCards(params) {
             shape.Fill.Solid();
             shape.Fill.ForeColor.RGB = r + g * 256 + b * 65536;
 
-            // 去除边框
+            // Remove the border
             shape.Line.Visible = false;
 
-            // 添加阴影
+            // Add a shadow
             shape.Shadow.Visible = true;
             shape.Shadow.Blur = 10;
             shape.Shadow.OffsetX = 3;
             shape.Shadow.OffsetY = 3;
             shape.Shadow.Transparency = 0.6;
 
-            // 设置文本
+            // Set the text
             shape.TextFrame.TextRange.Text = (card.title || '') + '\n' + (card.value || '');
-            shape.TextFrame.TextRange.Font.Color.RGB = 16777215; // 白色
+            shape.TextFrame.TextRange.Font.Color.RGB = 16777215; // white
             shape.TextFrame.TextRange.Font.Size = 14;
             shape.TextFrame.TextRange.Font.Bold = true;
-            shape.TextFrame.TextRange.ParagraphFormat.Alignment = 2; // 居中
+            shape.TextFrame.TextRange.ParagraphFormat.Alignment = 2; // centre
 
             createdCards.push(shape.Name);
         }
@@ -2863,11 +2863,11 @@ function handleCreateKpiCards(params) {
     }
 }
 
-// 创建专业表格（带样式）
+// Create a professional table (styled)
 function handleCreateStyledTable(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var rows = params.rows || 5;
@@ -2877,11 +2877,11 @@ function handleCreateStyledTable(params) {
         var width = params.width || 620;
         var height = params.height || 200;
 
-        // 创建表格
+        // Create the table
         var table = slide.Shapes.AddTable(rows, cols, left, top, width, height);
         var tbl = table.Table;
 
-        // 样式配置
+        // Style settings
         var style = params.style || 'business';
         var styles = {
             'business': { header: '#1a365d', headerText: '#ffffff', oddRow: '#f8f9fa', evenRow: '#ffffff' },
@@ -2890,7 +2890,7 @@ function handleCreateStyledTable(params) {
         };
         var s = styles[style] || styles['business'];
 
-        // 设置表头样式
+        // Set the header style
         for (var c = 1; c <= cols; c++) {
             var headerCell = tbl.Cell(1, c);
             var hc = s.header.replace('#', '');
@@ -2904,7 +2904,7 @@ function handleCreateStyledTable(params) {
             headerCell.Shape.TextFrame.TextRange.Font.Size = 12;
         }
 
-        // 设置数据行斑马纹
+        // Set striped data rows
         for (var r = 2; r <= rows; r++) {
             var rowColor = (r % 2 === 0) ? s.evenRow : s.oddRow;
             var rc = rowColor.replace('#', '');
@@ -2921,7 +2921,7 @@ function handleCreateStyledTable(params) {
             }
         }
 
-        // 填充数据
+        // Fill in data
         if (params.data) {
             for (var r = 0; r < params.data.length && r < rows; r++) {
                 for (var c = 0; c < params.data[r].length && c < cols; c++) {
@@ -2936,11 +2936,11 @@ function handleCreateStyledTable(params) {
     }
 }
 
-// 添加标题装饰条
+// Add a title decoration bar
 function handleAddTitleDecoration(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var left = params.left || 50;
@@ -2964,11 +2964,11 @@ function handleAddTitleDecoration(params) {
     }
 }
 
-// 添加页码指示器
+// Add a page indicator
 function handleAddPageIndicator(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var total = ppt.Slides.Count;
@@ -2981,7 +2981,7 @@ function handleAddPageIndicator(params) {
         box.TextFrame.TextRange.Text = text;
         box.TextFrame.TextRange.Font.Size = 12;
         box.TextFrame.TextRange.Font.Color.RGB = params.dark ? 0 : 16777215;
-        box.TextFrame.TextRange.ParagraphFormat.Alignment = 3; // 右对齐
+        box.TextFrame.TextRange.ParagraphFormat.Alignment = 3; // right-align
 
         return { success: true, data: { name: box.Name, page: text } };
     } catch (e) {
@@ -2989,11 +2989,11 @@ function handleAddPageIndicator(params) {
     }
 }
 
-// 批量美化所有幻灯片
+// Beautify all slides
 function handleBeautifyAllSlides(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
 
         var style = params.style || 'business';
         var schemes = {
@@ -3008,7 +3008,7 @@ function handleBeautifyAllSlides(params) {
             var slide = ppt.Slides.Item(i);
             var fill = slide.Background.Fill;
 
-            // 首页和末页用深色渐变，中间页用浅色
+            // Dark gradient on the first and last slides, light in between
             if (i === 1 || i === count) {
                 fill.TwoColorGradient(1, 1);
                 var c1 = scheme.bg1.replace('#', '');
@@ -3030,11 +3030,11 @@ function handleBeautifyAllSlides(params) {
 
 // ==================== PPT Animation Handlers ====================
 
-// 添加动画
+// Add an animation
 function handleAddAnimation(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.shapeName || params.shapeIndex);
@@ -3049,11 +3049,11 @@ function handleAddAnimation(params) {
     }
 }
 
-// 删除动画
+// Delete an animation
 function handleRemoveAnimation(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var seq = slide.TimeLine.MainSequence;
@@ -3070,11 +3070,11 @@ function handleRemoveAnimation(params) {
     }
 }
 
-// 获取动画列表
+// List the animations
 function handleGetAnimations(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var animations = [];
@@ -3089,11 +3089,11 @@ function handleGetAnimations(params) {
     }
 }
 
-// 设置动画顺序
+// Set the animation order
 function handleSetAnimationOrder(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var seq = slide.TimeLine.MainSequence;
@@ -3105,13 +3105,13 @@ function handleSetAnimationOrder(params) {
     }
 }
 
-// ==================== PPT 切换效果 Handlers ====================
+// ==================== PPT transitions Handlers ====================
 
 // Set the slide transition
 function handleSetSlideTransition(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var transitionMap = { 'none': 0, 'fade': 1, 'push': 2, 'wipe': 3, 'split': 4, 'reveal': 5, 'random': 6, 'cover': 7, 'uncover': 8, 'flash': 9 };
@@ -3129,11 +3129,11 @@ function handleSetSlideTransition(params) {
     }
 }
 
-// 移除幻灯片切换效果
+// Remove the slide transition
 function handleRemoveSlideTransition(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         slide.SlideShowTransition.EntryEffect = 0;
@@ -3143,11 +3143,11 @@ function handleRemoveSlideTransition(params) {
     }
 }
 
-// 应用切换效果到所有幻灯片
+// Apply a transition to all slides
 function handleApplyTransitionToAll(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var transitionMap = { 'none': 0, 'fade': 1, 'push': 2, 'wipe': 3, 'split': 4, 'reveal': 5, 'random': 6 };
         var transition = transitionMap[params.transition] || params.transition || 1;
         for (var i = 1; i <= ppt.Slides.Count; i++) {
@@ -3160,18 +3160,18 @@ function handleApplyTransitionToAll(params) {
     }
 }
 
-// ==================== PPT 主题/背景 Handlers ====================
+// ==================== PPT theme and background Handlers ====================
 
-// 设置幻灯片背景
+// Set the slide background
 function handleSetSlideBackground(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var imagePath = params.imagePath || params.path || params.filePath;
         if (!params.color && !imagePath) {
-            return { success: false, error: '请提供背景图片路径或颜色' };
+            return { success: false, error: 'Specify a background image path or colour' };
         }
         if (params.color) {
             var c = params.color.replace('#', '');
@@ -3189,11 +3189,11 @@ function handleSetSlideBackground(params) {
     }
 }
 
-// 设置背景颜色
+// Set the background colour
 function handleSetBackgroundColor(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var c = params.color.replace('#', '');
         var rgb = parseInt(c.substr(0, 2), 16) + parseInt(c.substr(2, 2), 16) * 256 + parseInt(c.substr(4, 2), 16) * 65536;
         if (params.applyToAll) {
@@ -3217,11 +3217,11 @@ function handleSetBackgroundColor(params) {
     }
 }
 
-// 设置背景图片
+// Set the background image
 function handleSetBackgroundImage(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         slide.FollowMasterBackground = false;
@@ -3232,13 +3232,13 @@ function handleSetBackgroundImage(params) {
     }
 }
 
-// ==================== PPT 超链接 Handlers ====================
+// ==================== PPT hyperlinks Handlers ====================
 
-// 添加超链接
+// Add a hyperlink
 function handleAddPptHyperlink(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.shapeName || params.shapeIndex);
@@ -3251,11 +3251,11 @@ function handleAddPptHyperlink(params) {
     }
 }
 
-// 移除超链接
+// Remove a hyperlink
 function handleRemovePptHyperlink(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var index = params.slideIndex || 1;
         var slide = ppt.Slides.Item(index);
         var shape = slide.Shapes.Item(params.shapeName || params.shapeIndex);
@@ -3266,13 +3266,13 @@ function handleRemovePptHyperlink(params) {
     }
 }
 
-// ==================== PPT 页眉页脚 Handlers ====================
+// ==================== PPT headers and footers Handlers ====================
 
-// 设置幻灯片编号
+// Set the slide numbers
 function handleSetSlideNumber(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         if (params.visible !== undefined) {
             ppt.SlideMaster.HeadersFooters.SlideNumber.Visible = params.visible;
         }
@@ -3282,11 +3282,11 @@ function handleSetSlideNumber(params) {
     }
 }
 
-// 设置页脚
+// Set the footer
 function handleSetPptFooter(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         ppt.SlideMaster.HeadersFooters.Footer.Visible = true;
         ppt.SlideMaster.HeadersFooters.Footer.Text = params.text || '';
         return { success: true, data: { text: params.text } };
@@ -3295,11 +3295,11 @@ function handleSetPptFooter(params) {
     }
 }
 
-// 设置日期时间
+// Set the date and time
 function handleSetPptDateTime(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         ppt.SlideMaster.HeadersFooters.DateAndTime.Visible = params.visible !== false;
         if (params.useFixed) {
             ppt.SlideMaster.HeadersFooters.DateAndTime.UseFormat = false;
@@ -3313,11 +3313,11 @@ function handleSetPptDateTime(params) {
 
 // ==================== PPT Find and replace Handlers ====================
 
-// 查找文本
+// Find text
 function handleFindPptText(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var results = [];
         for (var i = 1; i <= ppt.Slides.Count; i++) {
             var slide = ppt.Slides.Item(i);
@@ -3339,11 +3339,11 @@ function handleFindPptText(params) {
     }
 }
 
-// 替换文本
+// Replace text
 function handleReplacePptText(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var count = 0;
         for (var i = 1; i <= ppt.Slides.Count; i++) {
             var slide = ppt.Slides.Item(i);
@@ -3366,13 +3366,13 @@ function handleReplacePptText(params) {
     }
 }
 
-// ==================== PPT 放映 Handlers ====================
+// ==================== PPT slide show Handlers ====================
 
-// 开始放映
+// Start the slide show
 function handleStartSlideShow(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var startSlide = params.startSlide || 1;
         ppt.SlideShowSettings.StartingSlide = startSlide;
         ppt.SlideShowSettings.Run();
@@ -3382,11 +3382,11 @@ function handleStartSlideShow(params) {
     }
 }
 
-// 结束放映
+// End the slide show
 function handleEndSlideShow(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         ppt.SlideShowWindow.View.Exit();
         return { success: true, data: { ended: true } };
     } catch (e) {
@@ -3394,12 +3394,12 @@ function handleEndSlideShow(params) {
     }
 }
 
-// ==================== Word 高级 Handlers ====================
+// ==================== Word advanced Handlers ====================
 
 function handleFindReplace(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var find = doc.Content.Find;
         find.ClearFormatting();
@@ -3420,7 +3420,7 @@ function handleFindReplace(params) {
 function handleSetFont(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var range = (params.range === 'all') ? doc.Content : Application.Selection.Range;
         if (params.fontName) range.Font.Name = params.fontName;
@@ -3447,7 +3447,7 @@ function handleApplyStyle(params) {
 function handleInsertTable(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var rows = params.rows || 3;
         var cols = params.cols || 3;
@@ -3476,7 +3476,7 @@ function handleInsertTable(params) {
 function handleGenerateTOC(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var position = params.position || 'start';
         var levels = params.levels || 3;
@@ -3497,36 +3497,36 @@ function handleGenerateTOC(params) {
     }
 }
 
-// ==================== Word 高级功能扩展 ====================
+// ==================== Word advanced feature extensions ====================
 
 function handleSetParagraph(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var range = params.range === 'all' ? doc.Content : Application.Selection.Range;
         var para = range.ParagraphFormat;
 
-        // 对齐方式: left=0, center=1, right=2, justify=3
+        // Alignment: left=0, center=1, right=2, justify=3
         if (params.alignment !== undefined) {
             var alignMap = { 'left': 0, 'center': 1, 'right': 2, 'justify': 3 };
             para.Alignment = alignMap[params.alignment] || 0;
         }
 
-        // 行间距
+        // Line spacing
         if (params.lineSpacing) {
             para.LineSpacingRule = 4; // wdLineSpaceMultiple
-            para.LineSpacing = params.lineSpacing * 12; // 倍数转磅值
+            para.LineSpacing = params.lineSpacing * 12; // multiple to points
         }
 
-        // 段前段后间距
+        // Space before and after
         if (params.spaceBefore !== undefined) para.SpaceBefore = params.spaceBefore;
         if (params.spaceAfter !== undefined) para.SpaceAfter = params.spaceAfter;
 
-        // 首行缩进
-        if (params.firstLineIndent !== undefined) para.FirstLineIndent = params.firstLineIndent * 28.35; // 厘米转磅
+        // First-line indent
+        if (params.firstLineIndent !== undefined) para.FirstLineIndent = params.firstLineIndent * 28.35; // centimetres to points
 
-        // 左右缩进
+        // Left and right indents
         if (params.leftIndent !== undefined) para.LeftIndent = params.leftIndent * 28.35;
         if (params.rightIndent !== undefined) para.RightIndent = params.rightIndent * 28.35;
 
@@ -3539,7 +3539,7 @@ function handleSetParagraph(params) {
 function handleInsertPageBreak(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var breakType = params.type || 'page';
         var breakTypeMap = {
@@ -3559,22 +3559,22 @@ function handleInsertPageBreak(params) {
 function handleSetPageSetup(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var ps = doc.PageSetup;
 
-        // 页边距 (厘米转磅)
+        // Margins (centimetres to points)
         if (params.topMargin !== undefined) ps.TopMargin = params.topMargin * 28.35;
         if (params.bottomMargin !== undefined) ps.BottomMargin = params.bottomMargin * 28.35;
         if (params.leftMargin !== undefined) ps.LeftMargin = params.leftMargin * 28.35;
         if (params.rightMargin !== undefined) ps.RightMargin = params.rightMargin * 28.35;
 
-        // 纸张方向: portrait=0, landscape=1
+        // Paper orientation: portrait=0, landscape=1
         if (params.orientation !== undefined) {
             ps.Orientation = params.orientation === 'landscape' ? 1 : 0;
         }
 
-        // 纸张大小
+        // Paper size
         if (params.paperSize !== undefined) {
             var sizeMap = { 'A4': 7, 'A3': 6, 'Letter': 1, 'Legal': 5 };
             ps.PaperSize = sizeMap[params.paperSize] || 7;
@@ -3589,9 +3589,9 @@ function handleSetPageSetup(params) {
 function handleInsertHeader(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
-        // Mac版WPS API兼容处理
+        // Mac WPS API compatibility
         var section = doc.Sections.Item(1) || doc.Sections(1);
         var header = section.Headers.Item(1) || section.Headers(1); // wdHeaderFooterPrimary
         header.Range.Text = params.text || '';
@@ -3610,9 +3610,9 @@ function handleInsertHeader(params) {
 function handleInsertFooter(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
-        // Mac版WPS API兼容处理
+        // Mac WPS API compatibility
         var section = doc.Sections.Item(1) || doc.Sections(1);
         var footer = section.Footers.Item(1) || section.Footers(1); // wdHeaderFooterPrimary
         footer.Range.Text = params.text || '';
@@ -3622,11 +3622,11 @@ function handleInsertFooter(params) {
             footer.Range.ParagraphFormat.Alignment = alignMap[params.alignment] || 1;
         }
 
-        // 插入页码
+        // Insert page numbers
         if (params.includePageNumber) {
-            footer.Range.InsertAfter(' - 第 ');
+            footer.Range.InsertAfter(' - Page ');
             footer.Range.Fields.Add(footer.Range, -1, 'PAGE', false);
-            footer.Range.InsertAfter(' 页 ');
+            footer.Range.InsertAfter('  ');
         }
 
         return { success: true };
@@ -3638,17 +3638,17 @@ function handleInsertFooter(params) {
 function handleInsertHyperlink(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var range = Application.Selection.Range;
         var url = params.url || params.address;
         var text = params.text || params.displayText || url;
 
         if (range.Text && range.Text.trim() !== '') {
-            // 选中了文本，把它变成超链接
+            // Text is selected, turn it into a hyperlink
             doc.Hyperlinks.Add(range, url);
         } else {
-            // 没选中文本，插入新的超链接
+            // Nothing is selected, insert a new hyperlink
             range.Text = text;
             doc.Hyperlinks.Add(doc.Range(range.Start, range.Start + text.length), url);
         }
@@ -3662,10 +3662,10 @@ function handleInsertHyperlink(params) {
 function handleInsertBookmark(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var name = params.name;
-        if (!name) return { success: false, error: '书签名称不能为空' };
+        if (!name) return { success: false, error: 'The bookmark name cannot be empty' };
 
         var range = Application.Selection.Range;
         doc.Bookmarks.Add(name, range);
@@ -3679,7 +3679,7 @@ function handleInsertBookmark(params) {
 function handleGetBookmarks(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var bookmarks = [];
         var count = doc.Bookmarks.Count;
@@ -3701,10 +3701,10 @@ function handleGetBookmarks(params) {
 function handleAddComment(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var text = params.text || params.comment;
-        if (!text) return { success: false, error: '批注内容不能为空' };
+        if (!text) return { success: false, error: 'The comment cannot be empty' };
 
         var range = Application.Selection.Range;
         doc.Comments.Add(range, text);
@@ -3718,7 +3718,7 @@ function handleAddComment(params) {
 function handleGetComments(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var comments = [];
         for (var i = 1; i <= doc.Comments.Count; i++) {
@@ -3740,7 +3740,7 @@ function handleGetComments(params) {
 function handleGetDocumentStats(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var stats = {
             name: doc.Name,
@@ -3761,19 +3761,19 @@ function handleGetDocumentStats(params) {
 function handleInsertImage(params) {
     try {
         var doc = Application.ActiveDocument;
-        if (!doc) return { success: false, error: '没有打开的文档' };
+        if (!doc) return { success: false, error: 'No document is open' };
 
         var path = params.path || params.filePath;
-        if (!path) return { success: false, error: '图片路径不能为空' };
+        if (!path) return { success: false, error: 'The image path cannot be empty' };
 
         var range = Application.Selection.Range;
         var shape = doc.InlineShapes.AddPicture(path, false, true, range);
 
-        // 调整大小
+        // Resize
         if (params.width) shape.Width = params.width;
         if (params.height) shape.Height = params.height;
 
-        // 保持比例缩放
+        // Keep the proportions
         if (params.scale) {
             shape.ScaleWidth = params.scale;
             shape.ScaleHeight = params.scale;
@@ -3785,7 +3785,7 @@ function handleInsertImage(params) {
     }
 }
 
-// ==================== Excel 高级 Handlers ====================
+// ==================== Excel advanced Handlers ====================
 
 function handleSortRange(params) {
     try {
@@ -3818,13 +3818,13 @@ function handleAutoFilter(params) {
 function handleCreateChart(params) {
     try {
         var sheet = Application.ActiveSheet;
-        // 兼容两种参数名：dataRange 和 data_range
+        // Accept both dataRange and data_range
         var dataRange = params.dataRange || params.data_range;
         if (!dataRange) {
-            return { success: false, error: '请指定数据范围(dataRange)' };
+            return { success: false, error: 'Specify the data range (dataRange)' };
         }
         var range = sheet.Range(dataRange);
-        // 兼容更多图表类型名
+        // Accept more chart type names
         var chartTypes = {
             column: 51, column_clustered: 51, bar: 57, bar_clustered: 57,
             line: 4, line_markers: 65, pie: 5, doughnut: -4120,
@@ -3833,7 +3833,7 @@ function handleCreateChart(params) {
         var chartType = params.chartType || params.chart_type || 'column';
         var chartTypeNum = chartTypes[chartType] || (typeof chartType === 'number' ? chartType : 51);
 
-        // 兼容position对象或直接left/top
+        // Accept a position object or left/top
         var pos = params.position || {};
         var left = pos.left || params.left || (range.Left + range.Width + 20);
         var top = pos.top || params.top || range.Top;
@@ -3863,38 +3863,38 @@ function handleCreateChart(params) {
     }
 }
 
-// 更新图表
+// Update a chart
 function handleUpdateChart(params) {
     try {
         var sheet = Application.ActiveSheet;
         var chartObj;
 
-        // 通过索引或名称找到图表
+        // Find the chart by index or name
         if (params.chartIndex) {
             chartObj = sheet.ChartObjects().Item(params.chartIndex);
         } else if (params.chartName) {
             chartObj = sheet.ChartObjects(params.chartName);
         } else {
-            return { success: false, error: '请指定chartIndex或chartName' };
+            return { success: false, error: 'Specify chartIndex or chartName' };
         }
 
         var chart = chartObj.Chart;
         var updated = [];
 
-        // 更新标题
+        // Update the title
         if (params.title !== undefined) {
             chart.HasTitle = true;
             chart.ChartTitle.Text = params.title;
             updated.push('title');
         }
 
-        // 更新图表类型
+        // Update the chart type
         if (params.chartType !== undefined) {
             chart.ChartType = params.chartType;
             updated.push('chartType');
         }
 
-        // 更新数据标签
+        // Update the data labels
         if (params.showDataLabels !== undefined) {
             for (var i = 1; i <= chart.SeriesCollection().Count; i++) {
                 chart.SeriesCollection(i).HasDataLabels = params.showDataLabels;
@@ -3902,7 +3902,7 @@ function handleUpdateChart(params) {
             updated.push('showDataLabels');
         }
 
-        // 更新图例
+        // Update the legend
         if (params.showLegend !== undefined) {
             chart.HasLegend = params.showLegend;
             updated.push('showLegend');
@@ -3927,19 +3927,19 @@ function handleCreatePivotTable(params) {
         var sourceSheet = Application.ActiveSheet;
         var sourceRange = sourceSheet.Range(params.sourceRange);
 
-        // 目标工作表
+        // Target worksheet
         var destSheet = params.destinationSheet ?
             wb.Sheets.Item(params.destinationSheet) : sourceSheet;
         var destCell = destSheet.Range(params.destinationCell);
 
-        // 创建透视表缓存
+        // Create the pivot table cache
         var cache = wb.PivotCaches().Create(1, sourceRange); // xlDatabase = 1
 
         // Create a pivot table
         var tableName = params.tableName || ('PivotTable' + (new Date()).getTime());
         var pivotTable = cache.CreatePivotTable(destCell, tableName);
 
-        // 添加行字段
+        // Add row fields
         if (params.rowFields && params.rowFields.length > 0) {
             for (var i = 0; i < params.rowFields.length; i++) {
                 var field = pivotTable.PivotFields(params.rowFields[i]);
@@ -3947,7 +3947,7 @@ function handleCreatePivotTable(params) {
             }
         }
 
-        // 添加列字段
+        // Add column fields
         if (params.columnFields && params.columnFields.length > 0) {
             for (var i = 0; i < params.columnFields.length; i++) {
                 var field = pivotTable.PivotFields(params.columnFields[i]);
@@ -3955,13 +3955,13 @@ function handleCreatePivotTable(params) {
             }
         }
 
-        // 添加值字段
+        // Add value fields
         if (params.valueFields && params.valueFields.length > 0) {
             for (var i = 0; i < params.valueFields.length; i++) {
                 var vf = params.valueFields[i];
                 var field = pivotTable.PivotFields(vf.field);
                 field.Orientation = 4; // xlDataField
-                // 设置聚合函数
+                // Set the aggregation function
                 var funcMap = { 'SUM': -4157, 'COUNT': -4112, 'AVERAGE': -4106, 'MAX': -4136, 'MIN': -4139 };
                 if (vf.aggregation && funcMap[vf.aggregation]) {
                     field.Function = funcMap[vf.aggregation];
@@ -3983,31 +3983,31 @@ function handleCreatePivotTable(params) {
     }
 }
 
-// 更新透视表
+// Update a pivot table
 function handleUpdatePivotTable(params) {
     try {
         var sheet = Application.ActiveSheet;
         var pivotTable;
 
-        // 找到透视表
+        // Find the pivot table
         if (params.pivotTableName) {
             pivotTable = sheet.PivotTables(params.pivotTableName);
         } else if (params.pivotTableCell) {
             var cell = sheet.Range(params.pivotTableCell);
             pivotTable = cell.PivotTable;
         } else {
-            return { success: false, error: '请指定pivotTableName或pivotTableCell' };
+            return { success: false, error: 'Specify pivotTableName or pivotTableCell' };
         }
 
         var operations = [];
 
-        // 刷新数据
+        // Refresh the data
         if (params.refresh) {
             pivotTable.RefreshTable();
-            operations.push({ operation: 'refresh', success: true, message: '刷新成功' });
+            operations.push({ operation: 'refresh', success: true, message: 'Refreshed' });
         }
 
-        // 添加行字段
+        // Add row fields
         if (params.addRowFields) {
             for (var i = 0; i < params.addRowFields.length; i++) {
                 try {
@@ -4037,10 +4037,10 @@ function handleRemoveDuplicates(params) {
         var sheet = Application.ActiveSheet;
         var range = sheet.Range(params.range);
         var hasHeader = params.has_header !== false ? 1 : 2; // xlYes=1, xlNo=2
-        // columns参数：数组形式的列索引
+        // columns parameter: array of column indexes
         var cols = params.columns;
         if (!cols || cols.length === 0) {
-            // 默认根据所有列判断重复
+            // All columns decide duplicates by default
             var colCount = range.Columns.Count;
             cols = [];
             for (var i = 1; i <= colCount; i++) {
@@ -4048,7 +4048,7 @@ function handleRemoveDuplicates(params) {
             }
         }
         range.RemoveDuplicates(cols, hasHeader);
-        return { success: true, data: { message: '删除重复行成功' } };
+        return { success: true, data: { message: 'Duplicate rows removed' } };
     } catch (e) {
         return { success: false, error: e.message };
     }
@@ -4063,7 +4063,7 @@ function handleCleanData(params) {
         var startCol = range.Column;
         var opResults = [];
 
-        // 处理每个操作
+        // Process each operation
         for (var opIdx = 0; opIdx < operations.length; opIdx++) {
             var op = operations[opIdx];
             var count = 0;
@@ -4085,7 +4085,7 @@ function handleCleanData(params) {
                         }
                     }
                 }
-                opResults.push({ operation: op, success: true, message: '处理了' + count + '个单元格' });
+                opResults.push({ operation: op, success: true, message: 'Processed ' + count + ' cells' });
             } catch (opErr) {
                 opResults.push({ operation: op, success: false, message: opErr.message });
             }
@@ -4099,7 +4099,7 @@ function handleCleanData(params) {
 function handleGetContext(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
 
         var sheet = Application.ActiveSheet;
         var usedRange = sheet.UsedRange;
@@ -4108,7 +4108,7 @@ function handleGetContext(params) {
         var startRow = usedRange.Row;
         var colCount = Math.min(usedRange.Columns.Count, 20);
 
-        // 构建headers数组，格式: [{column: 'A', value: '姓名'}, ...]
+        // Build the headers array, format: [{column: 'A', value: 'Name''}, ...]
         for (var c = 0; c < colCount; c++) {
             var colLetter = colToLetter(startCol + c);
             var cellAddr = colLetter + startRow;
@@ -4118,24 +4118,24 @@ function handleGetContext(params) {
             }
         }
 
-        // 获取所有工作表名称
+        // Get all worksheet names
         var allSheets = [];
         for (var i = 1; i <= wb.Sheets.Count; i++) {
             allSheets.push(wb.Sheets.Item(i).Name);
         }
 
-        // 获取选中区域
+        // Get the selection
         var selectedCell = 'A1';
         try {
             var sel = Application.Selection;
             if (sel && sel.Address) {
-                // Mac版Address是方法，需要调用
+                // Mac has Address as a method, so it must be called
                 var addr = typeof sel.Address === 'function' ? sel.Address() : sel.Address;
                 selectedCell = String(addr).replace(/\$/g, '');
             }
         } catch (e) {}
 
-        // Mac版Address是方法，需要调用
+        // Mac has Address as a method, so it must be called
         var usedAddr = typeof usedRange.Address === 'function' ? usedRange.Address() : usedRange.Address;
 
         return {
@@ -4164,22 +4164,22 @@ function handleDiagnoseFormula(params) {
         var formula = cell.Formula || '';
         var currentValue = cell.Value2;
 
-        // 错误类型映射
+        // Error types
         var errorTypes = {
-            '#DIV/0!': { type: '#DIV/0!', diagnosis: '除数为零', suggestion: '检查公式中的除法运算，确保除数不为零' },
-            '#VALUE!': { type: '#VALUE!', diagnosis: '参数类型错误', suggestion: '检查函数参数是否为正确的数据类型' },
-            '#REF!': { type: '#REF!', diagnosis: '引用了不存在的单元格', suggestion: '检查公式中引用的单元格是否被删除' },
-            '#NAME?': { type: '#NAME?', diagnosis: '函数名称错误或未定义的名称', suggestion: '检查函数名拼写是否正确' },
-            '#N/A': { type: '#N/A', diagnosis: '查找函数未找到匹配值', suggestion: '检查查找值是否存在于数据源中' },
-            '#NUM!': { type: '#NUM!', diagnosis: '数值问题', suggestion: '检查数值是否超出范围或参数是否有效' },
-            '#NULL!': { type: '#NULL!', diagnosis: '交集为空', suggestion: '检查范围引用是否正确使用了冒号或逗号' }
+            '#DIV/0!': { type: '#DIV/0!', diagnosis: 'Division by zero', suggestion: 'Check the division in the formula and make sure the divisor is not zero' },
+            '#VALUE!': { type: '#VALUE!', diagnosis: 'Wrong argument type', suggestion: 'Check that the function arguments have the right data type' },
+            '#REF!': { type: '#REF!', diagnosis: 'Refers to a cell that does not exist', suggestion: 'Check whether a referenced cell was deleted' },
+            '#NAME?': { type: '#NAME?', diagnosis: 'Wrong function name or undefined name', suggestion: 'Check the spelling of the function name' },
+            '#N/A': { type: '#N/A', diagnosis: 'The lookup found no match', suggestion: 'Check that the lookup value exists in the source data' },
+            '#NUM!': { type: '#NUM!', diagnosis: 'Number problem', suggestion: 'Check whether a number is out of range or an argument is invalid' },
+            '#NULL!': { type: '#NULL!', diagnosis: 'Empty intersection', suggestion: 'Check that ranges use the colon or comma correctly' }
         };
 
         var errorType = null;
-        var diagnosis = '公式正常';
-        var suggestion = '无需修复';
+        var diagnosis = 'The formula is fine';
+        var suggestion = 'No fix needed';
 
-        // 检查是否有错误
+        // Check for errors
         var valStr = String(currentValue);
         for (var errKey in errorTypes) {
             if (valStr.indexOf(errKey) !== -1) {
@@ -4190,7 +4190,7 @@ function handleDiagnoseFormula(params) {
             }
         }
 
-        // 获取引用的单元格
+        // Get the referenced cells
         var precedents = [];
         if (formula) {
             var matches = formula.match(/[A-Z]+[0-9]+/g);
@@ -4216,13 +4216,13 @@ function handleDiagnoseFormula(params) {
     }
 }
 
-// ==================== Excel 工作表操作 Handlers ====================
+// ==================== Excel worksheets Handlers ====================
 
-// 新建工作表
+// Create a worksheet
 function handleCreateSheet(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var newSheet = wb.Sheets.Add();
         if (params.name) {
             newSheet.Name = params.name;
@@ -4233,11 +4233,11 @@ function handleCreateSheet(params) {
     }
 }
 
-// 删除工作表
+// Delete a worksheet
 function handleDeleteSheet(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheet = params.sheet ? wb.Sheets.Item(params.sheet) : Application.ActiveSheet;
         var name = sheet.Name;
         Application.DisplayAlerts = false;
@@ -4249,11 +4249,11 @@ function handleDeleteSheet(params) {
     }
 }
 
-// 重命名工作表
+// Rename a worksheet
 function handleRenameSheet(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheet = params.sheet ? wb.Sheets.Item(params.sheet) : Application.ActiveSheet;
         var oldName = sheet.Name;
         sheet.Name = params.newName;
@@ -4263,11 +4263,11 @@ function handleRenameSheet(params) {
     }
 }
 
-// 复制工作表
+// Copy a worksheet
 function handleCopySheet(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheet = params.sheet ? wb.Sheets.Item(params.sheet) : Application.ActiveSheet;
         if (params.before) {
             sheet.Copy(wb.Sheets.Item(params.before));
@@ -4286,7 +4286,7 @@ function handleCopySheet(params) {
 function handleGetSheetList(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheets = [];
         for (var i = 1; i <= wb.Sheets.Count; i++) {
             var s = wb.Sheets.Item(i);
@@ -4298,11 +4298,11 @@ function handleGetSheetList(params) {
     }
 }
 
-// 切换活动工作表
+// Switch the active worksheet
 function handleSwitchSheet(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheet = wb.Sheets.Item(params.sheet);
         sheet.Activate();
         return { success: true, data: { activeSheet: sheet.Name } };
@@ -4311,11 +4311,11 @@ function handleSwitchSheet(params) {
     }
 }
 
-// 移动工作表
+// Move a worksheet
 function handleMoveSheet(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheet = params.sheet ? wb.Sheets.Item(params.sheet) : Application.ActiveSheet;
         if (params.before) {
             sheet.Move(wb.Sheets.Item(params.before));
@@ -4328,9 +4328,9 @@ function handleMoveSheet(params) {
     }
 }
 
-// ==================== Excel 单元格格式 Handlers ====================
+// ==================== Excel cell formatting Handlers ====================
 
-// 设置单元格数字格式
+// Set the cell number format
 function handleSetCellFormat(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4344,33 +4344,33 @@ function handleSetCellFormat(params) {
     }
 }
 
-// 设置单元格样式（背景色、边框、对齐、字体）
+// Set the cell style (background, border, alignment, font)
 function handleSetCellStyle(params) {
     try {
         var sheet = Application.ActiveSheet;
         var range = sheet.Range(params.range);
 
-        // 字号
+        // Font size
         if (params.fontSize) {
             range.Font.Size = params.fontSize;
         }
 
-        // 加粗
+        // Bold
         if (params.bold !== undefined) {
             range.Font.Bold = params.bold;
         }
 
-        // 斜体
+        // Italic
         if (params.italic !== undefined) {
             range.Font.Italic = params.italic;
         }
 
-        // 字体名称
+        // Font name
         if (params.fontName) {
             range.Font.Name = params.fontName;
         }
 
-        // 背景色
+        // Background colour
         if (params.backgroundColor) {
             var color = params.backgroundColor.replace('#', '');
             var r = parseInt(color.substr(0, 2), 16);
@@ -4379,7 +4379,7 @@ function handleSetCellStyle(params) {
             range.Interior.Color = r + g * 256 + b * 65536;
         }
 
-        // 字体颜色
+        // Font colour
         if (params.fontColor) {
             var fc = params.fontColor.replace('#', '');
             var fr = parseInt(fc.substr(0, 2), 16);
@@ -4388,7 +4388,7 @@ function handleSetCellStyle(params) {
             range.Font.Color = fr + fg * 256 + fb * 65536;
         }
 
-        // 对齐
+        // Alignment
         if (params.horizontalAlignment) {
             var hAlignMap = { left: -4131, center: -4108, right: -4152 };
             range.HorizontalAlignment = hAlignMap[params.horizontalAlignment] || -4108;
@@ -4398,7 +4398,7 @@ function handleSetCellStyle(params) {
             range.VerticalAlignment = vAlignMap[params.verticalAlignment] || -4108;
         }
 
-        // 边框
+        // Border
         if (params.border) {
             range.Borders.LineStyle = 1; // xlContinuous
             if (params.borderColor) {
@@ -4416,7 +4416,7 @@ function handleSetCellStyle(params) {
     }
 }
 
-// 合并单元格
+// Merge cells
 function handleMergeCells(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4428,7 +4428,7 @@ function handleMergeCells(params) {
     }
 }
 
-// 取消合并单元格
+// Unmerge cells
 function handleUnmergeCells(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4440,7 +4440,7 @@ function handleUnmergeCells(params) {
     }
 }
 
-// 设置列宽
+// Set the column width
 function handleSetColumnWidth(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4448,7 +4448,7 @@ function handleSetColumnWidth(params) {
         if (typeof col === 'number') {
             col = colToLetter(col);
         }
-        // 使用Range("A:A")格式选择整列
+        // Use Range("A:A") format to select a whole column
         sheet.Range(col + ':' + col).ColumnWidth = params.width;
         return { success: true, data: { column: col, width: params.width } };
     } catch (e) {
@@ -4456,11 +4456,11 @@ function handleSetColumnWidth(params) {
     }
 }
 
-// 设置行高
+// Set the row height
 function handleSetRowHeight(params) {
     try {
         var sheet = Application.ActiveSheet;
-        // 使用Range("1:1")格式选择整行
+        // Use Range("1:1") format to select a whole row
         sheet.Range(params.row + ':' + params.row).RowHeight = params.height;
         return { success: true, data: { row: params.row, height: params.height } };
     } catch (e) {
@@ -4468,7 +4468,7 @@ function handleSetRowHeight(params) {
     }
 }
 
-// 自动调整列宽 - 使用Range格式
+// Auto-fit the column width with a Range
 function handleAutoFitColumn(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4481,13 +4481,13 @@ function handleAutoFitColumn(params) {
         } else {
             sheet.UsedRange.Columns.AutoFit();
         }
-        return { success: true, data: { message: '列宽已自动调整' } };
+        return { success: true, data: { message: 'Column width adjusted automatically' } };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// 自动调整行高 - 使用Range格式
+// Auto-fit the row height with a Range
 function handleAutoFitRow(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4498,28 +4498,28 @@ function handleAutoFitRow(params) {
         } else {
             sheet.UsedRange.Rows.AutoFit();
         }
-        return { success: true, data: { message: '行高已自动调整' } };
+        return { success: true, data: { message: 'Row height adjusted automatically' } };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// ==================== Excel 美化增强 Handlers ====================
+// ==================== Excel extra styling Handlers ====================
 
-// 一键自动调整所有列宽行高
+// Auto-fit all columns and rows
 function handleAutoFitAll(params) {
     try {
         var sheet = Application.ActiveSheet;
         var range = params.range ? sheet.Range(params.range) : sheet.UsedRange;
         range.Columns.AutoFit();
         range.Rows.AutoFit();
-        return { success: true, data: { message: '列宽行高已自动调整' } };
+        return { success: true, data: { message: 'Column width and row height adjusted automatically' } };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// 复制格式（格式刷）
+// Copy formatting (format painter)
 function handleCopyFormat(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4534,7 +4534,7 @@ function handleCopyFormat(params) {
     }
 }
 
-// 清除格式保留内容
+// Clear formats and keep the content
 function handleClearFormats(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4546,7 +4546,7 @@ function handleClearFormats(params) {
     }
 }
 
-// 设置边框样式
+// Set the border style
 function handleSetBorder(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4554,7 +4554,7 @@ function handleSetBorder(params) {
         var styleMap = { 'thin': 1, 'medium': 2, 'thick': 4, 'double': 6, 'none': 0 };
         var style = styleMap[params.style] || 1;
 
-        // 边框位置: all, left, right, top, bottom, inside, outside
+        // Border position: all, left, right, top, bottom, inside, outside
         var position = params.position || 'all';
         var borders = [];
 
@@ -4588,7 +4588,7 @@ function handleSetBorder(params) {
     }
 }
 
-// 设置数字格式
+// Set the number format
 function handleSetNumberFormat(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4615,7 +4615,7 @@ function handleSetNumberFormat(params) {
     }
 }
 
-// 冻结窗格
+// Freeze panes
 function handleFreezePanes(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4626,32 +4626,32 @@ function handleFreezePanes(params) {
             sheet.Range(cellAddr).Select();
         }
         Application.ActiveWindow.FreezePanes = true;
-        return { success: true, data: { message: '窗格已冻结' } };
+        return { success: true, data: { message: 'Panes frozen' } };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// 取消冻结窗格
+// Unfreeze panes
 function handleUnfreezePanes(params) {
     try {
         Application.ActiveWindow.FreezePanes = false;
-        return { success: true, data: { message: '窗格冻结已取消' } };
+        return { success: true, data: { message: 'Panes unfrozen' } };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// ==================== Excel 行列操作 Handlers ====================
+// ==================== Excel rows and columns Handlers ====================
 
-// 插入行
+// Insert rows
 function handleInsertRows(params) {
     try {
         var sheet = Application.ActiveSheet;
         var startRow = params.row || params.startRow;
         var count = params.count || 1;
         for (var i = 0; i < count; i++) {
-            // 使用Range("1:1")格式
+            // Use Range("1:1") format
             sheet.Range(startRow + ':' + startRow).Insert();
         }
         return { success: true, data: { insertedAt: startRow, count: count } };
@@ -4660,7 +4660,7 @@ function handleInsertRows(params) {
     }
 }
 
-// 插入列
+// Insert columns
 function handleInsertColumns(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4668,7 +4668,7 @@ function handleInsertColumns(params) {
         if (typeof col === 'number') col = colToLetter(col);
         var count = params.count || 1;
         for (var i = 0; i < count; i++) {
-            // 使用Range("A:A")格式
+            // Use Range("A:A") format
             sheet.Range(col + ':' + col).Insert();
         }
         return { success: true, data: { insertedAt: col, count: count } };
@@ -4677,14 +4677,14 @@ function handleInsertColumns(params) {
     }
 }
 
-// 删除行
+// Delete rows
 function handleDeleteRows(params) {
     try {
         var sheet = Application.ActiveSheet;
         var startRow = params.row || params.startRow;
         var count = params.count || 1;
         var endRow = startRow + count - 1;
-        // 使用Range("1:3")格式
+        // Use Range("1:3") format
         sheet.Range(startRow + ':' + endRow).Delete();
         return { success: true, data: { deletedFrom: startRow, count: count } };
     } catch (e) {
@@ -4692,7 +4692,7 @@ function handleDeleteRows(params) {
     }
 }
 
-// 删除列
+// Delete columns
 function handleDeleteColumns(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4700,7 +4700,7 @@ function handleDeleteColumns(params) {
         if (typeof col === 'number') col = colToLetter(col);
         var count = params.count || 1;
         for (var i = 0; i < count; i++) {
-            // 使用Range("A:A")格式
+            // Use Range("A:A") format
             sheet.Range(col + ':' + col).Delete();
         }
         return { success: true, data: { deletedFrom: col, count: count } };
@@ -4709,7 +4709,7 @@ function handleDeleteColumns(params) {
     }
 }
 
-// 隐藏行 - 使用Range("1:1")格式
+// Hide rows with Range("1:1") format
 function handleHideRows(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4723,7 +4723,7 @@ function handleHideRows(params) {
     }
 }
 
-// 隐藏列 - 使用Range("A:A")格式
+// Hide columns with Range("A:A") format
 function handleHideColumns(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4739,7 +4739,7 @@ function handleHideColumns(params) {
     }
 }
 
-// 显示行 - 使用Range("1:1")格式
+// Show rows with Range("1:1") format
 function handleShowRows(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4753,7 +4753,7 @@ function handleShowRows(params) {
     }
 }
 
-// 显示列 - 使用Range("A:A")格式
+// Show columns with Range("A:A") format
 function handleShowColumns(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4769,9 +4769,9 @@ function handleShowColumns(params) {
     }
 }
 
-// ==================== Excel 条件格式 Handlers ====================
+// ==================== Excel conditional formatting Handlers ====================
 
-// 添加条件格式
+// Add conditional formatting
 function handleAddConditionalFormat(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4779,7 +4779,7 @@ function handleAddConditionalFormat(params) {
         var formatType = params.type || 'cellValue';
 
         if (formatType === 'cellValue') {
-            // 单元格值条件格式
+            // Conditional formatting by cell value
             var operatorMap = {
                 'greater': 5, 'greaterThan': 5, 'less': 6, 'lessThan': 6,
                 'equal': 3, 'notEqual': 4, 'greaterEqual': 7, 'greaterThanOrEqual': 7,
@@ -4802,10 +4802,10 @@ function handleAddConditionalFormat(params) {
                 cf.Font.Color = parseInt(fc.substr(0, 2), 16) + parseInt(fc.substr(2, 2), 16) * 256 + parseInt(fc.substr(4, 2), 16) * 65536;
             }
         } else if (formatType === 'colorScale') {
-            // 色阶
+            // Colour scale
             range.FormatConditions.AddColorScale(params.colorScaleType || 3);
         } else if (formatType === 'dataBar') {
-            // 数据条
+            // Data bars
             range.FormatConditions.AddDatabar();
         }
 
@@ -4815,7 +4815,7 @@ function handleAddConditionalFormat(params) {
     }
 }
 
-// 移除条件格式
+// Remove conditional formatting
 function handleRemoveConditionalFormat(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4831,7 +4831,7 @@ function handleRemoveConditionalFormat(params) {
     }
 }
 
-// 获取条件格式列表
+// List the conditional formatting
 function handleGetConditionalFormats(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4848,21 +4848,21 @@ function handleGetConditionalFormats(params) {
     }
 }
 
-// ==================== Excel 数据验证 Handlers ====================
+// ==================== Excel data validation Handlers ====================
 
-// 添加数据验证
+// Add data validation
 function handleAddDataValidation(params) {
     try {
         var sheet = Application.ActiveSheet;
         var range = sheet.Range(params.range);
 
-        // 验证类型映射
+        // Validation types
         var typeMap = {
             'list': 3, 'whole': 1, 'decimal': 2, 'date': 4, 'time': 5, 'textLength': 6, 'custom': 7
         };
         var validationType = typeMap[params.validationType] || 3;
 
-        range.Validation.Delete(); // 先删除已有验证
+        range.Validation.Delete(); // remove existing validation first
 
         if (params.validationType === 'list') {
             range.Validation.Add(validationType, 1, 1, params.formula1 || params.list.join(','));
@@ -4890,7 +4890,7 @@ function handleAddDataValidation(params) {
     }
 }
 
-// 移除数据验证
+// Remove data validation
 function handleRemoveDataValidation(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4902,7 +4902,7 @@ function handleRemoveDataValidation(params) {
     }
 }
 
-// 获取数据验证
+// Get data validation
 function handleGetDataValidations(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4926,7 +4926,7 @@ function handleGetDataValidations(params) {
 
 // ==================== Excel Find and replace Handlers ====================
 
-// 在工作表中查找
+// Find in the worksheet
 function handleFindInSheet(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4950,7 +4950,7 @@ function handleFindInSheet(params) {
     }
 }
 
-// 在工作表中替换
+// Replace in the worksheet
 function handleReplaceInSheet(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4962,21 +4962,21 @@ function handleReplaceInSheet(params) {
     }
 }
 
-// ==================== Excel 高级数据处理 Handlers ====================
+// ==================== Excel advanced data processing Handlers ====================
 
-// 复制范围
+// Copy a range
 function handleCopyRange(params) {
     try {
         var sheet = Application.ActiveSheet;
         var range = sheet.Range(params.range);
         range.Copy();
-        return { success: true, data: { range: params.range, message: '已复制到剪贴板' } };
+        return { success: true, data: { range: params.range, message: 'Copied to the clipboard' } };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// 粘贴范围
+// Paste a range
 function handlePasteRange(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -4998,17 +4998,17 @@ function handlePasteRange(params) {
     }
 }
 
-// 填充序列
+// Fill a series
 function handleFillSeries(params) {
     try {
         var sheet = Application.ActiveSheet;
         var range = sheet.Range(params.range);
 
-        // 设置起始值
+        // Set the start value
         var startCell = range.Cells.Item(1, 1);
         startCell.Value2 = params.startValue || 1;
 
-        // 填充类型
+        // Fill type
         var typeMap = { 'linear': 0, 'growth': 1, 'date': 2, 'autoFill': 3 };
         var fillType = typeMap[params.type] || 0;
 
@@ -5021,7 +5021,7 @@ function handleFillSeries(params) {
     }
 }
 
-// 转置数据
+// Transpose data
 function handleTranspose(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5039,7 +5039,7 @@ function handleTranspose(params) {
     }
 }
 
-// 分列
+// Text to columns
 function handleTextToColumns(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5056,7 +5056,7 @@ function handleTextToColumns(params) {
     }
 }
 
-// 分类汇总
+// Subtotals
 function handleSubtotal(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5065,7 +5065,7 @@ function handleSubtotal(params) {
         var funcMap = { 'sum': 9, 'count': 2, 'average': 1, 'max': 4, 'min': 5 };
         var func = funcMap[params.function] || 9;
 
-        // totalColumn需要是数组格式
+        // totalColumn must be an array
         var totalCol = params.totalColumn;
         if (!Array.isArray(totalCol)) {
             totalCol = [totalCol];
@@ -5078,13 +5078,13 @@ function handleSubtotal(params) {
     }
 }
 
-// ==================== Excel 命名区域 Handlers ====================
+// ==================== Excel named ranges Handlers ====================
 
-// 创建命名区域
+// Create a named range
 function handleCreateNamedRange(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheet = Application.ActiveSheet;
         var range = sheet.Range(params.range);
         var addr = typeof range.Address === 'function' ? range.Address() : range.Address;
@@ -5095,11 +5095,11 @@ function handleCreateNamedRange(params) {
     }
 }
 
-// 删除命名区域
+// Delete a named range
 function handleDeleteNamedRange(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         wb.Names.Item(params.name).Delete();
         return { success: true, data: { deletedName: params.name } };
     } catch (e) {
@@ -5107,11 +5107,11 @@ function handleDeleteNamedRange(params) {
     }
 }
 
-// 获取命名区域列表
+// List the named ranges
 function handleGetNamedRanges(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var names = [];
         for (var i = 1; i <= wb.Names.Count; i++) {
             var n = wb.Names.Item(i);
@@ -5123,9 +5123,9 @@ function handleGetNamedRanges(params) {
     }
 }
 
-// ==================== Excel 批注功能 Handlers ====================
+// ==================== Excel comments Handlers ====================
 
-// 添加单元格批注
+// Add a cell comment
 function handleAddCellComment(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5143,7 +5143,7 @@ function handleAddCellComment(params) {
     }
 }
 
-// 删除单元格批注
+// Delete a cell comment
 function handleDeleteCellComment(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5157,7 +5157,7 @@ function handleDeleteCellComment(params) {
     }
 }
 
-// 获取批注列表
+// List the comments
 function handleGetCellComments(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5180,9 +5180,9 @@ function handleGetCellComments(params) {
     }
 }
 
-// ==================== Excel 保护功能 Handlers ====================
+// ==================== Excel protection Handlers ====================
 
-// 保护工作表
+// Protect the worksheet
 function handleProtectSheet(params) {
     try {
         var sheet = params.sheet ? Application.ActiveWorkbook.Sheets.Item(params.sheet) : Application.ActiveSheet;
@@ -5194,7 +5194,7 @@ function handleProtectSheet(params) {
     }
 }
 
-// 取消保护工作表
+// Unprotect the worksheet
 function handleUnprotectSheet(params) {
     try {
         var sheet = params.sheet ? Application.ActiveWorkbook.Sheets.Item(params.sheet) : Application.ActiveSheet;
@@ -5206,11 +5206,11 @@ function handleUnprotectSheet(params) {
     }
 }
 
-// 保护工作簿
+// Protect the workbook
 function handleProtectWorkbook(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var password = params.password || '';
         wb.Protect(password, params.structure !== false, params.windows);
         return { success: true, data: { workbook: wb.Name, protected: true } };
@@ -5219,12 +5219,12 @@ function handleProtectWorkbook(params) {
     }
 }
 
-// ==================== P0 财务/金融核心功能 Handlers ====================
+// ==================== P0 core finance features Handlers ====================
 
-// 打开工作簿
+// Open a workbook
 function handleOpenWorkbook(params) {
     try {
-        if (!params.path) return { success: false, error: '请提供工作簿路径' };
+        if (!params.path) return { success: false, error: 'Specify the workbook path' };
         var wb = Application.Workbooks.Open(params.path, params.updateLinks, params.readOnly);
         return { success: true, data: { name: wb.Name, path: wb.FullName, sheets: wb.Sheets.Count } };
     } catch (e) {
@@ -5232,7 +5232,7 @@ function handleOpenWorkbook(params) {
     }
 }
 
-// 获取所有打开的工作簿
+// List all open workbooks
 function handleGetOpenWorkbooks(params) {
     try {
         var workbooks = [];
@@ -5246,7 +5246,7 @@ function handleGetOpenWorkbooks(params) {
     }
 }
 
-// 切换活动工作簿
+// Switch the active workbook
 function handleSwitchWorkbook(params) {
     try {
         var wb = Application.Workbooks.Item(params.name || params.index);
@@ -5257,11 +5257,11 @@ function handleSwitchWorkbook(params) {
     }
 }
 
-// 关闭工作簿
+// Close a workbook
 function handleCloseWorkbook(params) {
     try {
         var wb = params.name ? Application.Workbooks.Item(params.name) : Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有找到工作簿' };
+        if (!wb) return { success: false, error: 'Workbook not found' };
         var name = wb.Name;
         wb.Close(params.saveChanges !== false);
         return { success: true, data: { closed: name } };
@@ -5270,12 +5270,12 @@ function handleCloseWorkbook(params) {
     }
 }
 
-// 创建新工作簿
+// Create a workbook
 function handleCreateWorkbook(params) {
     try {
         var wb = Application.Workbooks.Add();
         if (params.name) {
-            // 如果指定了名称，另存为
+            // If a name is given, save as that name
             wb.SaveAs(params.name);
         }
         return { success: true, data: { name: wb.Name, path: wb.FullName, sheets: wb.Sheets.Count } };
@@ -5284,7 +5284,7 @@ function handleCreateWorkbook(params) {
     }
 }
 
-// 获取单元格公式
+// Get a cell formula
 function handleGetFormula(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5297,7 +5297,7 @@ function handleGetFormula(params) {
     }
 }
 
-// 获取单元格完整信息
+// Get full cell information
 function handleGetCellInfo(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5315,7 +5315,7 @@ function handleGetCellInfo(params) {
     }
 }
 
-// 清除范围
+// Clear a range
 function handleClearRange(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5336,13 +5336,13 @@ function handleClearRange(params) {
     }
 }
 
-// ==================== P1 财务/金融重要补充 Handlers ====================
+// ==================== P1 important finance additions Handlers ====================
 
-// 刷新外部链接
+// Refresh external links
 function handleRefreshLinks(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var links = wb.LinkSources(1); // xlExcelLinks
         if (links) {
             for (var i = 1; i <= links.length; i++) {
@@ -5350,13 +5350,13 @@ function handleRefreshLinks(params) {
             }
             return { success: true, data: { refreshed: links.length } };
         }
-        return { success: true, data: { refreshed: 0, message: '没有外部链接' } };
+        return { success: true, data: { refreshed: 0, message: 'No external links' } };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// 合并计算
+// Consolidate
 function handleConsolidate(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5370,7 +5370,7 @@ function handleConsolidate(params) {
     }
 }
 
-// 设置数组公式
+// Set an array formula
 function handleSetArrayFormula(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5382,7 +5382,7 @@ function handleSetArrayFormula(params) {
     }
 }
 
-// 强制重算工作表
+// Force a worksheet recalculation
 function handleCalculateSheet(params) {
     try {
         if (params.all) {
@@ -5413,20 +5413,20 @@ function handleInsertExcelImage(params) {
     }
 }
 
-// 导出图表为图片（Chart.Export 原生 API）
-// 调用 chartObj.Chart.Export(FileName, FilterName) 实现 1:1 像素级图表导出，
-// 避免通过 PDF + pdf2image 中转造成的版式/字体/坐标轴失真
+// Export a chart as an image (native Chart.Export API)
+// Calls chartObj.Chart.Export(FileName, FilterName) for a pixel-accurate export,
+// avoiding the layout, font and axis distortion of going through PDF + pdf2image
 function handleExportChartAsImage(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheet = params.sheet ? wb.Sheets.Item(params.sheet) : wb.ActiveSheet;
         var outputPath = params.outputPath || params.path;
-        if (!outputPath) return { success: false, error: '缺少输出路径 outputPath' };
+        if (!outputPath) return { success: false, error: 'Missing output path outputPath' };
         var chartName = params.chartName;
-        if (!chartName) return { success: false, error: '缺少图表名 chartName' };
+        if (!chartName) return { success: false, error: 'Missing chart name chartName' };
         var rawFormat = (params.format || 'PNG').toString().toUpperCase();
-        // JPEG 在底层 COM 中按 JPG 滤镜处理
+        // JPEG is handled by the JPG filter in COM
         var filterName = rawFormat === 'JPEG' ? 'JPG' : rawFormat;
 
         var chartObj = sheet.ChartObjects(chartName);
@@ -5440,27 +5440,27 @@ function handleExportChartAsImage(params) {
             }
         };
     } catch (e) {
-        return { success: false, error: '导出图表为图片失败: ' + e.message };
+        return { success: false, error: 'Failed to export the chart as an image: ' + e.message };
     }
 }
 
-// 导出区域为图片（Range.CopyPicture + 临时 ChartObject + Chart.Export 经典做法）
-// 步骤：
-// 1. range.CopyPicture(xlScreen=1, xlBitmap=2) 复制区域到剪贴板
-// 2. ChartObjects.Add(0, 0, range.Width, range.Height) 创建同尺寸临时图表
-// 3. tempChart.Chart.Paste() 把剪贴板位图贴入图表
-// 4. tempChart.Chart.Export(outputPath, filterName) 导出
-// 5. tempChart.Delete() 清理临时图表
-// 注意：headless 模式或剪贴板冲突时可能失败，已包含异常清理
+// Export a range as an image (Range.CopyPicture + temporary ChartObject + Chart.Export)
+// Steps:
+// 1. range.CopyPicture(xlScreen=1, xlBitmap=2) copy the range to the clipboard
+// 2. ChartObjects.Add(0, 0, range.Width, range.Height) create a temporary chart of the same size
+// 3. tempChart.Chart.Paste() paste the clipboard bitmap into the chart
+// 4. tempChart.Chart.Export(outputPath, filterName) export
+// 5. tempChart.Delete() remove the temporary chart
+// Note: may fail in headless mode or on a clipboard conflict, errors are cleaned up
 function handleExportRangeAsImage(params) {
     var tempChart = null;
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheet = params.sheet ? wb.Sheets.Item(params.sheet) : wb.ActiveSheet;
         var outputPath = params.outputPath || params.path;
-        if (!outputPath) return { success: false, error: '缺少输出路径 outputPath' };
-        if (!params.range) return { success: false, error: '缺少区域 range' };
+        if (!outputPath) return { success: false, error: 'Missing output path outputPath' };
+        if (!params.range) return { success: false, error: 'Missing range: range' };
         var rawFormat = (params.format || 'PNG').toString().toUpperCase();
         var filterName = rawFormat === 'JPEG' ? 'JPG' : rawFormat;
 
@@ -5468,7 +5468,7 @@ function handleExportRangeAsImage(params) {
         // xlScreen=1 (Appearance), xlBitmap=2 (Format)
         range.CopyPicture(1, 2);
 
-        // 创建同尺寸临时 ChartObject 承载剪贴板位图
+        // Create a temporary ChartObject of the same size for the clipboard bitmap
         tempChart = sheet.ChartObjects().Add(0, 0, range.Width, range.Height);
         tempChart.Activate();
         tempChart.Chart.Paste();
@@ -5485,15 +5485,15 @@ function handleExportRangeAsImage(params) {
             }
         };
     } catch (e) {
-        // 异常清理：剪贴板冲突或粘贴失败时回滚临时图表
+        // Cleanup on error: remove the temporary chart after a clipboard conflict or failed paste
         if (tempChart) {
             try { tempChart.Delete(); } catch (cleanupErr) {}
         }
-        return { success: false, error: '导出区域为图片失败: ' + e.message };
+        return { success: false, error: 'Failed to export the range as an image: ' + e.message };
     }
 }
 
-// 设置超链接
+// Set a hyperlink
 function handleSetHyperlink(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5505,7 +5505,7 @@ function handleSetHyperlink(params) {
     }
 }
 
-// 自动换行
+// Wrap text
 function handleWrapText(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5517,7 +5517,7 @@ function handleWrapText(params) {
     }
 }
 
-// ==================== P2 扩展功能 Handlers ====================
+// ==================== P2 extensions Handlers ====================
 
 // Set the print area
 function handleSetPrintArea(params) {
@@ -5534,11 +5534,11 @@ function handleSetPrintArea(params) {
     }
 }
 
-// 获取当前选中区域
+// Get the current selection
 function handleGetSelection(params) {
     try {
         var sel = Application.Selection;
-        if (!sel) return { success: false, error: '没有选中区域' };
+        if (!sel) return { success: false, error: 'Nothing is selected' };
         var addr = typeof sel.Address === 'function' ? sel.Address() : sel.Address;
         var rowCount = sel.Rows.Count;
         var colCount = sel.Columns.Count;
@@ -5548,7 +5548,7 @@ function handleGetSelection(params) {
     }
 }
 
-// 行分组
+// Group rows
 function handleGroupRows(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5561,7 +5561,7 @@ function handleGroupRows(params) {
     }
 }
 
-// 列分组
+// Group columns
 function handleGroupColumns(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5574,7 +5574,7 @@ function handleGroupColumns(params) {
     }
 }
 
-// 锁定单元格
+// Lock cells
 function handleLockCells(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -5586,7 +5586,7 @@ function handleLockCells(params) {
     }
 }
 
-// ==================== 通用高级 Handlers ====================
+// ==================== General advanced Handlers ====================
 
 function handleConvertToPDF(params) {
     try {
@@ -5595,21 +5595,21 @@ function handleConvertToPDF(params) {
 
         if (appType === 'wps') {
             var doc = Application.ActiveDocument;
-            if (!doc) return { success: false, error: '没有打开的文档' };
+            if (!doc) return { success: false, error: 'No document is open' };
             if (!outputPath) outputPath = doc.FullName.replace(/\.\w+$/, '.pdf');
             doc.SaveAs2(outputPath, 17); // wdFormatPDF
         } else if (appType === 'et') {
             var wb = Application.ActiveWorkbook;
-            if (!wb) return { success: false, error: '没有打开的工作簿' };
+            if (!wb) return { success: false, error: 'No workbook is open' };
             if (!outputPath) outputPath = wb.FullName.replace(/\.\w+$/, '.pdf');
             wb.ExportAsFixedFormat(0, outputPath); // xlTypePDF
         } else if (appType === 'wpp') {
             var pres = Application.ActivePresentation;
-            if (!pres) return { success: false, error: '没有打开的演示文稿' };
+            if (!pres) return { success: false, error: 'No presentation is open' };
             if (!outputPath) outputPath = pres.FullName.replace(/\.\w+$/, '.pdf');
             pres.SaveAs(outputPath, 32); // ppSaveAsPDF
         } else {
-            return { success: false, error: '无法识别当前应用类型' };
+            return { success: false, error: 'Could not identify the current app type' };
         }
 
         return { success: true, data: { outputPath: outputPath } };
@@ -5625,21 +5625,21 @@ function handleSave(params) {
 
         if (appType === 'wps') {
             var doc = Application.ActiveDocument;
-            if (!doc) return { success: false, error: '没有打开的文档' };
+            if (!doc) return { success: false, error: 'No document is open' };
             doc.Save();
             filePath = doc.FullName;
         } else if (appType === 'et') {
             var wb = Application.ActiveWorkbook;
-            if (!wb) return { success: false, error: '没有打开的工作簿' };
+            if (!wb) return { success: false, error: 'No workbook is open' };
             wb.Save();
             filePath = wb.FullName;
         } else if (appType === 'wpp') {
             var pres = Application.ActivePresentation;
-            if (!pres) return { success: false, error: '没有打开的演示文稿' };
+            if (!pres) return { success: false, error: 'No presentation is open' };
             pres.Save();
             filePath = pres.FullName;
         } else {
-            return { success: false, error: '无法识别当前应用类型' };
+            return { success: false, error: 'Could not identify the current app type' };
         }
 
         return { success: true, data: { filePath: filePath } };
@@ -5652,22 +5652,22 @@ function handleSaveAs(params) {
     try {
         var appType = getAppType();
         var outputPath = params.path || params.outputPath;
-        if (!outputPath) return { success: false, error: '请指定保存路径' };
+        if (!outputPath) return { success: false, error: 'Specify the save path' };
 
         if (appType === 'wps') {
             var doc = Application.ActiveDocument;
-            if (!doc) return { success: false, error: '没有打开的文档' };
+            if (!doc) return { success: false, error: 'No document is open' };
             doc.SaveAs2(outputPath);
         } else if (appType === 'et') {
             var wb = Application.ActiveWorkbook;
-            if (!wb) return { success: false, error: '没有打开的工作簿' };
+            if (!wb) return { success: false, error: 'No workbook is open' };
             wb.SaveAs(outputPath);
         } else if (appType === 'wpp') {
             var pres = Application.ActivePresentation;
-            if (!pres) return { success: false, error: '没有打开的演示文稿' };
+            if (!pres) return { success: false, error: 'No presentation is open' };
             pres.SaveAs(outputPath);
         } else {
-            return { success: false, error: '无法识别当前应用类型' };
+            return { success: false, error: 'Could not identify the current app type' };
         }
 
         return { success: true, data: { filePath: outputPath } };
@@ -5676,15 +5676,15 @@ function handleSaveAs(params) {
     }
 }
 
-// ==================== PPT 高端能力 - 6大类 ====================
+// ==================== PPT advanced - 6 groups ====================
 
-// ========== 1. 数据可视化组件 ==========
+// ========== 1. Data visualisation ==========
 
-// 创建进度条
+// Create a progress bar
 function handleCreateProgressBar(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var left = params.left || 100;
@@ -5699,26 +5699,26 @@ function handleCreateProgressBar(params) {
             return parseInt(c.substr(0, 2), 16) + parseInt(c.substr(2, 2), 16) * 256 + parseInt(c.substr(4, 2), 16) * 65536;
         }
 
-        // 背景条
+        // Background bar
         var bgBar = slide.Shapes.AddShape(5, left, top, width, height);
         bgBar.Fill.Solid();
         bgBar.Fill.ForeColor.RGB = hexToRgb(params.bgColor || '#e0e0e0');
         bgBar.Line.Visible = false;
 
-        // 进度条
+        // Progress bar
         var progressWidth = width * progress;
         var progressBar = slide.Shapes.AddShape(5, left, top, progressWidth, height);
         progressBar.Fill.Solid();
         progressBar.Fill.ForeColor.RGB = hexToRgb(params.color || '#28a745');
         progressBar.Line.Visible = false;
 
-        // 百分比文本
+        // Percentage text
         var percentText = slide.Shapes.AddTextbox(1, left + width + 10, top, 60, height);
         percentText.TextFrame.TextRange.Text = Math.round(progress * 100) + '%';
         percentText.TextFrame.TextRange.Font.Size = 14;
         percentText.TextFrame.TextRange.Font.Bold = true;
 
-        // 标签
+        // Label
         if (label) {
             var labelBox = slide.Shapes.AddTextbox(1, left, top - 25, width, 20);
             labelBox.TextFrame.TextRange.Text = label;
@@ -5731,11 +5731,11 @@ function handleCreateProgressBar(params) {
     }
 }
 
-// 创建仪表盘
+// Create a gauge
 function handleCreateGauge(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var centerX = params.centerX || 360;
@@ -5749,20 +5749,20 @@ function handleCreateGauge(params) {
             return parseInt(c.substr(0, 2), 16) + parseInt(c.substr(2, 2), 16) * 256 + parseInt(c.substr(4, 2), 16) * 65536;
         }
 
-        // 外圆环背景
+        // Outer ring background
         var outerCircle = slide.Shapes.AddShape(9, centerX - radius, centerY - radius, radius * 2, radius * 2);
         outerCircle.Fill.Solid();
         outerCircle.Fill.ForeColor.RGB = hexToRgb('#e0e0e0');
         outerCircle.Line.Visible = false;
 
-        // 内圆（白色遮挡）
+        // Inner circle (white cover)
         var innerRadius = radius * 0.7;
         var innerCircle = slide.Shapes.AddShape(9, centerX - innerRadius, centerY - innerRadius, innerRadius * 2, innerRadius * 2);
         innerCircle.Fill.Solid();
         innerCircle.Fill.ForeColor.RGB = hexToRgb('#ffffff');
         innerCircle.Line.Visible = false;
 
-        // 数值显示
+        // Value display
         var valueText = slide.Shapes.AddTextbox(1, centerX - 40, centerY - 20, 80, 40);
         valueText.TextFrame.TextRange.Text = Math.round(value * 100) + '%';
         valueText.TextFrame.TextRange.Font.Size = 24;
@@ -5783,11 +5783,11 @@ function handleCreateGauge(params) {
     }
 }
 
-// 创建迷你图组（多个小指标）
+// Create a set of mini charts (several small metrics)
 function handleCreateMiniCharts(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var items = params.items || [];
@@ -5809,20 +5809,20 @@ function handleCreateMiniCharts(params) {
             var x = startX + i * (itemWidth + gap);
             var color = item.color || colors[i % colors.length];
 
-            // 数值
+            // Value
             var valueBox = slide.Shapes.AddTextbox(1, x, startY, itemWidth, 30);
             valueBox.TextFrame.TextRange.Text = item.value || '0';
             valueBox.TextFrame.TextRange.Font.Size = 20;
             valueBox.TextFrame.TextRange.Font.Bold = true;
             valueBox.TextFrame.TextRange.Font.Color.RGB = hexToRgb(color);
 
-            // 标签
+            // Label
             var labelBox = slide.Shapes.AddTextbox(1, x, startY + 30, itemWidth, 20);
             labelBox.TextFrame.TextRange.Text = item.label || '';
             labelBox.TextFrame.TextRange.Font.Size = 11;
             labelBox.TextFrame.TextRange.Font.Color.RGB = hexToRgb('#666666');
 
-            // 趋势箭头
+            // Trend arrow
             if (item.trend) {
                 var trendBox = slide.Shapes.AddTextbox(1, x + itemWidth - 30, startY, 30, 20);
                 trendBox.TextFrame.TextRange.Text = item.trend === 'up' ? '↑' : '↓';
@@ -5839,11 +5839,11 @@ function handleCreateMiniCharts(params) {
     }
 }
 
-// 创建环形图（模拟）
+// Create a donut chart (simulated)
 function handleCreateDonutChart(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var centerX = params.centerX || 360;
@@ -5858,20 +5858,20 @@ function handleCreateDonutChart(params) {
             return parseInt(c.substr(0, 2), 16) + parseInt(c.substr(2, 2), 16) * 256 + parseInt(c.substr(4, 2), 16) * 65536;
         }
 
-        // 外环
+        // Outer ring
         var outerCircle = slide.Shapes.AddShape(9, centerX - radius, centerY - radius, radius * 2, radius * 2);
         outerCircle.Fill.Solid();
         outerCircle.Fill.ForeColor.RGB = hexToRgb(params.color || '#0d47a1');
         outerCircle.Line.Visible = false;
 
-        // 内环（创建空心效果）
+        // Inner ring (makes it hollow)
         var innerRadius = radius * 0.6;
         var innerCircle = slide.Shapes.AddShape(9, centerX - innerRadius, centerY - innerRadius, innerRadius * 2, innerRadius * 2);
         innerCircle.Fill.Solid();
         innerCircle.Fill.ForeColor.RGB = hexToRgb('#ffffff');
         innerCircle.Line.Visible = false;
 
-        // 中心文本
+        // Centre text
         var textBox = slide.Shapes.AddTextbox(1, centerX - 40, centerY - 15, 80, 30);
         textBox.TextFrame.TextRange.Text = centerText;
         textBox.TextFrame.TextRange.Font.Size = 18;
@@ -5892,13 +5892,13 @@ function handleCreateDonutChart(params) {
     }
 }
 
-// ========== 2. 智能布局工具 ==========
+// ========== 2. Layout tools ==========
 
-// 自动排版（将形状整齐排列）
+// Automatic layout (arranges shapes neatly)
 function handleAutoLayout(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var layout = params.layout || 'grid'; // grid, horizontal, vertical
@@ -5916,7 +5916,7 @@ function handleAutoLayout(params) {
         }
 
         if (shapes.length === 0) {
-            return { success: true, data: { message: '没有可排列的形状', count: 0 } };
+            return { success: true, data: { message: 'No shapes to arrange', count: 0 } };
         }
 
         if (layout === 'horizontal') {
@@ -5959,11 +5959,11 @@ function handleAutoLayout(params) {
     }
 }
 
-// 智能等距分布
+// Distribute evenly
 function handleSmartDistribute(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var direction = params.direction || 'horizontal';
@@ -5986,10 +5986,10 @@ function handleSmartDistribute(params) {
         }
 
         if (shapes.length < 2) {
-            return { success: true, data: { message: '需要至少2个形状', count: shapes.length } };
+            return { success: true, data: { message: 'At least 2 shapes are required', count: shapes.length } };
         }
 
-        // 按位置排序
+        // Sort by position
         shapes.sort(function(a, b) {
             return direction === 'horizontal' ? a.Left - b.Left : a.Top - b.Top;
         });
@@ -6028,11 +6028,11 @@ function handleSmartDistribute(params) {
     }
 }
 
-// 创建网格布局
+// Create a grid layout
 function handleCreateGrid(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var rows = params.rows || 2;
@@ -6070,13 +6070,13 @@ function handleCreateGrid(params) {
     }
 }
 
-// ========== 3. 高级动画组合 ==========
+// ========== 3. Animation sets ==========
 
-// 添加预设动画组（一键添加专业动画效果）
+// Add a preset animation set
 function handleAddAnimationPreset(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var preset = params.preset || 'fadeIn'; // fadeIn, flyIn, zoomIn, wipeIn, bounceIn
@@ -6103,7 +6103,7 @@ function handleAddAnimationPreset(params) {
                 effect.Timing.TriggerDelayTime = delay;
                 delay += delayIncrement;
                 animatedCount++;
-            } catch (e) { /* 跳过不支持动画的形状 */ }
+            } catch (e) { /* skip shapes that do not support animation */ }
         }
 
         return { success: true, data: { preset: preset, animatedShapes: animatedCount } };
@@ -6112,11 +6112,11 @@ function handleAddAnimationPreset(params) {
     }
 }
 
-// 添加强调动画
+// Add an emphasis animation
 function handleAddEmphasisAnimation(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeName || params.shapeIndex || 1);
 
@@ -6129,7 +6129,7 @@ function handleAddEmphasisAnimation(params) {
         };
 
         var timeline = slide.TimeLine;
-        var effect = timeline.MainSequence.AddEffect(shape, effectMap[effectType] || 63, 0, 2); // 2 = 点击时
+        var effect = timeline.MainSequence.AddEffect(shape, effectMap[effectType] || 63, 0, 2); // 2 = on click
         effect.Timing.Duration = params.duration || 0.5;
 
         return { success: true, data: { shape: shape.Name, effect: effectType } };
@@ -6138,16 +6138,16 @@ function handleAddEmphasisAnimation(params) {
     }
 }
 
-// ========== 4. 流程图/组织架构图 ==========
+// ========== 4. Flowcharts and organisation charts ==========
 
-// 创建流程图
+// Create a flowchart
 function handleCreateFlowChart(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
-        var steps = params.steps || ['开始', '步骤1', '步骤2', '结束'];
+        var steps = params.steps || ['Start', 'Step 1', 'Step 2', 'End'];
         var direction = params.direction || 'horizontal';
         var startX = params.startX || 80;
         var startY = params.startY || 250;
@@ -6177,11 +6177,11 @@ function handleCreateFlowChart(params) {
                 y = startY + i * (boxHeight + gap);
             }
 
-            // 确定形状类型和颜色
-            var shapeType = 5; // 圆角矩形
+            // Decide the shape type and colour
+            var shapeType = 5; // rounded rectangle
             var color = colors.process;
             if (i === 0) {
-                shapeType = 9; // 椭圆
+                shapeType = 9; // oval
                 color = colors.start;
             } else if (i === steps.length - 1) {
                 shapeType = 9;
@@ -6200,7 +6200,7 @@ function handleCreateFlowChart(params) {
 
             shapes.push(shape.Name);
 
-            // 添加箭头连接（除了最后一个）
+            // Add connecting arrows (except after the last one)
             if (i < steps.length - 1) {
                 var arrowX1, arrowY1, arrowX2, arrowY2;
                 if (direction === 'horizontal') {
@@ -6227,18 +6227,18 @@ function handleCreateFlowChart(params) {
     }
 }
 
-// 创建组织架构图
+// Create an organisation chart
 function handleCreateOrgChart(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var nodes = params.nodes || [
             { name: 'CEO', level: 0 },
-            { name: '技术总监', level: 1 },
-            { name: '市场总监', level: 1 },
-            { name: '财务总监', level: 1 }
+            { name: 'CTO', level: 1 },
+            { name: 'CMO', level: 1 },
+            { name: 'CFO', level: 1 }
         ];
 
         var centerX = 360;
@@ -6254,7 +6254,7 @@ function handleCreateOrgChart(params) {
 
         var levelColors = ['#1a365d', '#2d5a87', '#4a7ab0', '#6b9bd1'];
 
-        // 按层级分组
+        // Group by level
         var levels = {};
         for (var i = 0; i < nodes.length; i++) {
             var level = nodes[i].level || 0;
@@ -6283,7 +6283,7 @@ function handleCreateOrgChart(params) {
                 shape.TextFrame.TextRange.Font.Bold = true;
                 shape.TextFrame.TextRange.ParagraphFormat.Alignment = 2;
 
-                // 添加阴影
+                // Add a shadow
                 shape.Shadow.Visible = true;
                 shape.Shadow.Blur = 5;
                 shape.Shadow.OffsetX = 2;
@@ -6300,18 +6300,18 @@ function handleCreateOrgChart(params) {
     }
 }
 
-// 创建时间轴
+// Create a timeline
 function handleCreateTimeline(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
         var events = params.events || [
-            { date: '2020', title: '成立' },
-            { date: '2021', title: '融资' },
-            { date: '2022', title: '扩张' },
-            { date: '2023', title: '上市' }
+            { date: '2020', title: 'Founded' },
+            { date: '2021', title: 'Funding' },
+            { date: '2022', title: 'Expansion' },
+            { date: '2023', title: 'IPO' }
         ];
 
         var startX = params.startX || 80;
@@ -6323,7 +6323,7 @@ function handleCreateTimeline(params) {
             return parseInt(c.substr(0, 2), 16) + parseInt(c.substr(2, 2), 16) * 256 + parseInt(c.substr(4, 2), 16) * 65536;
         }
 
-        // 主轴线
+        // Main axis
         var mainLine = slide.Shapes.AddLine(startX, startY, startX + lineLength, startY);
         mainLine.Line.Weight = 3;
         mainLine.Line.ForeColor.RGB = hexToRgb(params.lineColor || '#1a365d');
@@ -6335,19 +6335,19 @@ function handleCreateTimeline(params) {
             var x = startX + i * gap;
             var above = i % 2 === 0;
 
-            // 节点圆点
+            // Node dot
             var dot = slide.Shapes.AddShape(9, x - 8, startY - 8, 16, 16);
             dot.Fill.Solid();
             dot.Fill.ForeColor.RGB = hexToRgb(params.dotColor || '#0d47a1');
             dot.Line.Visible = false;
 
-            // 连接线
+            // Connector
             var lineY = above ? startY - 50 : startY + 50;
             var connector = slide.Shapes.AddLine(x, startY, x, lineY);
             connector.Line.Weight = 2;
             connector.Line.ForeColor.RGB = hexToRgb('#cccccc');
 
-            // 日期标签
+            // Date label
             var dateBox = slide.Shapes.AddTextbox(1, x - 30, above ? lineY - 45 : lineY + 5, 60, 20);
             dateBox.TextFrame.TextRange.Text = events[i].date;
             dateBox.TextFrame.TextRange.Font.Size = 12;
@@ -6370,13 +6370,13 @@ function handleCreateTimeline(params) {
     }
 }
 
-// ========== 5. 母版操作 ==========
+// ========== 5. Slide master ==========
 
-// 获取母版信息
+// Get the slide master
 function handleGetSlideMaster(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
 
         var masters = [];
         for (var i = 1; i <= ppt.SlideMaster.Shapes.Count; i++) {
@@ -6397,11 +6397,11 @@ function handleGetSlideMaster(params) {
     }
 }
 
-// 设置母版背景
+// Set the master background
 function handleSetMasterBackground(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
 
         function hexToRgb(hex) {
             var c = (hex || '#ffffff').replace('#', '');
@@ -6419,17 +6419,17 @@ function handleSetMasterBackground(params) {
             master.Background.Fill.ForeColor.RGB = hexToRgb(params.color || '#ffffff');
         }
 
-        return { success: true, data: { message: '母版背景已更新' } };
+        return { success: true, data: { message: 'Master background updated' } };
     } catch (e) {
         return { success: false, error: e.message };
     }
 }
 
-// 添加母版元素（如Logo占位）
+// Add a master element (such as a logo placeholder)
 function handleAddMasterElement(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
 
         var master = ppt.SlideMaster;
         var type = params.type || 'textbox'; // textbox, shape, logo
@@ -6462,13 +6462,13 @@ function handleAddMasterElement(params) {
     }
 }
 
-// ========== 6. 3D效果 ==========
+// ========== 6. 3D effects ==========
 
-// 设置3D旋转效果
+// Set the 3D rotation
 function handleSet3DRotation(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeName || params.shapeIndex || 1);
 
@@ -6480,7 +6480,7 @@ function handleSet3DRotation(params) {
         shape.ThreeD.RotationY = rotY;
         shape.ThreeD.RotationZ = rotZ;
 
-        // 预设效果
+        // Preset effects
         if (params.preset) {
             var presets = {
                 'isometric': { x: 45, y: 45, z: 0 },
@@ -6503,11 +6503,11 @@ function handleSet3DRotation(params) {
     }
 }
 
-// 设置3D深度效果
+// Set the 3D depth
 function handleSet3DDepth(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeName || params.shapeIndex || 1);
 
@@ -6523,7 +6523,7 @@ function handleSet3DDepth(params) {
             shape.ThreeD.ExtrusionColor.RGB = hexToRgb(params.depthColor);
         }
 
-        // 设置光照
+        // Set the lighting
         if (params.lighting) {
             var lightingMap = {
                 'bright': 1,
@@ -6540,11 +6540,11 @@ function handleSet3DDepth(params) {
     }
 }
 
-// 设置3D材质效果
+// Set the 3D material
 function handleSet3DMaterial(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
         var shape = slide.Shapes.Item(params.shapeName || params.shapeIndex || 1);
 
@@ -6566,14 +6566,14 @@ function handleSet3DMaterial(params) {
     }
 }
 
-// 创建3D文字效果
+// Create 3D text
 function handleCreate3DText(params) {
     try {
         var ppt = Application.ActivePresentation;
-        if (!ppt) return { success: false, error: '没有打开的演示文稿' };
+        if (!ppt) return { success: false, error: 'No presentation is open' };
         var slide = ppt.Slides.Item(params.slideIndex || 1);
 
-        var text = params.text || '3D文字';
+        var text = params.text || '3D text';
         var left = params.left || 200;
         var top = params.top || 200;
         var width = params.width || 300;
@@ -6584,7 +6584,7 @@ function handleCreate3DText(params) {
             return parseInt(c.substr(0, 2), 16) + parseInt(c.substr(2, 2), 16) * 256 + parseInt(c.substr(4, 2), 16) * 65536;
         }
 
-        // 创建文本框
+        // Create a text box
         var textBox = slide.Shapes.AddTextbox(1, left, top, width, height);
         textBox.TextFrame.TextRange.Text = text;
         textBox.TextFrame.TextRange.Font.Size = params.fontSize || 48;
@@ -6592,12 +6592,12 @@ function handleCreate3DText(params) {
         textBox.TextFrame.TextRange.Font.Color.RGB = hexToRgb(params.color || '#1a365d');
         textBox.TextFrame.TextRange.ParagraphFormat.Alignment = 2;
 
-        // 应用3D效果
+        // Apply the 3D effect
         textBox.ThreeD.RotationX = params.rotationX || 15;
         textBox.ThreeD.RotationY = params.rotationY || 30;
         textBox.ThreeD.Depth = params.depth || 10;
 
-        // 添加阴影
+        // Add a shadow
         textBox.Shadow.Visible = true;
         textBox.Shadow.Blur = 8;
         textBox.Shadow.OffsetX = 5;

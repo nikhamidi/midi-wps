@@ -26,7 +26,7 @@
     <!-- Ribbon configuration -->
     <ribbon src="ribbon.xml"/>
 
-    <!-- 脚本入口 -->
+    <!-- Script entry point -->
     <scripts>
         <script src="main.js"/>
     </scripts>

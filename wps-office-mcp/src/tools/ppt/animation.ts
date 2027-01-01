@@ -1,20 +1,20 @@
 /**
- * Input: PPT 动画与切换效果操作参数
- * Output: 动画/切换效果操作结果
- * Pos: PPT 动画与切换工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT动画Tools - 动画与幻灯片切换管理模块
- * 处理动画的添加、删除、排序、预设以及幻灯片切换效果
+ * Input: PPT animation and transition parameters
+ * Output: animation and transition results
+ * Pos: PPT animation and transition tools. If you change this file, update this header and the README in its folder.
+ * PPT animation tools - animations and slide transitions
+ * Adds, deletes, orders and presets animations, and sets slide transitions
  *
- * 包含：
- * - wps_ppt_add_animation: 添加动画效果
- * - wps_ppt_remove_animation: 移除动画效果
- * - wps_ppt_get_animations: 获取动画列表
- * - wps_ppt_set_animation_order: 设置动画顺序
- * - wps_ppt_add_animation_preset: 添加预设入场动画
- * - wps_ppt_add_emphasis_animation: 添加强调动画
+ * Contains:
+ * - wps_ppt_add_animation: add an animation
+ * - wps_ppt_remove_animation: remove an animation
+ * - wps_ppt_get_animations: List the animations
+ * - wps_ppt_set_animation_order: Set the animation order
+ * - wps_ppt_add_animation_preset: add a preset entrance animation
+ * - wps_ppt_add_emphasis_animation: Add an emphasis animation
  * - wps_ppt_set_slide_transition: Set the slide transition
- * - wps_ppt_remove_slide_transition: 移除幻灯片切换效果
- * - wps_ppt_apply_transition_to_all: 应用切换效果到所有幻灯片
+ * - wps_ppt_remove_slide_transition: Remove the slide transition
+ * - wps_ppt_apply_transition_to_all: Apply a transition to all slides
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -28,39 +28,39 @@ import {
 import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
-// ==================== 1. 添加动画效果 ====================
+// ==================== 1. add an animation ====================
 
 /**
- * 添加动画效果
- * 为指定幻灯片上的形状添加动画
+ * add an animation
+ * Add an animation to a shape on a slide
  */
 export const addAnimationDefinition: ToolDefinition = {
   name: 'wps_ppt_add_animation',
-  description: `为幻灯片中的形状添加动画效果。
+  description: ` Add an animation to a shape on a slide.
 
-使用场景：
-- "给第1页第2个形状加个淡入动画"
-- "为标题添加飞入效果"
-- "添加动画让元素依次出现"`,
+Use for:
+- "Add a fade-in animation to shape 2 on slide 1"
+- "Add a fly-in effect to the title"
+- "Add animations so the elements appear one by one"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       effect: {
         type: 'string',
-        description: '动画效果名称，如 "fadeIn"、"flyIn"、"wipe" 等',
+        description: 'Animation name, such as "fadeIn", "flyIn" or "wipe"',
       },
       trigger: {
         type: 'string',
-        description: '触发方式',
+        description: 'Trigger',
         enum: ['onClick', 'withPrevious', 'afterPrevious'],
       },
     },
@@ -96,9 +96,9 @@ export const addAnimationHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const triggerName: Record<string, string> = {
-        onClick: '单击时',
-        withPrevious: '与上一动画同时',
-        afterPrevious: '上一动画之后',
+        onClick: 'on click',
+        withPrevious: 'with previous',
+        afterPrevious: 'after previous',
       };
 
       return {
@@ -107,7 +107,7 @@ export const addAnimationHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `动画添加成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n效果: ${effect}\n触发: ${triggerName[trigger || 'onClick'] || trigger}\n动画序号: ${response.data.animationIndex}`,
+            text: ` Animation added!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nEffect: ${effect}\nTrigger: ${triggerName[trigger || 'onClick'] || trigger}\nAnimation number: ${response.data.animationIndex}`,
           },
         ],
       };
@@ -115,7 +115,7 @@ export const addAnimationHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加动画失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add the animation: ${response.error}` }],
         error: response.error,
       };
     }
@@ -124,36 +124,36 @@ export const addAnimationHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加动画出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding the animation: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 2. 移除动画效果 ====================
+// ==================== 2. remove an animation ====================
 
 /**
- * 移除动画效果
- * 从指定幻灯片中移除指定的动画
+ * remove an animation
+ * Remove an animation from a slide
  */
 export const removeAnimationDefinition: ToolDefinition = {
   name: 'wps_ppt_remove_animation',
-  description: `移除幻灯片中指定的动画效果。
+  description: ` Remove an animation from a slide.
 
-使用场景：
-- "删除第1页的第2个动画"
-- "移除这个动画效果"`,
+Use for:
+- "Delete animation 2 on slide 1"
+- "Remove this animation"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       animationIndex: {
         type: 'number',
-        description: '动画索引（从1开始）',
+        description: 'Animation index (starting from 1)',
       },
     },
     required: ['slideIndex', 'animationIndex'],
@@ -185,7 +185,7 @@ export const removeAnimationHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `动画移除成功！\n幻灯片: 第 ${slideIndex} 页\n已移除第 ${animationIndex} 个动画`,
+            text: ` Animation removed!\nSlide: ${slideIndex}\nRemoved animation: ${animationIndex}`,
           },
         ],
       };
@@ -193,7 +193,7 @@ export const removeAnimationHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `移除动画失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to remove the animation: ${response.error}` }],
         error: response.error,
       };
     }
@@ -202,32 +202,32 @@ export const removeAnimationHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `移除动画出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error removing the animation: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 3. 获取动画列表 ====================
+// ==================== 3. List the animations ====================
 
 /**
- * 获取动画列表
- * 查看指定幻灯片上所有动画效果
+ * List the animations
+ * Show all animations on a slide
  */
 export const getAnimationsDefinition: ToolDefinition = {
   name: 'wps_ppt_get_animations',
-  description: `获取幻灯片上所有动画效果的列表。
+  description: ` List all animations on a slide.
 
-使用场景：
-- "查看第1页有哪些动画"
-- "列出这页的所有动画"`,
+Use for:
+- "Which animations are on slide 1?"
+- "List all animations on this slide"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
     },
     required: ['slideIndex'],
@@ -264,19 +264,19 @@ export const getAnimationsHandler: ToolHandler = async (
           content: [
             {
               type: 'text',
-              text: `第 ${slideIndex} 页没有动画效果。`,
+              text: ` Slide ${slideIndex} has no animations. `,
             },
           ],
         };
       }
 
       const triggerName: Record<string, string> = {
-        onClick: '单击时',
-        withPrevious: '与上一动画同时',
-        afterPrevious: '上一动画之后',
+        onClick: 'on click',
+        withPrevious: 'with previous',
+        afterPrevious: 'after previous',
       };
 
-      let output = `第 ${slideIndex} 页的动画效果（共 ${animations.length} 个）：\n`;
+      let output = ` Animations on slide ${slideIndex} (${animations.length} in total):\n`;
       animations.forEach((anim) => {
         output += `  ${anim.index}. [${anim.shapeName}] ${anim.effect} - ${triggerName[anim.trigger] || anim.trigger}\n`;
       });
@@ -290,7 +290,7 @@ export const getAnimationsHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `获取动画列表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to list the animations: ${response.error}` }],
         error: response.error,
       };
     }
@@ -299,40 +299,40 @@ export const getAnimationsHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取动画列表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error listing the animations: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 4. 设置动画顺序 ====================
+// ==================== 4. Set the animation order ====================
 
 /**
- * 设置动画顺序
+ * Set the animation order
  * Change the playback order of animations
  */
 export const setAnimationOrderDefinition: ToolDefinition = {
   name: 'wps_ppt_set_animation_order',
-  description: `调整动画在时间线上的播放顺序。
+  description: ` Change the playback order of animations.
 
-使用场景：
-- "把第3个动画移到第1个播放"
-- "调整动画顺序"`,
+Use for:
+- "Play animation 3 first"
+- "Change the animation order"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       animationIndex: {
         type: 'number',
-        description: '当前动画索引（从1开始）',
+        description: 'Current animation index (starting from 1)',
       },
       newOrder: {
         type: 'number',
-        description: '新的播放顺序位置（从1开始）',
+        description: 'New playback position (starting from 1)',
       },
     },
     required: ['slideIndex', 'animationIndex', 'newOrder'],
@@ -365,7 +365,7 @@ export const setAnimationOrderHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `动画顺序调整成功！\n幻灯片: 第 ${slideIndex} 页\n动画 ${animationIndex} → 新位置 ${newOrder}`,
+            text: ` Animation order changed!\nSlide: ${slideIndex}\nAnimation ${animationIndex} → new position ${newOrder}`,
           },
         ],
       };
@@ -373,7 +373,7 @@ export const setAnimationOrderHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `调整动画顺序失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to change the animation order: ${response.error}` }],
         error: response.error,
       };
     }
@@ -382,49 +382,49 @@ export const setAnimationOrderHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `调整动画顺序出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error changing the animation order: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 5. 添加预设入场动画 ====================
+// ==================== 5. add a preset entrance animation ====================
 
 /**
- * 添加预设入场动画
- * 提供常用的入场动画预设，简化动画添加流程
+ * add a preset entrance animation
+ * Common entrance animation presets, to make adding animations easier
  */
 export const addAnimationPresetDefinition: ToolDefinition = {
   name: 'wps_ppt_add_animation_preset',
-  description: `为形状添加预设入场动画效果。
+  description: ` Add a preset entrance animation to a shape.
 
-支持的预设：
-- fadeIn: 淡入
-- flyIn: 飞入
-- wipe: 擦除
-- zoom: 缩放
-- bounce: 弹跳
-- spin: 旋转
+Supported presets:
+- fadeIn: fade in
+- flyIn: fly in
+- wipe: wipe
+- zoom: zoom
+- bounce: bounce
+- spin: spin
 
-使用场景：
-- "给标题加个淡入效果"
-- "让这个形状飞入"
-- "添加弹跳入场动画"`,
+Use for:
+- "Add a fade-in effect to the title"
+- "Make this shape fly in"
+- "Add a bounce entrance animation"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       preset: {
         type: 'string',
-        description: '预设动画类型',
+        description: 'Preset animation type',
         enum: ['fadeIn', 'flyIn', 'wipe', 'zoom', 'bounce', 'spin'],
       },
     },
@@ -454,12 +454,12 @@ export const addAnimationPresetHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const presetName: Record<string, string> = {
-        fadeIn: '淡入',
-        flyIn: '飞入',
-        wipe: '擦除',
-        zoom: '缩放',
-        bounce: '弹跳',
-        spin: '旋转',
+        fadeIn: 'fade in',
+        flyIn: 'fly in',
+        wipe: 'wipe',
+        zoom: 'zoom',
+        bounce: 'bounce',
+        spin: 'spin',
       };
 
       return {
@@ -468,7 +468,7 @@ export const addAnimationPresetHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `预设动画添加成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n预设: ${presetName[preset] || preset}\n动画序号: ${response.data.animationIndex}`,
+            text: ` Preset animation added!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nPreset: ${presetName[preset] || preset}\nAnimation number: ${response.data.animationIndex}`,
           },
         ],
       };
@@ -476,7 +476,7 @@ export const addAnimationPresetHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加预设动画失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add the preset animation: ${response.error}` }],
         error: response.error,
       };
     }
@@ -485,48 +485,48 @@ export const addAnimationPresetHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加预设动画出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding the preset animation: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 6. 添加强调动画 ====================
+// ==================== 6. Add an emphasis animation ====================
 
 /**
- * 添加强调动画
- * 为已有形状添加强调型动画效果，用于突出显示
+ * Add an emphasis animation
+ * Add an emphasis animation to an existing shape
  */
 export const addEmphasisAnimationDefinition: ToolDefinition = {
   name: 'wps_ppt_add_emphasis_animation',
-  description: `为形状添加强调动画效果，用于在演示时突出显示元素。
+  description: ` Add an emphasis animation to a shape, to highlight it during the presentation.
 
-支持的效果：
-- pulse: 脉冲
-- spin: 陀螺旋
-- grow: 放大/缩小
-- teeter: 跷跷板
-- colorPulse: 颜色脉冲
+Supported effects:
+- pulse: pulse
+- spin: spin
+- grow: grow/shrink
+- teeter: teeter
+- colorPulse: colour pulse
 
-使用场景：
-- "让这个元素闪烁突出"
-- "添加脉冲强调效果"
-- "让图片旋转强调"`,
+Use for:
+- "Make this element flash so it stands out"
+- "Add a pulse emphasis effect"
+- "Spin the image for emphasis"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       effect: {
         type: 'string',
-        description: '强调动画效果',
+        description: 'Emphasis animation',
         enum: ['pulse', 'spin', 'grow', 'teeter', 'colorPulse'],
       },
     },
@@ -556,11 +556,11 @@ export const addEmphasisAnimationHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const effectName: Record<string, string> = {
-        pulse: '脉冲',
-        spin: '陀螺旋',
-        grow: '放大/缩小',
-        teeter: '跷跷板',
-        colorPulse: '颜色脉冲',
+        pulse: 'pulse',
+        spin: 'spin',
+        grow: 'grow/shrink',
+        teeter: 'teeter',
+        colorPulse: 'colour pulse',
       };
 
       return {
@@ -569,7 +569,7 @@ export const addEmphasisAnimationHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `强调动画添加成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n效果: ${effectName[effect] || effect}\n动画序号: ${response.data.animationIndex}`,
+            text: ` Emphasis animation added!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nEffect: ${effectName[effect] || effect}\nAnimation number: ${response.data.animationIndex}`,
           },
         ],
       };
@@ -577,7 +577,7 @@ export const addEmphasisAnimationHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加强调动画失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add the emphasis animation: ${response.error}` }],
         error: response.error,
       };
     }
@@ -586,7 +586,7 @@ export const addEmphasisAnimationHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加强调动画出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding the emphasis animation: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -596,45 +596,45 @@ export const addEmphasisAnimationHandler: ToolHandler = async (
 
 /**
  * Set the slide transition
- * 为幻灯片设置页面切换动画
+ * Set the transition of a slide
  */
 export const setSlideTransitionDefinition: ToolDefinition = {
   name: 'wps_ppt_set_slide_transition',
-  description: `设置幻灯片的页面切换效果。
+  description: ` Set the transition of a slide.
 
-常用切换效果：
-- fade: 淡出
-- push: 推入
-- wipe: 擦除
-- split: 分割
-- reveal: 显露
-- cover: 覆盖
-- curtains: 帷幕
-- blinds: 百叶窗
+Common transitions:
+- fade: fade
+- push: push
+- wipe: wipe
+- split: split
+- reveal: reveal
+- cover: cover
+- curtains: curtains
+- blinds: blinds
 
-使用场景：
-- "给第1页加个淡出切换"
-- "设置页面切换为推入效果"
-- "添加切换动画"`,
+Use for:
+- "Add a fade transition to slide 1"
+- "Set the slide transition to push"
+- "Add a transition"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       effect: {
         type: 'string',
-        description: '切换效果名称',
+        description: 'Transition name',
       },
       duration: {
         type: 'number',
-        description: '切换持续时间（秒），默认1秒',
+        description: 'Transition duration (seconds), default 1',
       },
       sound: {
         type: 'string',
-        description: '切换时播放的声音文件路径（可选）',
+        description: 'Path of a sound file to play during the transition (optional)',
       },
     },
     required: ['slideIndex', 'effect'],
@@ -667,9 +667,9 @@ export const setSlideTransitionHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      let output = `切换效果设置成功！\n幻灯片: 第 ${slideIndex} 页\n效果: ${effect}\n持续时间: ${duration || 1} 秒`;
+      let output = ` Transition set!\nSlide: ${slideIndex}\nEffect: ${effect}\nDuration: ${duration || 1} s `;
       if (sound) {
-        output += `\n声音: ${sound}`;
+        output += `\n Sound: ${sound}`;
       }
 
       return {
@@ -681,7 +681,7 @@ export const setSlideTransitionHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置切换效果失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the transition: ${response.error}` }],
         error: response.error,
       };
     }
@@ -690,32 +690,32 @@ export const setSlideTransitionHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置切换效果出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the transition: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 8. 移除幻灯片切换效果 ====================
+// ==================== 8. Remove the slide transition ====================
 
 /**
- * 移除幻灯片切换效果
- * 清除指定幻灯片的切换动画
+ * Remove the slide transition
+ * Clear the transition of a slide
  */
 export const removeSlideTransitionDefinition: ToolDefinition = {
   name: 'wps_ppt_remove_slide_transition',
-  description: `移除幻灯片的切换效果。
+  description: ` Remove the transition of a slide.
 
-使用场景：
-- "取消第1页的切换效果"
-- "移除页面切换动画"`,
+Use for:
+- "Cancel the transition on slide 1"
+- "Remove the slide transition animation"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
     },
     required: ['slideIndex'],
@@ -744,7 +744,7 @@ export const removeSlideTransitionHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `切换效果已移除！\n幻灯片: 第 ${slideIndex} 页`,
+            text: ` Transition removed!\nSlide: ${slideIndex}`,
           },
         ],
       };
@@ -752,7 +752,7 @@ export const removeSlideTransitionHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `移除切换效果失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to remove the transition: ${response.error}` }],
         error: response.error,
       };
     }
@@ -761,37 +761,37 @@ export const removeSlideTransitionHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `移除切换效果出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error removing the transition: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 9. 应用切换效果到所有幻灯片 ====================
+// ==================== 9. Apply a transition to all slides ====================
 
 /**
- * 应用切换效果到所有幻灯片
- * 一次性为所有幻灯片设置统一的切换效果
+ * Apply a transition to all slides
+ * Set one transition on all slides
  */
 export const applyTransitionToAllDefinition: ToolDefinition = {
   name: 'wps_ppt_apply_transition_to_all',
-  description: `为所有幻灯片应用统一的切换效果。
+  description: ` Apply one transition to all slides.
 
-使用场景：
-- "给所有页面加上淡出切换"
-- "统一设置切换效果"
-- "所有幻灯片用推入切换"`,
+Use for:
+- "Add a fade transition to every slide"
+- "Use the same transition everywhere"
+- "Use the push transition on all slides"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       effect: {
         type: 'string',
-        description: '切换效果名称，如 "fade"、"push"、"wipe" 等',
+        description: 'Transition name, such as "fade", "push" or "wipe"',
       },
       duration: {
         type: 'number',
-        description: '切换持续时间（秒），默认1秒',
+        description: 'Transition duration (seconds), default 1',
       },
     },
     required: ['effect'],
@@ -827,7 +827,7 @@ export const applyTransitionToAllHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `切换效果已应用到所有幻灯片！\n效果: ${effect}\n持续时间: ${duration || 1} 秒\n应用页数: ${response.data.slideCount} 页`,
+            text: ` Transition applied to all slides!\nEffect: ${effect}\nDuration: ${duration || 1} s\nSlides: ${response.data.slideCount}`,
           },
         ],
       };
@@ -835,7 +835,7 @@ export const applyTransitionToAllHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `应用切换效果失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to apply the transition: ${response.error}` }],
         error: response.error,
       };
     }
@@ -844,14 +844,14 @@ export const applyTransitionToAllHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `应用切换效果出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error applying the transition: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有动画与切换相关的Tools
+ * Export all animation and transition Tools
  */
 export const animationTools: RegisteredTool[] = [
   { definition: addAnimationDefinition, handler: addAnimationHandler },

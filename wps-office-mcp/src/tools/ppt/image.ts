@@ -1,15 +1,15 @@
 /**
- * Input: PPT 图片操作参数（插入、删除、样式设置、幻灯片导出为图片）
- * Output: 图片操作结果
- * Pos: PPT 图片工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT图片Tools - 图片管理模块
- * 处理图片的插入、删除、样式设置以及幻灯片导出为位图操作
+ * Input: PPT image parameters (insert, delete, style, export slide as image)
+ * Output: image results
+ * Pos: PPT image tools. If you change this file, update this header and the README in its folder.
+ * PPT image tools
+ * Inserts, deletes and styles images, and exports slides as images
  *
- * 包含：
- * - wps_ppt_insert_ppt_image: 插入图片到幻灯片
- * - wps_ppt_delete_ppt_image: 删除幻灯片中的图片
- * - wps_ppt_set_image_style: 设置图片样式
- * - wps_ppt_export_slide_as_image: 将指定幻灯片导出为位图图片（PNG/JPG/GIF/BMP）
+ * Contains:
+ * - wps_ppt_insert_ppt_image: insert an image on a slide
+ * - wps_ppt_delete_ppt_image: delete an image from a slide
+ * - wps_ppt_set_image_style: Set the image style
+ * - wps_ppt_export_slide_as_image: export a slide as an image (PNG/JPG/GIF/BMP)
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -27,42 +27,42 @@ import { WpsAppType } from '../../types/wps';
 
 export const insertPptImageDefinition: ToolDefinition = {
   name: 'wps_ppt_insert_ppt_image',
-  description: `插入图片到幻灯片中。
+  description: ` Insert an image on a slide.
 
-支持常见图片格式（PNG、JPG、BMP、GIF等）。
-可以指定图片的位置和大小，不指定则使用默认值。
+Supports common image formats (PNG, JPG, BMP, GIF and more).
+Position and size are optional, with defaults if left out.
 
-使用场景：
-- "在第2页插入一张图片"
-- "把这张图片放到PPT里"
-- "在幻灯片右下角插入logo"`,
+Use for:
+- "Insert an image on slide 2"
+- "Put this picture in the PPT"
+- "Insert a logo at the bottom right of the slide: logo"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       filePath: {
         type: 'string',
-        description: '图片文件路径',
+        description: 'Image file path',
       },
       left: {
         type: 'number',
-        description: '左边距（磅），可选',
+        description: 'Left offset (points), optional',
       },
       top: {
         type: 'number',
-        description: '上边距（磅），可选',
+        description: 'Top offset (points), optional',
       },
       width: {
         type: 'number',
-        description: '宽度（磅），可选，不指定则按原始比例',
+        description: 'Width (points), optional. Keeps the original proportions if left out',
       },
       height: {
         type: 'number',
-        description: '高度（磅），可选，不指定则按原始比例',
+        description: 'Height (points), optional. Keeps the original proportions if left out',
       },
     },
     required: ['slideIndex', 'filePath'],
@@ -82,7 +82,7 @@ export const insertPptImageHandler: ToolHandler = async (
   };
 
   try {
-    // 跨平台参数对齐：macOS/Windows 底层均读取 params.path，需同时发送 path/imagePath 别名
+    // Cross-platform parameters: both macOS and Windows read params.path, so send path and imagePath
     const response = await wpsClient.executeMethod<{
       success: boolean;
       message: string;
@@ -94,11 +94,11 @@ export const insertPptImageHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      let text = `图片插入成功！\n幻灯片: 第 ${slideIndex} 页\n文件: ${filePath}`;
-      if (left !== undefined && top !== undefined) text += `\n位置: (${left}, ${top})`;
-      if (width !== undefined) text += `\n宽度: ${width}`;
-      if (height !== undefined) text += `\n高度: ${height}`;
-      if (response.data?.imageIndex) text += `\n图片索引: ${response.data.imageIndex}`;
+      let text = ` Image inserted!\nSlide: ${slideIndex}\nFile: ${filePath}`;
+      if (left !== undefined && top !== undefined) text += `\n Position: (${left}, ${top})`;
+      if (width !== undefined) text += `\n Width: ${width}`;
+      if (height !== undefined) text += `\n Height: ${height}`;
+      if (response.data?.imageIndex) text += `\n Image index: ${response.data.imageIndex}`;
 
       return {
         id: uuidv4(),
@@ -109,7 +109,7 @@ export const insertPptImageHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `插入图片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to insert the image: ${response.error}` }],
         error: response.error,
       };
     }
@@ -118,32 +118,32 @@ export const insertPptImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入图片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error inserting the image: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 2. 删除图片 ====================
+// ==================== 2. Delete an image ====================
 
 export const deletePptImageDefinition: ToolDefinition = {
   name: 'wps_ppt_delete_ppt_image',
-  description: `删除幻灯片中指定的图片。
+  description: ` Delete an image from a slide.
 
-使用场景：
-- "删除第2页的第1张图片"
-- "移除这张图片"`,
+Use for:
+- "Delete image 1 on slide 2"
+- "Remove this image"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       imageIndex: {
         type: 'number',
-        description: '图片索引（从1开始）',
+        description: 'Image index (starting from 1)',
       },
     },
     required: ['slideIndex', 'imageIndex'],
@@ -175,7 +175,7 @@ export const deletePptImageHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `图片删除成功！\n幻灯片: 第 ${slideIndex} 页\n图片: 第 ${imageIndex} 张`,
+            text: ` Image deleted!\nSlide: ${slideIndex}\nImage: ${imageIndex}`,
           },
         ],
       };
@@ -183,7 +183,7 @@ export const deletePptImageHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `删除图片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to delete the image: ${response.error}` }],
         error: response.error,
       };
     }
@@ -192,72 +192,72 @@ export const deletePptImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `删除图片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error deleting the image: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 3. 设置图片样式 ====================
+// ==================== 3. Set the image style ====================
 
 export const setImageStyleDefinition: ToolDefinition = {
   name: 'wps_ppt_set_image_style',
-  description: `设置幻灯片中指定图片的样式。
+  description: ` Set the style of an image on a slide.
 
-style对象属性：
-- border: 边框设置 {enabled: boolean, color: string, weight: number}
-- shadow: 阴影设置 {enabled: boolean, color: string, blur: number, offsetX: number, offsetY: number}
-- opacity: 透明度 (0-100)
-- rotation: 旋转角度 (0-360)
-- cropTop/cropBottom/cropLeft/cropRight: 裁剪比例 (0-1)
+style object properties:
+- border: border settings {enabled: boolean, color: string, weight: number}
+- shadow: shadow settings {enabled: boolean, color: string, blur: number, offsetX: number, offsetY: number}
+- opacity: Transparency (0-100)
+- rotation: rotation angle (0-360)
+- cropTop/cropBottom/cropLeft/cropRight: crop ratio (0-1)
 
-使用场景：
-- "给图片加边框"
-- "设置图片阴影效果"
-- "旋转图片45度"
-- "裁剪图片"`,
+Use for:
+- "Add a border to the image"
+- "Set an image shadow"
+- "Rotate the image 45 degrees"
+- "Crop the image"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       imageIndex: {
         type: 'number',
-        description: '图片索引（从1开始）',
+        description: 'Image index (starting from 1)',
       },
       style: {
         type: 'object',
-        description: '图片样式配置对象',
+        description: 'Image style object',
         properties: {
           border: {
             type: 'object',
-            description: '边框设置',
+            description: 'border settings ',
             properties: {
-              enabled: { type: 'boolean', description: '是否启用边框' },
-              color: { type: 'string', description: '边框颜色' },
-              weight: { type: 'number', description: '边框粗细（磅）' },
+              enabled: { type: 'boolean', description: 'Whether to show a border' },
+              color: { type: 'string', description: 'Border colour' },
+              weight: { type: 'number', description: 'Border weight (points)' },
             },
           },
           shadow: {
             type: 'object',
-            description: '阴影设置',
+            description: 'shadow settings ',
             properties: {
-              enabled: { type: 'boolean', description: '是否启用阴影' },
-              color: { type: 'string', description: '阴影颜色' },
-              blur: { type: 'number', description: '模糊半径' },
-              offsetX: { type: 'number', description: '水平偏移' },
-              offsetY: { type: 'number', description: '垂直偏移' },
+              enabled: { type: 'boolean', description: 'Whether to show a shadow' },
+              color: { type: 'string', description: 'Shadow colour' },
+              blur: { type: 'number', description: 'Blur radius' },
+              offsetX: { type: 'number', description: 'Horizontal offset' },
+              offsetY: { type: 'number', description: 'Vertical offset' },
             },
           },
-          opacity: { type: 'number', description: '透明度 (0-100)' },
-          rotation: { type: 'number', description: '旋转角度 (0-360)' },
-          cropTop: { type: 'number', description: '顶部裁剪比例 (0-1)' },
-          cropBottom: { type: 'number', description: '底部裁剪比例 (0-1)' },
-          cropLeft: { type: 'number', description: '左侧裁剪比例 (0-1)' },
-          cropRight: { type: 'number', description: '右侧裁剪比例 (0-1)' },
+          opacity: { type: 'number', description: 'Transparency (0-100)' },
+          rotation: { type: 'number', description: 'rotation angle (0-360)' },
+          cropTop: { type: 'number', description: 'Top crop ratio (0-1)' },
+          cropBottom: { type: 'number', description: 'Bottom crop ratio (0-1)' },
+          cropLeft: { type: 'number', description: 'Left crop ratio (0-1)' },
+          cropRight: { type: 'number', description: 'Right crop ratio (0-1)' },
         },
       },
     },
@@ -291,7 +291,7 @@ export const setImageStyleHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `图片样式设置成功！\n幻灯片: 第 ${slideIndex} 页\n图片: 第 ${imageIndex} 张`,
+            text: ` Image style set!\nSlide: ${slideIndex}\nImage: ${imageIndex}`,
           },
         ],
       };
@@ -299,7 +299,7 @@ export const setImageStyleHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置图片样式失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the image style: ${response.error}` }],
         error: response.error,
       };
     }
@@ -308,60 +308,60 @@ export const setImageStyleHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置图片样式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the image style: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 4. 导出幻灯片为图片 ====================
+// ==================== 4. Export a slide as an image ====================
 
 export const exportSlideAsImageDefinition: ToolDefinition = {
   name: 'wps_ppt_export_slide_as_image',
-  description: `将指定幻灯片导出为位图图片（PNG/JPG/JPEG/GIF/BMP）。
+  description: ` Export a slide as an image (PNG/JPG/JPEG/GIF/BMP).
 
-调用底层 WPS PowerPoint 原生接口 Slide.Export(FileName, FilterName, ScaleWidth, ScaleHeight)，
-实现 1:1 像素级还原，避免通过 PDF 中转再转图片造成的版式/字体/形状失真问题。
+Calls the native WPS Slide.Export(FileName, FilterName, ScaleWidth, ScaleHeight) interface,
+for a pixel-accurate result without the layout, font and shape distortion of going through PDF.
 
-支持的 format（FilterName）取值：
-- PNG（默认，推荐用于截图与无损展示）
-- JPG / JPEG（自动按 JPG 滤镜处理，体积更小）
-- GIF（限 256 色，适合简单图形）
-- BMP（无压缩位图，文件最大）
+Supported format (FilterName) values:
+- PNG (default, recommended for screenshots and lossless display)
+- JPG / JPEG (handled by the JPG filter, smaller files)
+- GIF (256 colours, suits simple graphics)
+- BMP (uncompressed, largest files)
 
-使用场景：
-- "把第3页 PPT 导出成 PNG 给我"
-- "导出整个演示文稿每一页为 1920x1080 的 JPG"
-- "把封面页保存为高清图片用于网页"
+Use for:
+- "Export slide 3 as a PNG for me"
+- "Export every slide of the presentation as a 1920x1080 JPG"
+- "Save the cover slide as a high-resolution image for the web"
 
-注意：
-- outputPath 必须是绝对路径
-- macOS 上建议输出到 ~/Downloads 或用户可写目录，避免沙箱权限拒绝
-- 不指定 width/height 时使用 1280x720（16:9 默认尺寸）`,
+Notes:
+- outputPath must be an absolute path
+- macOS : export to ~/Downloads or another folder you can write to, to avoid sandbox permission errors
+- Uses 1280x720 (16:9 default) if width and height are left out `,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片序号（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       outputPath: {
         type: 'string',
-        description: '输出图片文件的绝对路径（如 /Users/xxx/Downloads/slide1.png）',
+        description: 'Absolute path of the output image (such as /Users/xxx/Downloads/slide1.png)',
       },
       format: {
         type: 'string',
         enum: ['PNG', 'JPG', 'JPEG', 'GIF', 'BMP'],
-        description: '图片格式，默认 PNG',
+        description: 'Image format, default PNG',
       },
       width: {
         type: 'number',
-        description: '输出图片宽度（像素），默认 1280',
+        description: 'Output image width (pixels), default 1280',
       },
       height: {
         type: 'number',
-        description: '输出图片高度（像素），默认 720',
+        description: 'Output image height (pixels), default 720',
       },
     },
     required: ['slideIndex', 'outputPath'],
@@ -379,7 +379,7 @@ export const exportSlideAsImageHandler: ToolHandler = async (
     height?: number;
   };
 
-  // 归一化 format：JPEG 在 WPS COM 中实际对应 JPG 滤镜
+  // Normalise format: JPEG uses the JPG filter in WPS COM
   const rawFormat = (format || 'PNG').toUpperCase();
   const filterName = rawFormat === 'JPEG' ? 'JPG' : rawFormat;
   const finalWidth = width || 1280;
@@ -397,7 +397,7 @@ export const exportSlideAsImageHandler: ToolHandler = async (
       {
         slideIndex,
         outputPath,
-        // 跨平台参数对齐：macOS/Windows 底层兼容 path/outputPath 双别名
+        // Cross-platform parameters: both path and outputPath are accepted on macOS and Windows
         path: outputPath,
         format: filterName,
         width: finalWidth,
@@ -408,11 +408,11 @@ export const exportSlideAsImageHandler: ToolHandler = async (
 
     if (response.success) {
       const text =
-        `幻灯片导出图片成功！\n` +
-        `幻灯片: 第 ${slideIndex} 页\n` +
-        `格式: ${filterName}\n` +
-        `尺寸: ${finalWidth} x ${finalHeight}\n` +
-        `输出路径: ${outputPath}`;
+        ` Slide exported as an image!\n` +
+        ` Slide: ${slideIndex}\n` +
+        ` Format: ${filterName}\n` +
+        ` Size: ${finalWidth} x ${finalHeight}\n` +
+        ` Output path: ${outputPath}`;
 
       return {
         id: uuidv4(),
@@ -423,7 +423,7 @@ export const exportSlideAsImageHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `导出幻灯片为图片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to export the slide as an image: ${response.error}` }],
         error: response.error,
       };
     }
@@ -432,45 +432,45 @@ export const exportSlideAsImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `导出幻灯片为图片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error exporting the slide as an image: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 5. 原位替换图片（换图不动版式） ====================
+// ==================== 5. Replace an image in place (layout does not move) ====================
 
 export const replacePptImageDefinition: ToolDefinition = {
   name: 'wps_ppt_replace_ppt_image',
-  description: `原位替换幻灯片中的某张图片：保留原图的位置、尺寸、旋转角度，删除旧图后在同一矩形内插入新图。用于在保持版式不变的前提下把模板里的旧图换成自己的图。
+  description: ` Replace an image on a slide in place: keeps the position, size and rotation, deletes the old image and inserts the new one in the same rectangle. Use it to swap template images for your own without moving the layout.
 
-使用场景：
-- "把第5页的第2个形状（图片）换成 D:/figs/图15.png，位置大小不变"
-- "替换封面主视觉图，但保持原来的排版"
-- "把这页的配图换掉，别动版式"
+Use for:
+- "Replace shape 2 (image) on slide 5 with D:/figs/fig15.png, same position and size"
+- "Replace the main cover image but keep the layout"
+- "Change the picture on this slide without touching the layout"
 
-说明：
-- 先用 wps_ppt_get_shapes 查到目标图片的形状索引(shapeIndex)
-- 新图会被拉伸/适配到旧图原有的位置与尺寸，从而不破坏版式`,
+Notes:
+- Find the shape index of the image with wps_ppt_get_shapes first (shapeIndex)
+- The new image is fitted to the position and size of the old one, so the layout is not disturbed `,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '要替换的图片形状索引（从1开始，通过 get_shapes 获取）',
+        description: 'Shape index of the image to replace (starting from 1, from get_shapes)',
       },
       name: {
         type: 'string',
-        description: '要替换的图片形状名称（与 shapeIndex 二选一）',
+        description: 'Shape name of the image to replace (use this or shapeIndex)',
       },
       filePath: {
         type: 'string',
-        description: '新图片文件的完整路径',
+        description: 'Full path of the new image file',
       },
     },
     required: ['slideIndex', 'filePath'],
@@ -509,7 +509,7 @@ export const replacePptImageHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `图片已原位替换（位置尺寸不变）！\n幻灯片: 第 ${slideIndex} 页\n新图: ${filePath}\n位置: (${Math.round(response.data.left)}, ${Math.round(response.data.top)})  尺寸: ${Math.round(response.data.width)} x ${Math.round(response.data.height)}`,
+            text: ` Image replaced in place (same position and size)!\nSlide: ${slideIndex}\nNew image: ${filePath}\nPosition: (${Math.round(response.data.left)}, ${Math.round(response.data.top)})  Size: ${Math.round(response.data.width)} x ${Math.round(response.data.height)}`,
           },
         ],
       };
@@ -517,7 +517,7 @@ export const replacePptImageHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `替换图片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to replace the image: ${response.error}` }],
         error: response.error,
       };
     }
@@ -526,14 +526,14 @@ export const replacePptImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `替换图片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error replacing the image: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有图片相关的Tools
+ * Export all image Tools
  */
 export const imageTools: RegisteredTool[] = [
   { definition: insertPptImageDefinition, handler: insertPptImageHandler },

@@ -1,33 +1,33 @@
 /**
- * Input: 幻灯片操作工具参数
- * Output: 幻灯片操作结果
- * Pos: PPT 幻灯片操作工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
+ * Input: slide operation parameters
+ * Output: slide operation results
+ * Pos: PPT slide operation tools. If you change this file, update this header and the README in its folder.
  *
- * 幻灯片操作Tools - 删除/复制/移动/查询/切换/布局/备注
+ * Slide operation tools - delete, copy, move, query, switch, layout and notes
  *
- * 包含：
- * - wps_ppt_delete_slide: 删除指定幻灯片
- * - wps_ppt_duplicate_slide: 复制幻灯片
+ * Contains:
+ * - wps_ppt_delete_slide: delete a slide
+ * - wps_ppt_duplicate_slide: Duplicate a slide
  * - wps_ppt_move_slide: Move a slide to a position
- * - wps_ppt_get_slide_count: 获取幻灯片总数
- * - wps_ppt_get_slide_info: 获取指定幻灯片的详细信息
- * - wps_ppt_switch_slide: 切换到指定幻灯片
- * - wps_ppt_set_slide_layout: 设置幻灯片版式布局
- * - wps_ppt_get_slide_notes: 获取幻灯片备注内容
- * - wps_ppt_set_slide_notes: 设置幻灯片备注
+ * - wps_ppt_get_slide_count: get the number of slides
+ * - wps_ppt_get_slide_info: get slide details
+ * - wps_ppt_switch_slide: Switch to a slide
+ * - wps_ppt_set_slide_layout: set the slide layout
+ * - wps_ppt_get_slide_notes: get the slide notes
+ * - wps_ppt_set_slide_notes: Set the slide notes
  * - wps_ppt_add_shape: Add a shape
- * - wps_ppt_set_shape_style: 设置形状样式
+ * - wps_ppt_set_shape_style: Set the shape style
  * - wps_ppt_add_textbox: Add a text box
- * - wps_ppt_set_slide_title: 设置幻灯片标题
+ * - wps_ppt_set_slide_title: Set the slide title
  * - wps_ppt_insert_image: Insert an image
- * - wps_ppt_set_shape_text: 设置形状文字
- * - wps_ppt_set_animation: 设置元素动画
- * - wps_ppt_set_background: 设置幻灯片背景
- * - wps_ppt_set_slide_size: 设置幻灯片尺寸
+ * - wps_ppt_set_shape_text: set the shape text
+ * - wps_ppt_set_animation: set an element animation
+ * - wps_ppt_set_background: Set the slide background
+ * - wps_ppt_set_slide_size: set the slide size
  * - wps_ppt_set_transition: Set the slide transition
  * - wps_ppt_add_chart: Insert a chart on a slide
- * - wps_ppt_set_shape_fill: 设置形状填充颜色
- * - wps_ppt_add_speaker_notes: 添加演讲者备注
+ * - wps_ppt_set_shape_fill: set the shape fill colour
+ * - wps_ppt_add_speaker_notes: add speaker notes
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -42,24 +42,24 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 // ============================================================
-// 1. wps_ppt_delete_slide - 删除指定幻灯片
+// 1. wps_ppt_delete_slide - delete a slide
 // ============================================================
 
 export const deleteSlideDefinition: ToolDefinition = {
   name: 'wps_ppt_delete_slide',
-  description: `删除指定的幻灯片。
+  description: ` Delete a slide.
 
-使用场景：
-- "删除第3页幻灯片"
-- "把最后一页删掉"
-- "移除多余的页面"`,
+Use for:
+- "Delete slide 3"
+- "Delete the last slide"
+- "Remove the extra slides"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '要删除的幻灯片索引（从1开始）',
+        description: 'Index of the slide to delete (starting from 1)',
       },
     },
     required: ['slideIndex'],
@@ -88,7 +88,7 @@ export const deleteSlideHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片删除成功！\n已删除: 第 ${slideIndex} 页`,
+            text: ` Slide deleted!\nDeleted: slide ${slideIndex}`,
           },
         ],
       };
@@ -96,7 +96,7 @@ export const deleteSlideHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `删除幻灯片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to delete the slide: ${response.error}` }],
         error: response.error,
       };
     }
@@ -105,31 +105,31 @@ export const deleteSlideHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `删除幻灯片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error deleting the slide: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 2. wps_ppt_duplicate_slide - 复制幻灯片
+// 2. wps_ppt_duplicate_slide - Duplicate a slide
 // ============================================================
 
 export const duplicateSlideDefinition: ToolDefinition = {
   name: 'wps_ppt_duplicate_slide',
-  description: `复制指定的幻灯片，在其后插入副本。
+  description: ` Duplicate a slide and insert the copy after it.
 
-使用场景：
-- "复制第2页幻灯片"
-- "把这页再复制一份"
-- "克隆当前幻灯片"`,
+Use for:
+- "Copy slide 2"
+- "Make another copy of this slide"
+- "Clone the current slide"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '要复制的幻灯片索引（从1开始）',
+        description: 'Index of the slide to copy (starting from 1)',
       },
     },
     required: ['slideIndex'],
@@ -159,7 +159,7 @@ export const duplicateSlideHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片复制成功！\n源幻灯片: 第 ${slideIndex} 页\n副本位置: 第 ${response.data.newSlideIndex} 页`,
+            text: ` Slide duplicated!\nSource slide: ${slideIndex}\nCopy at: ${response.data.newSlideIndex}`,
           },
         ],
       };
@@ -167,7 +167,7 @@ export const duplicateSlideHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `复制幻灯片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to copy the slide: ${response.error}` }],
         error: response.error,
       };
     }
@@ -176,7 +176,7 @@ export const duplicateSlideHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `复制幻灯片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error copying the slide: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -188,23 +188,23 @@ export const duplicateSlideHandler: ToolHandler = async (
 
 export const moveSlideDefinition: ToolDefinition = {
   name: 'wps_ppt_move_slide',
-  description: `移动幻灯片到指定位置。
+  description: ` Move a slide to a position.
 
-使用场景：
-- "把第5页移到第2页"
-- "把最后一页移到开头"
-- "调整幻灯片顺序"`,
+Use for:
+- "Move slide 5 to position 2"
+- "Move the last slide to the front"
+- "Change the slide order"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       fromIndex: {
         type: 'number',
-        description: '原位置索引（从1开始）',
+        description: 'Original position (starting from 1)',
       },
       toIndex: {
         type: 'number',
-        description: '目标位置索引（从1开始）',
+        description: 'Target position (starting from 1)',
       },
     },
     required: ['fromIndex', 'toIndex'],
@@ -236,7 +236,7 @@ export const moveSlideHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片移动成功！\n从第 ${fromIndex} 页 → 移到第 ${toIndex} 页`,
+            text: ` Slide moved!\nFrom ${fromIndex} → to ${toIndex}`,
           },
         ],
       };
@@ -244,7 +244,7 @@ export const moveSlideHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `移动幻灯片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to move the slide: ${response.error}` }],
         error: response.error,
       };
     }
@@ -253,24 +253,24 @@ export const moveSlideHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `移动幻灯片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error moving the slide: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 4. wps_ppt_get_slide_count - 获取幻灯片总数
+// 4. wps_ppt_get_slide_count - get the number of slides
 // ============================================================
 
 export const getSlideCountDefinition: ToolDefinition = {
   name: 'wps_ppt_get_slide_count',
-  description: `获取演示文稿中的幻灯片总数。
+  description: ` Get the total number of slides in the presentation.
 
-使用场景：
-- "一共有多少页幻灯片"
-- "PPT有几页"
-- "查看幻灯片数量"`,
+Use for:
+- "How many slides are there?"
+- "PPT has how many slides?"
+- "Show the number of slides"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
@@ -300,7 +300,7 @@ export const getSlideCountHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `当前演示文稿共有 ${response.data.count} 页幻灯片`,
+            text: ` The current presentation has ${response.data.count} slides `,
           },
         ],
       };
@@ -308,7 +308,7 @@ export const getSlideCountHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `获取幻灯片总数失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to get the number of slides: ${response.error}` }],
         error: response.error,
       };
     }
@@ -317,31 +317,31 @@ export const getSlideCountHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取幻灯片总数出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error getting the number of slides: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 5. wps_ppt_get_slide_info - 获取指定幻灯片的详细信息
+// 5. wps_ppt_get_slide_info - get slide details
 // ============================================================
 
 export const getSlideInfoDefinition: ToolDefinition = {
   name: 'wps_ppt_get_slide_info',
-  description: `获取指定幻灯片的详细信息，包括布局、元素列表等。
+  description: ` Get slide details, including layout and element list.
 
-使用场景：
-- "查看第3页的信息"
-- "这页有什么内容"
-- "获取幻灯片详情"`,
+Use for:
+- "Show the information for slide 3"
+- "What is on this slide?"
+- "Get the slide details"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始）',
+        description: 'Slide index (starting from 1)',
       },
     },
     required: ['slideIndex'],
@@ -373,12 +373,12 @@ export const getSlideInfoHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const info = response.data;
-      let output = `第 ${info.slideIndex} 页幻灯片信息：\n`;
-      output += `布局: ${info.layout}\n`;
-      output += `元素数量: ${info.shapesCount}\n`;
+      let output = ` Slide ${info.slideIndex}:\n`;
+      output += ` Layout: ${info.layout}\n`;
+      output += ` Elements: ${info.shapesCount}\n`;
 
       if (info.shapes && info.shapes.length > 0) {
-        output += `\n元素列表：\n`;
+        output += `\n Element list:\n`;
         info.shapes.forEach((shape, i) => {
           output += `  ${i + 1}. [${shape.type}] ${shape.name}`;
           if (shape.text) {
@@ -397,7 +397,7 @@ export const getSlideInfoHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `获取幻灯片信息失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to get the slide details: ${response.error}` }],
         error: response.error,
       };
     }
@@ -406,31 +406,31 @@ export const getSlideInfoHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取幻灯片信息出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error getting the slide details: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 6. wps_ppt_switch_slide - 切换到指定幻灯片
+// 6. wps_ppt_switch_slide - Switch to a slide
 // ============================================================
 
 export const switchSlideDefinition: ToolDefinition = {
   name: 'wps_ppt_switch_slide',
-  description: `切换到指定的幻灯片页面。
+  description: ` Switch to a slide.
 
-使用场景：
-- "切换到第5页"
-- "跳到最后一页"
-- "显示第1页"`,
+Use for:
+- "Go to slide 5"
+- "Jump to the last slide"
+- "Show slide 1"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '目标幻灯片索引（从1开始）',
+        description: 'Index of the target slide (starting from 1)',
       },
     },
     required: ['slideIndex'],
@@ -459,7 +459,7 @@ export const switchSlideHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `已切换到第 ${slideIndex} 页幻灯片`,
+            text: ` Switched to slide ${slideIndex}`,
           },
         ],
       };
@@ -467,7 +467,7 @@ export const switchSlideHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `切换幻灯片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to switch slide: ${response.error}` }],
         error: response.error,
       };
     }
@@ -476,44 +476,44 @@ export const switchSlideHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `切换幻灯片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error switching slide: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 7. wps_ppt_set_slide_layout - 设置幻灯片版式布局
+// 7. wps_ppt_set_slide_layout - set the slide layout
 // ============================================================
 
 export const setSlideLayoutDefinition: ToolDefinition = {
   name: 'wps_ppt_set_slide_layout',
-  description: `设置幻灯片的版式布局。
+  description: ` Set the slide layout.
 
-支持的布局类型：
-- title: 标题页
-- title_content: 标题+内容
-- blank: 空白页
-- two_column: 两栏内容
-- comparison: 对比布局
-- section_header: 节标题
-- title_only: 仅标题
+Supported layouts:
+- title: title slide
+- title_content: title and content
+- blank: blank
+- two_column: two columns
+- comparison: comparison
+- section_header: section header
+- title_only: title only
 
-使用场景：
-- "把这页改成空白布局"
-- "设置为两栏内容"
-- "改成标题页版式"`,
+Use for:
+- "Make this a blank slide"
+- "Set it to two columns"
+- "Change it to the title slide layout"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始）',
+        description: 'Slide index (starting from 1)',
       },
       layout: {
         type: 'string',
-        description: '布局名称',
+        description: 'Layout name',
       },
     },
     required: ['slideIndex', 'layout'],
@@ -540,13 +540,13 @@ export const setSlideLayoutHandler: ToolHandler = async (
 
     if (response.success) {
       const layoutName: Record<string, string> = {
-        title: '标题页',
-        title_content: '标题+内容',
-        blank: '空白页',
-        two_column: '两栏内容',
-        comparison: '对比布局',
-        section_header: '节标题',
-        title_only: '仅标题',
+        title: 'title slide',
+        title_content: 'title and content',
+        blank: 'blank',
+        two_column: 'two columns',
+        comparison: 'comparison',
+        section_header: 'section header',
+        title_only: 'title only',
       };
 
       return {
@@ -555,7 +555,7 @@ export const setSlideLayoutHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片布局设置成功！\n幻灯片: 第 ${slideIndex} 页\n布局: ${layoutName[layout] || layout}`,
+            text: ` Slide layout set!\nSlide: ${slideIndex}\nLayout: ${layoutName[layout] || layout}`,
           },
         ],
       };
@@ -563,7 +563,7 @@ export const setSlideLayoutHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置幻灯片布局失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the slide layout: ${response.error}` }],
         error: response.error,
       };
     }
@@ -572,31 +572,31 @@ export const setSlideLayoutHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置幻灯片布局出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the slide layout: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 8. wps_ppt_get_slide_notes - 获取幻灯片备注内容
+// 8. wps_ppt_get_slide_notes - get the slide notes
 // ============================================================
 
 export const getSlideNotesDefinition: ToolDefinition = {
   name: 'wps_ppt_get_slide_notes',
-  description: `获取指定幻灯片的备注内容。
+  description: ` Get the notes of a slide.
 
-使用场景：
-- "查看第3页的备注"
-- "读取演讲备注"
-- "这页有什么备注"`,
+Use for:
+- "Show the notes on slide 3"
+- "Read the speaker notes"
+- "Does this slide have notes?"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始）',
+        description: 'Slide index (starting from 1)',
       },
     },
     required: ['slideIndex'],
@@ -628,8 +628,8 @@ export const getSlideNotesHandler: ToolHandler = async (
           {
             type: 'text',
             text: notes
-              ? `第 ${slideIndex} 页备注内容：\n${notes}`
-              : `第 ${slideIndex} 页没有备注内容`,
+              ? ` Notes on slide ${slideIndex}:\n${notes}`
+              : ` Slide ${slideIndex} has no notes `,
           },
         ],
       };
@@ -637,7 +637,7 @@ export const getSlideNotesHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `获取幻灯片备注失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to get the slide notes: ${response.error}` }],
         error: response.error,
       };
     }
@@ -646,35 +646,35 @@ export const getSlideNotesHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取幻灯片备注出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error getting the slide notes: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 9. wps_ppt_set_slide_notes - 设置幻灯片备注
+// 9. wps_ppt_set_slide_notes - Set the slide notes
 // ============================================================
 
 export const setSlideNotesDefinition: ToolDefinition = {
   name: 'wps_ppt_set_slide_notes',
-  description: `设置幻灯片的备注内容，用于演讲提示。
+  description: ` Set the notes of a slide, used as speaking prompts.
 
-使用场景：
-- "给第1页添加备注"
-- "写一些演讲提示"
-- "修改备注内容"`,
+Use for:
+- "Add notes to slide 1"
+- "Write some speaking prompts"
+- "Change the notes"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始）',
+        description: 'Slide index (starting from 1)',
       },
       notes: {
         type: 'string',
-        description: '备注内容',
+        description: 'Notes text',
       },
     },
     required: ['slideIndex', 'notes'],
@@ -706,7 +706,7 @@ export const setSlideNotesHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片备注设置成功！\n幻灯片: 第 ${slideIndex} 页\n备注内容: "${notes.substring(0, 80)}${notes.length > 80 ? '...' : ''}"`,
+            text: ` Slide notes set!\nSlide: ${slideIndex}\nNotes: "${notes.substring(0, 80)}${notes.length > 80 ? '...' : ''}"`,
           },
         ],
       };
@@ -714,7 +714,7 @@ export const setSlideNotesHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置幻灯片备注失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the slide notes: ${response.error}` }],
         error: response.error,
       };
     }
@@ -723,7 +723,7 @@ export const setSlideNotesHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置幻灯片备注出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the slide notes: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -735,60 +735,60 @@ export const setSlideNotesHandler: ToolHandler = async (
 
 export const addShapeDefinition: ToolDefinition = {
   name: 'wps_ppt_add_shape',
-  description: `在幻灯片中添加形状。
+  description: ` Add a shape to a slide.
 
-支持的形状类型：
-- rectangle: 矩形
-- oval: 椭圆
-- triangle: 三角形
-- diamond: 菱形
-- pentagon: 五边形
-- hexagon: 六边形
-- arrow: 箭头
-- star: 星形
-- heart: 心形
-- cloud: 云形
+Supported shapes:
+- rectangle: rectangle
+- oval: oval
+- triangle: triangle
+- diamond: diamond
+- pentagon: pentagon
+- hexagon: hexagon
+- arrow: arrow
+- star: star
+- heart: heart
+- cloud: cloud
 
-使用场景：
-- "在第1页添加一个矩形"
-- "插入一个蓝色的圆形"
-- "添加一个带文字的箭头"`,
+Use for:
+- "Add a rectangle to slide 1"
+- "Insert a blue circle"
+- "Add an arrow with text"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始），默认1',
+        description: 'Slide index (starting from 1), default 1',
       },
       type: {
         type: 'string',
-        description: '形状类型',
+        description: 'Shape type',
         enum: ['rectangle', 'oval', 'triangle', 'diamond', 'pentagon', 'hexagon', 'arrow', 'star', 'heart', 'cloud'],
       },
       left: {
         type: 'number',
-        description: '左边距（像素），默认100',
+        description: 'Left offset (pixels), default 100',
       },
       top: {
         type: 'number',
-        description: '上边距（像素），默认100',
+        description: 'Top offset (pixels), default 100',
       },
       width: {
         type: 'number',
-        description: '宽度（像素），默认100',
+        description: 'Width (pixels), default 100',
       },
       height: {
         type: 'number',
-        description: '高度（像素），默认100',
+        description: 'Height (pixels), default 100',
       },
       text: {
         type: 'string',
-        description: '形状内的文本',
+        description: 'Text inside the shape',
       },
       fillColor: {
         type: 'string',
-        description: '填充颜色，十六进制如 #FF0000',
+        description: 'Fill colour in hexadecimal, such as #FF0000',
       },
     },
     required: [],
@@ -832,9 +832,9 @@ export const addShapeHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const shapeNameMap: Record<string, string> = {
-        rectangle: '矩形', oval: '椭圆', triangle: '三角形', diamond: '菱形',
-        pentagon: '五边形', hexagon: '六边形', arrow: '箭头', star: '星形',
-        heart: '心形', cloud: '云形',
+        rectangle: 'rectangle', oval: 'oval', triangle: 'triangle', diamond: 'diamond',
+        pentagon: 'pentagon', hexagon: 'hexagon', arrow: 'arrow', star: 'star',
+        heart: 'heart', cloud: 'cloud',
       };
       const typeName = shapeNameMap[type || 'rectangle'] || type;
 
@@ -844,7 +844,7 @@ export const addShapeHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `形状添加成功！\n幻灯片: 第 ${response.data.slideIndex} 页\n形状类型: ${typeName}\n形状名称: ${response.data.name}${text ? `\n文本: ${text}` : ''}${fillColor ? `\n填充色: ${fillColor}` : ''}`,
+            text: ` Shape added!\nSlide: ${response.data.slideIndex}\nShape type: ${typeName}\nShape name: ${response.data.name}${text ? `\nText: ${text}` : ''}${fillColor ? `\nFill colour: ${fillColor}` : ''}`,
           },
         ],
       };
@@ -852,7 +852,7 @@ export const addShapeHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加形状失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add the shape: ${response.error}` }],
         error: response.error,
       };
     }
@@ -861,51 +861,51 @@ export const addShapeHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加形状出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding the shape: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 11. wps_ppt_set_shape_style - 设置形状样式
+// 11. wps_ppt_set_shape_style - Set the shape style
 // ============================================================
 
 export const setShapeStyleDefinition: ToolDefinition = {
   name: 'wps_ppt_set_shape_style',
-  description: `设置幻灯片中形状的样式，包括填充颜色、边框颜色和边框粗细。
+  description: ` Set the style of a shape on a slide, including fill colour, border colour and border weight.
 
-使用场景：
-- "把矩形改成红色"
-- "设置形状的边框为蓝色"
-- "修改形状样式"`,
+Use for:
+- "Make the rectangle red"
+- "Give the shape a blue border"
+- "Change the shape style"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始），默认1',
+        description: 'Slide index (starting from 1), default 1',
       },
       name: {
         type: 'string',
-        description: '形状名称（通过getSlideInfo获取）',
+        description: 'Shape name (from getSlideInfo)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（与name二选一）',
+        description: 'Shape index (use this or name)',
       },
       fillColor: {
         type: 'string',
-        description: '填充颜色，十六进制如 #FF0000',
+        description: 'Fill colour in hexadecimal, such as #FF0000',
       },
       lineColor: {
         type: 'string',
-        description: '边框颜色，十六进制如 #000000',
+        description: 'Border colour in hexadecimal, such as #000000',
       },
       lineWidth: {
         type: 'number',
-        description: '边框粗细（磅）',
+        description: 'Border weight (points)',
       },
     },
     required: [],
@@ -943,10 +943,10 @@ export const setShapeStyleHandler: ToolHandler = async (
     );
 
     if (response.success && response.data) {
-      let output = `形状样式设置成功！\n形状: ${response.data.name}`;
-      if (fillColor) output += `\n填充色: ${fillColor}`;
-      if (lineColor) output += `\n边框色: ${lineColor}`;
-      if (lineWidth) output += `\n边框粗细: ${lineWidth}pt`;
+      let output = ` Shape style set!\nShape: ${response.data.name}`;
+      if (fillColor) output += `\n Fill colour: ${fillColor}`;
+      if (lineColor) output += `\n Border colour: ${lineColor}`;
+      if (lineWidth) output += `\n Border weight: ${lineWidth}pt`;
 
       return {
         id: uuidv4(),
@@ -957,7 +957,7 @@ export const setShapeStyleHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置形状样式失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the shape style: ${response.error}` }],
         error: response.error,
       };
     }
@@ -966,7 +966,7 @@ export const setShapeStyleHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置形状样式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the shape style: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -978,47 +978,47 @@ export const setShapeStyleHandler: ToolHandler = async (
 
 export const addTextboxDefinition: ToolDefinition = {
   name: 'wps_ppt_add_textbox',
-  description: `在幻灯片中添加文本框。
+  description: ` Add a text box to a slide.
 
-使用场景：
-- "在第1页添加一个文本框"
-- "插入一个写着标题的文本框"
-- "添加文本框并设置字号"`,
+Use for:
+- "Add a text box to slide 1"
+- "Insert a text box with a title in it"
+- "Add a text box and set the font size"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始），默认1',
+        description: 'Slide index (starting from 1), default 1',
       },
       left: {
         type: 'number',
-        description: '左边距（像素），默认100',
+        description: 'Left offset (pixels), default 100',
       },
       top: {
         type: 'number',
-        description: '上边距（像素），默认100',
+        description: 'Top offset (pixels), default 100',
       },
       width: {
         type: 'number',
-        description: '宽度（像素），默认200',
+        description: 'Width (pixels), default 200',
       },
       height: {
         type: 'number',
-        description: '高度（像素），默认50',
+        description: 'Height (pixels), default 50',
       },
       text: {
         type: 'string',
-        description: '文本框内容',
+        description: 'Text box content',
       },
       fontSize: {
         type: 'number',
-        description: '字号大小',
+        description: 'Font size',
       },
       fontName: {
         type: 'string',
-        description: '字体名称，如 "微软雅黑"',
+        description: 'Font name, such as "Microsoft YaHei"',
       },
     },
     required: [],
@@ -1067,7 +1067,7 @@ export const addTextboxHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `文本框添加成功！\n幻灯片: 第 ${response.data.slideIndex} 页\n名称: ${response.data.name}${text ? `\n内容: "${text}"` : ''}${fontSize ? `\n字号: ${fontSize}` : ''}${fontName ? `\n字体: ${fontName}` : ''}`,
+            text: ` Text box added!\nSlide: ${response.data.slideIndex}\nName: ${response.data.name}${text ? `\nContent: "${text}"` : ''}${fontSize ? `\nFont size: ${fontSize}` : ''}${fontName ? `\nFont: ${fontName}` : ''}`,
           },
         ],
       };
@@ -1075,7 +1075,7 @@ export const addTextboxHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加文本框失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add a text box: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1084,35 +1084,35 @@ export const addTextboxHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加文本框出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding the text box: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 13. wps_ppt_set_slide_title - 设置幻灯片标题
+// 13. wps_ppt_set_slide_title - Set the slide title
 // ============================================================
 
 export const setSlideTitleDefinition: ToolDefinition = {
   name: 'wps_ppt_set_slide_title',
-  description: `设置幻灯片的标题文本。
+  description: ` Set the title of a slide.
 
-使用场景：
-- "把第1页标题改成'年度总结'"
-- "设置标题为'项目进展'"
-- "修改幻灯片标题"`,
+Use for:
+- "Change the title of slide 1 to 'Annual review'"
+- "Set the title to 'Project progress'"
+- "Change the slide title"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始），默认1',
+        description: 'Slide index (starting from 1), default 1',
       },
       title: {
         type: 'string',
-        description: '标题文本',
+        description: 'Title text',
       },
     },
     required: ['title'],
@@ -1149,7 +1149,7 @@ export const setSlideTitleHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片标题设置成功！\n幻灯片: 第 ${response.data.slideIndex} 页\n标题: "${response.data.title}"`,
+            text: ` Slide title set!\nSlide: ${response.data.slideIndex}\nTitle: "${response.data.title}"`,
           },
         ],
       };
@@ -1157,7 +1157,7 @@ export const setSlideTitleHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置幻灯片标题失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the slide title: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1166,7 +1166,7 @@ export const setSlideTitleHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置幻灯片标题出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the slide title: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -1178,39 +1178,39 @@ export const setSlideTitleHandler: ToolHandler = async (
 
 export const insertImageDefinition: ToolDefinition = {
   name: 'wps_ppt_insert_image',
-  description: `在幻灯片中插入图片。
+  description: ` Insert an image on a slide.
 
-使用场景：
-- "在第1页插入一张图片"
-- "添加图片到幻灯片"
-- "把这个图片放到PPT里"`,
+Use for:
+- "Insert an image on slide 1"
+- "Add a picture to the slide"
+- "Put this image in the PPT"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始），默认1',
+        description: 'Slide index (starting from 1), default 1',
       },
       path: {
         type: 'string',
-        description: '图片文件的完整路径',
+        description: 'Full path of the image file',
       },
       left: {
         type: 'number',
-        description: '左边距（像素），默认100',
+        description: 'Left offset (pixels), default 100',
       },
       top: {
         type: 'number',
-        description: '上边距（像素），默认100',
+        description: 'Top offset (pixels), default 100',
       },
       width: {
         type: 'number',
-        description: '宽度（像素），不填则保持原始尺寸',
+        description: 'Width (pixels). Keeps the original size if left out',
       },
       height: {
         type: 'number',
-        description: '高度（像素），不填则保持原始尺寸',
+        description: 'Height (pixels). Keeps the original size if left out',
       },
     },
     required: ['path'],
@@ -1255,7 +1255,7 @@ export const insertImageHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `图片插入成功！\n幻灯片: 第 ${slideIndex || 1} 页\n图片名称: ${response.data.name}\n图片路径: ${response.data.path}`,
+            text: ` Image inserted!\nSlide: ${slideIndex || 1}\nImage name: ${response.data.name}\nImage path: ${response.data.path}`,
           },
         ],
       };
@@ -1263,7 +1263,7 @@ export const insertImageHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `插入图片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to insert the image: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1272,30 +1272,30 @@ export const insertImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入图片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error inserting the image: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 15. wps_ppt_set_shape_text - 设置形状文字
+// 15. wps_ppt_set_shape_text - set the shape text
 // ============================================================
 
 export const setShapeTextDefinition: ToolDefinition = {
   name: 'wps_ppt_set_shape_text',
-  description: `设置幻灯片中指定形状的文字内容。
+  description: ` Set the text of a shape on a slide.
 
-使用场景：
-- "把第1页的第2个形状文字改成'销售额'"
-- "修改形状里的文字"`,
+Use for:
+- "Change the text of shape 2 on slide 1 to 'Sales'"
+- "Change the text in the shape"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
-      slideIndex: { type: 'number', description: '幻灯片索引（从1开始）' },
-      shapeIndex: { type: 'number', description: '形状索引（从1开始）' },
-      text: { type: 'string', description: '要设置的文字内容' },
+      slideIndex: { type: 'number', description: 'Slide index (starting from 1)' },
+      shapeIndex: { type: 'number', description: 'Shape index (starting from 1)' },
+      text: { type: 'string', description: 'Text to set' },
     },
     required: ['slideIndex', 'shapeIndex', 'text'],
   },
@@ -1325,13 +1325,13 @@ export const setShapeTextHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: true,
-        content: [{ type: 'text', text: `形状文字设置成功！\n形状: ${response.data.name}\n文字: "${text}"` }],
+        content: [{ type: 'text', text: ` Shape text set!\nShape: ${response.data.name}\nText: "${text}"` }],
       };
     } else {
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置形状文字失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the shape text: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1340,49 +1340,49 @@ export const setShapeTextHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置形状文字出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the shape text: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 16. wps_ppt_set_animation - 设置元素动画
+// 16. wps_ppt_set_animation - set an element animation
 // ============================================================
 
 export const setAnimationDefinition: ToolDefinition = {
   name: 'wps_ppt_set_animation',
-  description: `设置幻灯片中指定元素的动画效果。
+  description: ` Set the animation of an element on a slide.
 
-支持的动画类型：
-- fadeIn: 淡入
-- flyIn: 飞入
-- wipeIn: 擦除
-- zoomIn: 缩放进入
-- bounceIn: 弹跳进入
-- spinIn: 旋转进入
-- fadeOut: 淡出
-- flyOut: 飞出
+Supported animations:
+- fadeIn: fade in
+- flyIn: fly in
+- wipeIn: wipe
+- zoomIn: zoom in
+- bounceIn: bounce in
+- spinIn: spin in
+- fadeOut: fade
+- flyOut: fly out
 
-使用场景：
-- "给第1页的第2个元素添加淡入动画"
-- "设置飞入效果"
-- "给形状加个弹跳动画"`,
+Use for:
+- "Add a fade-in animation to element 2 on slide 1"
+- "Set a fly-in effect"
+- "Add a bounce animation to the shape"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始）',
+        description: 'Slide index (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       animationType: {
         type: 'string',
-        description: '动画类型，如 fadeIn, flyIn, wipeIn, zoomIn, bounceIn, spinIn, fadeOut, flyOut',
+        description: 'Animation type, such as fadeIn, flyIn, wipeIn, zoomIn, bounceIn, spinIn, fadeOut, flyOut',
       },
     },
     required: ['slideIndex', 'shapeIndex', 'animationType'],
@@ -1410,8 +1410,8 @@ export const setAnimationHandler: ToolHandler = async (
 
     if (response.success) {
       const animNameMap: Record<string, string> = {
-        fadeIn: '淡入', flyIn: '飞入', wipeIn: '擦除', zoomIn: '缩放进入',
-        bounceIn: '弹跳进入', spinIn: '旋转进入', fadeOut: '淡出', flyOut: '飞出',
+        fadeIn: 'fade in', flyIn: 'fly in', wipeIn: 'wipe in', zoomIn: 'zoom in',
+        bounceIn: 'bounce in', spinIn: 'spin in', fadeOut: 'fade out', flyOut: 'fly out',
       };
 
       return {
@@ -1420,7 +1420,7 @@ export const setAnimationHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `动画设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n动画: ${animNameMap[animationType] || animationType}`,
+            text: ` Animation set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nAnimation: ${animNameMap[animationType] || animationType}`,
           },
         ],
       };
@@ -1428,7 +1428,7 @@ export const setAnimationHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置动画失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the animation: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1437,39 +1437,39 @@ export const setAnimationHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置动画出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the animation: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 17. wps_ppt_set_background - 设置幻灯片背景
+// 17. wps_ppt_set_background - Set the slide background
 // ============================================================
 
 export const setBackgroundDefinition: ToolDefinition = {
   name: 'wps_ppt_set_background',
-  description: `设置幻灯片的背景颜色或背景图片。
+  description: ` Set the background colour or image of a slide.
 
-使用场景：
-- "把第1页背景改成蓝色"
-- "设置幻灯片背景图片"
-- "修改背景颜色为#FF0000"`,
+Use for:
+- "Make the background of slide 1 blue"
+- "set the slide background image"
+- "Change the background colour to #FF0000"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始）',
+        description: 'Slide index (starting from 1)',
       },
       color: {
         type: 'string',
-        description: '背景颜色，十六进制如 #FF0000（与imagePath二选一）',
+        description: 'Background colour in hexadecimal, such as #FF0000 (use this or imagePath)',
       },
       imagePath: {
         type: 'string',
-        description: '背景图片路径（与color二选一）',
+        description: 'Background image path (use this or color)',
       },
     },
     required: ['slideIndex'],
@@ -1486,7 +1486,7 @@ export const setBackgroundHandler: ToolHandler = async (
   };
 
   try {
-    // 跨平台参数对齐：Windows setSlideBackground 读取 $p.imagePath；同时发送 path/filePath 别名兜底跨实现差异
+    // Cross-platform parameters: Windows setSlideBackground reads $p.imagePath, so path and filePath are sent as well
     const response = await wpsClient.executeMethod<{
       success: boolean;
       message: string;
@@ -1503,8 +1503,8 @@ export const setBackgroundHandler: ToolHandler = async (
 
     if (response.success) {
       let detail = '';
-      if (color) detail = `背景颜色: ${color}`;
-      else if (imagePath) detail = `背景图片: ${imagePath}`;
+      if (color) detail = ` Background colour: ${color}`;
+      else if (imagePath) detail = ` Background image: ${imagePath}`;
 
       return {
         id: uuidv4(),
@@ -1512,7 +1512,7 @@ export const setBackgroundHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片背景设置成功！\n幻灯片: 第 ${slideIndex} 页\n${detail}`,
+            text: ` Slide background set!\nSlide: ${slideIndex}\n${detail}`,
           },
         ],
       };
@@ -1520,7 +1520,7 @@ export const setBackgroundHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置背景失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the background: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1529,42 +1529,42 @@ export const setBackgroundHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置背景出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the background: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 18. wps_ppt_set_slide_size - 设置幻灯片尺寸
+// 18. wps_ppt_set_slide_size - set the slide size
 // ============================================================
 
 export const setSlideSizeDefinition: ToolDefinition = {
   name: 'wps_ppt_set_slide_size',
-  description: `设置演示文稿的幻灯片尺寸。
+  description: ` Set the slide size of the presentation.
 
-常用尺寸：
-- 标准(4:3): 宽960, 高720
-- 宽屏(16:9): 宽960, 高540
-- 宽屏(16:10): 宽960, 高600
-- A4横版: 宽1123, 高794
-- A4竖版: 宽794, 高1123
+Common sizes:
+- Standard (4:3): width 960, height 720
+- Widescreen (16:9): width 960, height 540
+- Widescreen (16:10): width 960, height 600
+- A4 landscape: width 1123, height 794
+- A4 portrait: width 794, height 1123
 
-使用场景：
-- "把PPT改成16:9宽屏"
-- "设置幻灯片为A4尺寸"
-- "修改幻灯片大小"`,
+Use for:
+- "Change the PPT to 16:9 widescreen"
+- "Set the slides to A4"
+- "Change the slide size"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       width: {
         type: 'number',
-        description: '幻灯片宽度（像素）',
+        description: 'Slide width (pixels)',
       },
       height: {
         type: 'number',
-        description: '幻灯片高度（像素）',
+        description: 'Slide height (pixels)',
       },
     },
     required: ['width', 'height'],
@@ -1584,7 +1584,7 @@ export const setSlideSizeHandler: ToolHandler = async (
       success: boolean;
       message: string;
     }>(
-      'setSlideSize', // NOTE: macOS未实现，仅Windows支持
+      'setSlideSize', // NOTE: macOS not implemented, Windows only
       { width, height },
       WpsAppType.PRESENTATION
     );
@@ -1596,7 +1596,7 @@ export const setSlideSizeHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片尺寸设置成功！\n宽度: ${width}px\n高度: ${height}px`,
+            text: ` Slide size set!\nWidth: ${width}px\nHeight: ${height}px`,
           },
         ],
       };
@@ -1604,7 +1604,7 @@ export const setSlideSizeHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置幻灯片尺寸失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the slide size: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1613,7 +1613,7 @@ export const setSlideSizeHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置幻灯片尺寸出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the slide size: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -1625,33 +1625,33 @@ export const setSlideSizeHandler: ToolHandler = async (
 
 export const setTransitionDefinition: ToolDefinition = {
   name: 'wps_ppt_set_transition',
-  description: `设置幻灯片切换效果。
+  description: ` Set the slide transition.
 
-支持的切换类型：
-- fade: 淡出
-- push: 推入
-- wipe: 擦除
-- split: 拆分
-- reveal: 揭开
-- cover: 覆盖
-- dissolve: 溶解
-- curtains: 帷幕
+Supported transitions:
+- fade: fade
+- push: push
+- wipe: wipe
+- split: split
+- reveal: reveal
+- cover: cover
+- dissolve: dissolve
+- curtains: curtains
 
-使用场景：
-- "给第2页设置淡出切换效果"
-- "设置幻灯片切换为推入"
-- "修改页面切换动画"`,
+Use for:
+- "Set a fade transition on slide 2"
+- "Set the slide transition to push"
+- "Change the transition animation"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始）',
+        description: 'Slide index (starting from 1)',
       },
       transition: {
         type: 'string',
-        description: '切换效果类型，如 fade, push, wipe, split, reveal, cover, dissolve, curtains',
+        description: 'Transition type, such as fade, push, wipe, split, reveal, cover, dissolve, curtains',
       },
     },
     required: ['slideIndex', 'transition'],
@@ -1678,8 +1678,8 @@ export const setTransitionHandler: ToolHandler = async (
 
     if (response.success) {
       const transNameMap: Record<string, string> = {
-        fade: '淡出', push: '推入', wipe: '擦除', split: '拆分',
-        reveal: '揭开', cover: '覆盖', dissolve: '溶解', curtains: '帷幕',
+        fade: 'fade', push: 'push', wipe: 'wipe', split: 'split',
+        reveal: 'reveal', cover: 'cover', dissolve: 'dissolve', curtains: 'curtains',
       };
 
       return {
@@ -1688,7 +1688,7 @@ export const setTransitionHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `切换效果设置成功！\n幻灯片: 第 ${slideIndex} 页\n切换效果: ${transNameMap[transition] || transition}`,
+            text: ` Transition set!\nSlide: ${slideIndex}\nTransition: ${transNameMap[transition] || transition}`,
           },
         ],
       };
@@ -1696,7 +1696,7 @@ export const setTransitionHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置切换效果失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the transition: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1705,7 +1705,7 @@ export const setTransitionHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置切换效果出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the transition: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -1717,40 +1717,40 @@ export const setTransitionHandler: ToolHandler = async (
 
 export const addChartDefinition: ToolDefinition = {
   name: 'wps_ppt_add_chart',
-  description: `在幻灯片中插入图表。
+  description: ` Insert a chart on a slide.
 
 Supported chart types:
-- bar: 柱形图
-- line: 折线图
-- pie: 饼图
-- scatter: 散点图
-- area: 面积图
-- doughnut: 圆环图
+- bar: column
+- line: line
+- pie: pie
+- scatter: scatter
+- area: area
+- doughnut: donut
 
-使用场景：
-- "在第1页插入一个柱形图"
-- "添加饼图展示数据"
-- "插入折线图显示趋势"`,
+Use for:
+- "Insert a column chart on slide 1"
+- "Add a pie chart to show the data"
+- "Insert a line chart to show the trend"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片索引（从1开始）',
+        description: 'Slide index (starting from 1)',
       },
       chartType: {
         type: 'string',
-        description: '图表类型，如 bar, line, pie, scatter, area, doughnut',
+        description: 'Chart type, such as bar, line, pie, scatter, area, doughnut',
       },
       data: {
         type: 'array',
-        description: '图表数据数组，每项包含标签和数值',
+        description: 'Chart data array. Each item has a label and a value',
         items: {
           type: 'object',
           properties: {
-            label: { type: 'string', description: '数据标签' },
-            value: { type: 'number', description: '数据值' },
+            label: { type: 'string', description: 'Data label' },
+            value: { type: 'number', description: 'Data value' },
           },
         },
       },
@@ -1781,8 +1781,8 @@ export const addChartHandler: ToolHandler = async (
 
     if (response.success) {
       const chartNameMap: Record<string, string> = {
-        bar: '柱形图', line: '折线图', pie: '饼图', scatter: '散点图',
-        area: '面积图', doughnut: '圆环图',
+        bar: 'column', line: 'line', pie: 'pie', scatter: 'scatter',
+        area: 'area', doughnut: 'donut',
       };
 
       return {
@@ -1791,7 +1791,7 @@ export const addChartHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `图表插入成功！\n幻灯片: 第 ${slideIndex} 页\n图表类型: ${chartNameMap[chartType] || chartType}\n数据点数: ${data.length}`,
+            text: ` Chart inserted!\nSlide: ${slideIndex}\nChart type: ${chartNameMap[chartType] || chartType}\nData points: ${data.length}`,
           },
         ],
       };
@@ -1799,7 +1799,7 @@ export const addChartHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `插入图表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to insert the chart: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1808,31 +1808,31 @@ export const addChartHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入图表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error inserting the chart: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 21. wps_ppt_set_shape_fill - 设置形状填充颜色
+// 21. wps_ppt_set_shape_fill - set the shape fill colour
 // ============================================================
 
 export const setShapeFillDefinition: ToolDefinition = {
   name: 'wps_ppt_set_shape_fill',
-  description: `设置幻灯片中指定形状的填充颜色。
+  description: ` Set the fill colour of a shape on a slide.
 
-使用场景：
-- "把第1页的第2个形状填充为红色"
-- "修改形状背景色为#00FF00"
-- "设置形状的填充颜色"`,
+Use for:
+- "Fill shape 2 on slide 1 with red"
+- "Change the shape background to #00FF00"
+- "Set the fill colour of the shape"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
-      slideIndex: { type: 'number', description: '幻灯片索引（从1开始）' },
-      shapeIndex: { type: 'number', description: '形状索引（从1开始）' },
-      color: { type: 'string', description: '填充颜色，十六进制如 #FF0000' },
+      slideIndex: { type: 'number', description: 'Slide index (starting from 1)' },
+      shapeIndex: { type: 'number', description: 'Shape index (starting from 1)' },
+      color: { type: 'string', description: 'Fill colour in hexadecimal, such as #FF0000' },
     },
     required: ['slideIndex', 'shapeIndex', 'color'],
   },
@@ -1853,7 +1853,7 @@ export const setShapeFillHandler: ToolHandler = async (
       message: string;
       name?: string;
     }>(
-      'setShapeFill', // NOTE: macOS未实现，仅Windows支持
+      'setShapeFill', // NOTE: macOS not implemented, Windows only
       { slideIndex, shapeIndex, color },
       WpsAppType.PRESENTATION
     );
@@ -1865,7 +1865,7 @@ export const setShapeFillHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `形状填充颜色设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n填充颜色: ${color}`,
+            text: ` Shape fill colour set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nFill colour: ${color}`,
           },
         ],
       };
@@ -1873,7 +1873,7 @@ export const setShapeFillHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置形状填充失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the shape fill: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1882,30 +1882,30 @@ export const setShapeFillHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置形状填充出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the shape fill: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 22. wps_ppt_add_speaker_notes - 添加演讲者备注
+// 22. wps_ppt_add_speaker_notes - add speaker notes
 // ============================================================
 
 export const addSpeakerNotesDefinition: ToolDefinition = {
   name: 'wps_ppt_add_speaker_notes',
-  description: `添加或追加演讲者备注到指定幻灯片。
+  description: ` Add or append speaker notes to a slide.
 
-使用场景：
-- "给第1页添加演讲者备注"
-- "在备注中写上提示词"
-- "追加演讲提示到第3页"`,
+Use for:
+- "Add speaker notes to slide 1"
+- "Write prompts in the notes"
+- "Append a speaking prompt to slide 3"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
-      slideIndex: { type: 'number', description: '幻灯片索引（从1开始）' },
-      notes: { type: 'string', description: '演讲者备注内容' },
+      slideIndex: { type: 'number', description: 'Slide index (starting from 1)' },
+      notes: { type: 'string', description: 'Speaker notes text' },
     },
     required: ['slideIndex', 'notes'],
   },
@@ -1936,7 +1936,7 @@ export const addSpeakerNotesHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `演讲者备注添加成功！\n幻灯片: 第 ${slideIndex} 页\n备注内容: "${notes.length > 50 ? notes.substring(0, 50) + '...' : notes}"`,
+            text: ` Speaker notes added!\nSlide: ${slideIndex}\nNotes: "${notes.length > 50 ? notes.substring(0, 50) + '...' : notes}"`,
           },
         ],
       };
@@ -1944,7 +1944,7 @@ export const addSpeakerNotesHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加演讲者备注失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add speaker notes: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1953,14 +1953,14 @@ export const addSpeakerNotesHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加演讲者备注出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding speaker notes: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 // ============================================================
-// 导出所有幻灯片操作相关的Tools
+// Export all slide operation Tools
 // ============================================================
 
 export const slideOpsTools: RegisteredTool[] = [

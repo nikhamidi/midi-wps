@@ -1,13 +1,13 @@
 /**
- * Input: 透视表工具参数
- * Output: 透视表创建/更新结果
- * Pos: Excel 透视表工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Excel透视表Tools - 数据分析模块
- * 透视表是数据汇总和分析的核心功能
+ * Input: pivot table tool parameters
+ * Output: pivot table create and update results
+ * Pos: Excel pivot table tools. If you change this file, update this header and the README in its folder.
+ * Excel pivot table tools - data analysis
+ * Pivot tables are the main way to summarise and analyse data
  *
- * 包含：
+ * Contains:
  * - wps_excel_create_pivot_table: Create a pivot table
- * - wps_excel_update_pivot_table: 更新透视表配置
+ * - wps_excel_update_pivot_table: update the pivot table settings
  *
  * @date 2026-01-24
  */
@@ -24,101 +24,101 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 值字段聚合类型
- * 透视表最常用的聚合方式
+ * Value field aggregation types
+ * The most common pivot table aggregations
  */
 type AggregationType = 'SUM' | 'COUNT' | 'AVERAGE' | 'MAX' | 'MIN';
 
 /**
- * 透视表值字段配置
+ * Pivot table value field settings
  */
 interface PivotValueField {
-  /** 字段名/列名 */
+  /** Field name/column name */
   field: string;
-  /** 聚合方式 */
+  /** Aggregation */
   aggregation: AggregationType;
-  /** 自定义显示名称（可选） */
+  /** Custom display name (optional) */
   displayName?: string;
 }
 
 /**
- * 透视表配置接口
+ * Pivot table settings
  */
 interface PivotTableConfig {
-  /** 数据源范围，如"A1:E100"或"Sheet1!A1:E100" */
+  /** Source data range, such as "A1:E100" or "Sheet1!A1:E100" */
   sourceRange: string;
-  /** 透视表放置位置，如"G1"，这个单元格是透视表左上角 */
+  /** Pivot table location, such as "G1", the top-left cell */
   destinationCell: string;
-  /** 行字段列名列表，这些会作为透视表的行标签 */
+  /** Row field names, used as row labels */
   rowFields: string[];
-  /** 列字段列名列表（可选），作为列标签，不填就没有列分组 */
+  /** Column field names (optional), used as column labels. No column groups if left out */
   columnFields?: string[];
-  /** 值字段配置列表，这是透视表的核心，汇总啥数据全靠它 */
+  /** Value field settings, which decide what is summarised */
   valueFields: PivotValueField[];
-  /** 筛选字段列名列表（可选），放在透视表上方的筛选器 */
+  /** Filter field names (optional), shown above the pivot table */
   filterFields?: string[];
-  /** 透视表名称（可选），不填自动生成 */
+  /** Pivot table name (optional), generated if left out */
   tableName?: string;
-  /** 目标工作表名称（可选），不填就放当前工作表 */
+  /** Target worksheet name (optional), defaults to the current worksheet */
   destinationSheet?: string;
 }
 
 /**
- * 创建透视表的Tool定义
- * 这个工具是数据分析的核心入口，用户说"帮我做个数据汇总"就靠它了
+ * Tool definition for creating a pivot table
+ * The main entry point for data analysis, for requests like "summarise this data for me"
  */
 export const createPivotTableDefinition: ToolDefinition = {
   name: 'wps_excel_create_pivot_table',
-  description: `创建Excel透视表，用于数据汇总和分析。
+  description: ` Create an Excel pivot table to summarise and analyse data.
 
-使用场景：
-- "帮我按部门统计销售额" -> 行字段=部门，值字段=销售额(SUM)
-- "按月份和产品分析数量" -> 行字段=月份，列字段=产品，值字段=数量(SUM)
-- "统计各地区的订单数" -> 行字段=地区，值字段=订单号(COUNT)
+Use for:
+- "Total sales by department" -> row field = Department, value field = Sales (SUM)
+- "Quantity by month and product" -> row field = Month, column field = Product, value field = Quantity (SUM)
+- "Count the orders in each region" -> row field = Region, value field = Order number (COUNT)
 
-注意事项：
-- sourceRange必须包含表头行
-- rowFields、columnFields、valueFields中的field必须是表头中的列名
-- 透视表会从destinationCell开始向右下方扩展`,
+Notes:
+- sourceRange must include the header row
+- rowFields, columnFields and valueFields: each field must be a column name in the header
+- The pivot table grows right and down from destinationCell `,
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       sourceRange: {
         type: 'string',
-        description: '数据源范围，如"A1:E100"。必须包含表头行，数据要连续无空行',
+        description: 'Source data range, such as "A1:E100". Must include the header row, with no empty rows',
       },
       destinationCell: {
         type: 'string',
-        description: '透视表放置位置（左上角单元格），如"G1"、"H5"',
+        description: 'Pivot table location (top-left cell), such as "G1", "H5"',
       },
       rowFields: {
         type: 'array',
-        description: '行字段列名列表，如["部门", "员工"]。这些字段会作为透视表的行标签',
+        description: 'Row field names, such as ["Department", "Employee"]. They become the row labels',
         items: {
           type: 'string',
         },
       },
       columnFields: {
         type: 'array',
-        description: '列字段列名列表（可选），如["月份"]。这些字段会作为透视表的列标签',
+        description: 'Column field names (optional), such as ["Month"]. They become the column labels',
         items: {
           type: 'string',
         },
       },
       valueFields: {
         type: 'array',
-        description: '值字段配置列表。每项包含field(字段名)和aggregation(聚合方式:SUM/COUNT/AVERAGE/MAX/MIN)',
+        description: 'Value field settings. Each has field (name) and aggregation (:SUM/COUNT/AVERAGE/MAX/MIN)',
         items: {
           type: 'object',
           properties: {
             field: {
               type: 'string',
-              description: '字段名/列名',
+              description: 'Field name/column name',
             },
             aggregation: {
               type: 'string',
-              description: '聚合方式：SUM(求和)、COUNT(计数)、AVERAGE(平均)、MAX(最大)、MIN(最小)',
+              description: 'Aggregation: SUM, COUNT, AVERAGE, MAX, MIN (minimum)',
               enum: ['SUM', 'COUNT', 'AVERAGE', 'MAX', 'MIN'],
             },
           },
@@ -127,18 +127,18 @@ export const createPivotTableDefinition: ToolDefinition = {
       },
       filterFields: {
         type: 'array',
-        description: '筛选字段列名列表（可选），这些字段会出现在透视表上方作为筛选器',
+        description: 'Filter field names (optional). They appear above the pivot table as filters',
         items: {
           type: 'string',
         },
       },
       tableName: {
         type: 'string',
-        description: '透视表名称（可选），不填则自动生成',
+        description: 'Pivot table name (optional). Generated if left out',
       },
       destinationSheet: {
         type: 'string',
-        description: '目标工作表名称（可选），透视表将创建在此工作表，不填则使用当前工作表',
+        description: 'Target worksheet name (optional). Defaults to the current worksheet',
       },
     },
     required: ['sourceRange', 'destinationCell', 'rowFields', 'valueFields'],
@@ -146,20 +146,20 @@ export const createPivotTableDefinition: ToolDefinition = {
 };
 
 /**
- * 创建透视表的Handler
+ * Create pivot table Handler
  */
 export const createPivotTableHandler: ToolHandler = async (
   args: Record<string, unknown>
 ): Promise<ToolCallResult> => {
   const config = args as unknown as PivotTableConfig;
 
-  // 参数校验：必填项检查
+  // Validate the required arguments
   if (!config.sourceRange || config.sourceRange.trim() === '') {
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '数据源范围(sourceRange)不能为空' }],
-      error: '参数错误：sourceRange为空',
+      content: [{ type: 'text', text: 'The source range (sourceRange) cannot be empty' }],
+      error: 'Invalid argument: sourceRange is empty',
     };
   }
 
@@ -167,8 +167,8 @@ export const createPivotTableHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '放置位置(destinationCell)不能为空' }],
-      error: '参数错误：destinationCell为空',
+      content: [{ type: 'text', text: 'The location (destinationCell) cannot be empty' }],
+      error: 'Invalid argument: destinationCell is empty',
     };
   }
 
@@ -176,8 +176,8 @@ export const createPivotTableHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '行字段(rowFields)至少需要一个字段' }],
-      error: '参数错误：rowFields为空',
+      content: [{ type: 'text', text: 'At least one row field (rowFields) is required' }],
+      error: 'Invalid argument: rowFields is empty',
     };
   }
 
@@ -185,20 +185,20 @@ export const createPivotTableHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '值字段(valueFields)至少需要一个字段' }],
-      error: '参数错误：valueFields为空',
+      content: [{ type: 'text', text: 'At least one value field (valueFields) is required' }],
+      error: 'Invalid argument: valueFields is empty',
     };
   }
 
-  // 校验聚合类型
+  // Validate the aggregation type
   const validAggregations: AggregationType[] = ['SUM', 'COUNT', 'AVERAGE', 'MAX', 'MIN'];
   for (const vf of config.valueFields) {
     if (!vf.field || vf.field.trim() === '') {
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: '值字段的field不能为空，请指定要汇总的字段名' }],
-        error: '参数错误：valueFields中field为空',
+        content: [{ type: 'text', text: 'The field of a value field cannot be empty. Specify the field to summarise' }],
+        error: 'Invalid argument: a field in valueFields is empty',
       };
     }
     if (!vf.aggregation || !validAggregations.includes(vf.aggregation)) {
@@ -207,9 +207,9 @@ export const createPivotTableHandler: ToolHandler = async (
         success: false,
         content: [{
           type: 'text',
-          text: `聚合类型(aggregation)必须是${validAggregations.join('/')}之一，当前值"${vf.aggregation}"无效`
+          text: ` aggregation must be one of ${validAggregations.join('/')}. "${vf.aggregation}" is invalid `
         }],
-        error: '参数错误：aggregation无效',
+        error: 'Invalid argument: aggregation is invalid',
       };
     }
   }
@@ -244,18 +244,18 @@ export const createPivotTableHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `透视表创建成功！
+            text: ` Pivot table created!
 
-透视表名称: ${result.pivotTableName}
-放置位置: ${result.location}
-数据维度: ${result.rowCount}行 x ${result.columnCount}列
+Pivot table name: ${result.pivotTableName}
+Location: ${result.location}
+Size: ${result.rowCount} rows x ${result.columnCount} columns
 
-配置信息:
-- 数据源: ${config.sourceRange}
-- 行字段: ${config.rowFields.join(', ')}
-- 列字段: ${config.columnFields?.join(', ') || '无'}
-- 值字段: ${config.valueFields.map(v => `${v.field}(${v.aggregation})`).join(', ')}
-- 筛选字段: ${config.filterFields?.join(', ') || '无'}`,
+Settings:
+- Source data: ${config.sourceRange}
+- Row fields: ${config.rowFields.join(', ')}
+- Column fields: ${config.columnFields?.join(', ') || 'none'}
+- Value fields: ${config.valueFields.map(v => `${v.field}(${v.aggregation})`).join(', ')}
+- Filter fields: ${config.filterFields?.join(', ') || 'none'}`,
           },
         ],
       };
@@ -263,7 +263,7 @@ export const createPivotTableHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建透视表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the pivot table: ${response.error}` }],
         error: response.error,
       };
     }
@@ -272,74 +272,74 @@ export const createPivotTableHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建透视表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the pivot table: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 更新透视表配置的Tool定义
- * 透视表创建之后经常需要调整，这个工具负责更新配置
+ * Tool definition for updating a pivot table
+ * Pivot tables often need changes after they are created
  */
 export const updatePivotTableDefinition: ToolDefinition = {
   name: 'wps_excel_update_pivot_table',
-  description: `更新已有透视表的配置，包括添加/移除字段、修改聚合方式等。
+  description: ` Update an existing pivot table: add or remove fields, change the aggregation and more.
 
-使用场景：
-- "给透视表加个筛选器" -> 使用addFilterFields
-- "把销售额改成求平均" -> 使用updateValueFields
-- "去掉月份这个列字段" -> 使用removeColumnFields
-- "刷新透视表数据" -> 使用refresh=true
+Use for:
+- "Add a filter to the pivot table" -> use addFilterFields
+- "Change sales to an average" -> use updateValueFields
+- "Remove the Month column field" -> use removeColumnFields
+- "Refresh the pivot table" -> use refresh=true
 
-支持的操作：
-- 添加/移除行字段
-- 添加/移除列字段
-- 添加/移除/更新值字段
-- 添加/移除筛选字段
-- 刷新数据`,
+Supported operations:
+- Add or remove row fields
+- Add or remove column fields
+- Add, remove or update value fields
+- Add or remove filter fields
+- Refresh the data `,
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       pivotTableName: {
         type: 'string',
-        description: '透视表名称。如果不确定名称，可以先用其他工具查看工作表内容',
+        description: 'Pivot table name. If unsure, check the worksheet with another tool first',
       },
       pivotTableCell: {
         type: 'string',
-        description: '透视表所在的任意单元格地址（可选）。如果提供了pivotTableName则忽略此参数',
+        description: 'Address of any cell in the pivot table (optional). Ignored if pivotTableName is given',
       },
       addRowFields: {
         type: 'array',
-        description: '要添加的行字段列名列表',
+        description: 'Row field names to add',
         items: { type: 'string' },
       },
       removeRowFields: {
         type: 'array',
-        description: '要移除的行字段列名列表',
+        description: 'Row field names to remove',
         items: { type: 'string' },
       },
       addColumnFields: {
         type: 'array',
-        description: '要添加的列字段列名列表',
+        description: 'Column field names to add',
         items: { type: 'string' },
       },
       removeColumnFields: {
         type: 'array',
-        description: '要移除的列字段列名列表',
+        description: 'Column field names to remove',
         items: { type: 'string' },
       },
       addValueFields: {
         type: 'array',
-        description: '要添加的值字段配置列表',
+        description: 'Value field settings to add',
         items: {
           type: 'object',
           properties: {
-            field: { type: 'string', description: '字段名' },
+            field: { type: 'string', description: 'Field name' },
             aggregation: {
               type: 'string',
-              description: '聚合方式',
+              description: 'Aggregation',
               enum: ['SUM', 'COUNT', 'AVERAGE', 'MAX', 'MIN'],
             },
           },
@@ -348,19 +348,19 @@ export const updatePivotTableDefinition: ToolDefinition = {
       },
       removeValueFields: {
         type: 'array',
-        description: '要移除的值字段名列表',
+        description: 'Value field names to remove',
         items: { type: 'string' },
       },
       updateValueFields: {
         type: 'array',
-        description: '要更新的值字段配置（修改聚合方式）',
+        description: 'Value field settings to update (change the aggregation)',
         items: {
           type: 'object',
           properties: {
-            field: { type: 'string', description: '字段名' },
+            field: { type: 'string', description: 'Field name' },
             aggregation: {
               type: 'string',
-              description: '新的聚合方式',
+              description: 'New aggregation',
               enum: ['SUM', 'COUNT', 'AVERAGE', 'MAX', 'MIN'],
             },
           },
@@ -369,17 +369,17 @@ export const updatePivotTableDefinition: ToolDefinition = {
       },
       addFilterFields: {
         type: 'array',
-        description: '要添加的筛选字段列名列表',
+        description: 'Filter field names to add',
         items: { type: 'string' },
       },
       removeFilterFields: {
         type: 'array',
-        description: '要移除的筛选字段列名列表',
+        description: 'Filter field names to remove',
         items: { type: 'string' },
       },
       refresh: {
         type: 'boolean',
-        description: '是否刷新透视表数据（当源数据变化时使用）',
+        description: 'Whether to refresh the pivot table (use when the source data changed)',
       },
     },
     required: [],
@@ -387,7 +387,7 @@ export const updatePivotTableDefinition: ToolDefinition = {
 };
 
 /**
- * 更新透视表配置的Handler
+ * Update pivot table Handler
  */
 export const updatePivotTableHandler: ToolHandler = async (
   args: Record<string, unknown>
@@ -420,20 +420,20 @@ export const updatePivotTableHandler: ToolHandler = async (
     refresh?: boolean;
   };
 
-  // 至少要有一种方式定位透视表
+  // At least one way to find the pivot table is needed
   if (!pivotTableName && !pivotTableCell) {
     return {
       id: uuidv4(),
       success: false,
       content: [{
         type: 'text',
-        text: '请指定目标透视表，提供 pivotTableName 或 pivotTableCell'
+        text: 'Specify the target pivot table with pivotTableName or pivotTableCell'
       }],
-      error: '参数错误：未指定透视表',
+      error: 'Invalid argument: no pivot table specified',
     };
   }
 
-  // 检查是否有实际的操作
+  // Check that there is something to do
   const hasOperations =
     (addRowFields && addRowFields.length > 0) ||
     (removeRowFields && removeRowFields.length > 0) ||
@@ -452,13 +452,13 @@ export const updatePivotTableHandler: ToolHandler = async (
       success: false,
       content: [{
         type: 'text',
-        text: '未指定任何操作参数，请至少指定一个更新操作'
+        text: 'No changes were given. Specify at least one update'
       }],
-      error: '参数错误：无操作',
+      error: 'Invalid argument: nothing to do',
     };
   }
 
-  // 校验值字段的聚合类型
+  // Validate the aggregation type of value fields
   const validAggregations: AggregationType[] = ['SUM', 'COUNT', 'AVERAGE', 'MAX', 'MIN'];
   const validateValueFields = (fields: PivotValueField[] | undefined, fieldName: string): ToolCallResult | null => {
     if (!fields) return null;
@@ -467,8 +467,8 @@ export const updatePivotTableHandler: ToolHandler = async (
         return {
           id: uuidv4(),
           success: false,
-          content: [{ type: 'text', text: `${fieldName}中的field不能为空` }],
-          error: `参数错误：${fieldName}中field为空`,
+          content: [{ type: 'text', text: `${fieldName}: field cannot be empty ` }],
+          error: ` Invalid argument: a field in ${fieldName} is empty `,
         };
       }
       if (!vf.aggregation || !validAggregations.includes(vf.aggregation)) {
@@ -477,9 +477,9 @@ export const updatePivotTableHandler: ToolHandler = async (
           success: false,
           content: [{
             type: 'text',
-            text: `${fieldName}中的聚合类型必须是${validAggregations.join('/')}之一`
+            text: `${fieldName}: aggregation must be one of ${validAggregations.join('/')}`
           }],
-          error: `参数错误：${fieldName}中aggregation无效`,
+          error: ` Invalid argument: aggregation in ${fieldName} is invalid `,
         };
       }
     }
@@ -522,10 +522,10 @@ export const updatePivotTableHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const result = response.data;
-      let output = `透视表"${result.pivotTableName}"更新完成！\n\n操作结果：\n`;
+      let output = ` Pivot table "${result.pivotTableName}" updated!\n\nResults:\n`;
 
       for (const op of result.operations) {
-        const status = op.success ? '成功' : '失败';
+        const status = op.success ? 'success' : 'failed';
         output += `- ${op.operation}: ${status} - ${op.message}\n`;
       }
 
@@ -538,7 +538,7 @@ export const updatePivotTableHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `更新透视表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to update the pivot table: ${response.error}` }],
         error: response.error,
       };
     }
@@ -547,15 +547,15 @@ export const updatePivotTableHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `更新透视表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error updating the pivot table: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有透视表相关的Tools
- * 整整齐齐，方便注册
+ * Export all pivot table Tools
+ * Grouped for registration
  */
 export const pivotTools: RegisteredTool[] = [
   { definition: createPivotTableDefinition, handler: createPivotTableHandler },

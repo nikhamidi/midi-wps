@@ -1,24 +1,24 @@
 /**
- * Input: Excel 操作参数
- * Output: Excel 操作结果
- * Pos: macOS 加载项 Excel 处理器。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * WPS Excel Handler - Mac版 JavaScript API实现
- * 对标Windows PowerShell COM接口，提供一致的API
- * @author 老王
+ * Input: Excel operation parameters
+ * Output: Excel operation result
+ * Pos: macOS add-in Excel handler. If you change this file, update this header and the README in its folder.
+ * WPS Excel Handler - Mac JavaScript API implementation
+ * Matches the Windows PowerShell COM interface with the same API
+ * @author Laowang
  */
 
-// 获取工作表，支持索引或名称
+// Get a worksheet by index or name
 function getSheet(wb, sheet) {
     if (!sheet) return wb.ActiveSheet;
     return wb.Sheets.Item(sheet);
 }
 
-// 获取当前工作簿信息
+// Get the current workbook
 function getActiveWorkbook(params) {
     try {
         var app = Application;
         var wb = app.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
 
         var sheets = [];
         for (var i = 1; i <= wb.Sheets.Count; i++) {
@@ -33,11 +33,11 @@ function getActiveWorkbook(params) {
     }
 }
 
-// 读取单元格值
+// Read a cell value
 function getCellValue(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
 
         var sheet = getSheet(wb, params.sheet);
         var cell = sheet.Cells.Item(params.row, params.col);
@@ -50,11 +50,11 @@ function getCellValue(params) {
     }
 }
 
-// 写入单元格值
+// Write a cell value
 function setCellValue(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
 
         var sheet = getSheet(wb, params.sheet);
         sheet.Cells.Item(params.row, params.col).Value2 = params.value;
@@ -64,11 +64,11 @@ function setCellValue(params) {
     }
 }
 
-// 读取范围数据
+// Read range data
 function getRangeData(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
 
         var sheet = getSheet(wb, params.sheet);
         var range = sheet.Range(params.range);
@@ -86,11 +86,11 @@ function getRangeData(params) {
     }
 }
 
-// 写入范围数据
+// Write range data
 function setRangeData(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
 
         var sheet = getSheet(wb, params.sheet);
         var range = sheet.Range(params.range);
@@ -105,11 +105,11 @@ function setRangeData(params) {
     }
 }
 
-// 设置公式
+// Set a formula
 function setFormula(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
 
         var sheet = getSheet(wb, params.sheet);
         sheet.Cells.Item(params.row, params.col).Formula = params.formula;
@@ -119,12 +119,12 @@ function setFormula(params) {
     }
 }
 
-// 获取Excel上下文（表头、选中区域等）
+// Get the Excel context (headers, selection and more)
 function getExcelContext(params) {
     try {
         var app = Application;
         var wb = app.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
 
         var sheet = app.ActiveSheet;
         var usedRange = sheet.UsedRange;
@@ -162,7 +162,7 @@ function getExcelContext(params) {
     }
 }
 
-// 排序
+// Sort
 function sortRange(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -176,7 +176,7 @@ function sortRange(params) {
     }
 }
 
-// 筛选
+// Filter
 function autoFilter(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -192,7 +192,7 @@ function autoFilter(params) {
     }
 }
 
-// 创建图表
+// Create a chart
 function createChart(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -217,7 +217,7 @@ function createChart(params) {
     }
 }
 
-// 去重
+// Remove duplicates
 function removeDuplicates(params) {
     try {
         var sheet = Application.ActiveSheet;
@@ -230,19 +230,19 @@ function removeDuplicates(params) {
     }
 }
 
-// 导出图表为图片（Chart.Export 原生 API）
-// 调用 chartObj.Chart.Export(FileName, FilterName) 实现 1:1 像素级图表导出
+// Export a chart as an image (native Chart.Export API)
+// Calls chartObj.Chart.Export(FileName, FilterName) for a pixel-accurate export
 function exportChartAsImage(params) {
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheet = getSheet(wb, params.sheet);
         var outputPath = params.outputPath || params.path;
-        if (!outputPath) return { success: false, error: '缺少输出路径 outputPath' };
+        if (!outputPath) return { success: false, error: 'Missing output path outputPath' };
         var chartName = params.chartName;
-        if (!chartName) return { success: false, error: '缺少图表名 chartName' };
+        if (!chartName) return { success: false, error: 'Missing chart name chartName' };
         var rawFormat = (params.format || 'PNG').toString().toUpperCase();
-        // JPEG 在底层 COM 中按 JPG 滤镜处理
+        // JPEG is handled by the JPG filter in COM
         var filterName = rawFormat === 'JPEG' ? 'JPG' : rawFormat;
 
         var chartObj = sheet.ChartObjects(chartName);
@@ -256,25 +256,25 @@ function exportChartAsImage(params) {
             }
         };
     } catch (e) {
-        return { success: false, error: '导出图表为图片失败: ' + e.message };
+        return { success: false, error: 'Failed to export the chart as an image: ' + e.message };
     }
 }
 
-// 导出区域为图片（Range.CopyPicture + 临时 ChartObject + Chart.Export 经典做法）
-// 1. range.CopyPicture(xlScreen=1, xlBitmap=2) 复制区域到剪贴板
-// 2. ChartObjects.Add(0, 0, range.Width, range.Height) 创建同尺寸临时图表
-// 3. tempChart.Chart.Paste() 把剪贴板位图贴入图表
-// 4. tempChart.Chart.Export(outputPath, filterName) 导出
-// 5. tempChart.Delete() 清理临时图表
+// Export a range as an image (Range.CopyPicture + temporary ChartObject + Chart.Export)
+// 1. range.CopyPicture(xlScreen=1, xlBitmap=2) copy the range to the clipboard
+// 2. ChartObjects.Add(0, 0, range.Width, range.Height) create a temporary chart of the same size
+// 3. tempChart.Chart.Paste() paste the clipboard bitmap into the chart
+// 4. tempChart.Chart.Export(outputPath, filterName) export
+// 5. tempChart.Delete() remove the temporary chart
 function exportRangeAsImage(params) {
     var tempChart = null;
     try {
         var wb = Application.ActiveWorkbook;
-        if (!wb) return { success: false, error: '没有打开的工作簿' };
+        if (!wb) return { success: false, error: 'No workbook is open' };
         var sheet = getSheet(wb, params.sheet);
         var outputPath = params.outputPath || params.path;
-        if (!outputPath) return { success: false, error: '缺少输出路径 outputPath' };
-        if (!params.range) return { success: false, error: '缺少区域 range' };
+        if (!outputPath) return { success: false, error: 'Missing output path outputPath' };
+        if (!params.range) return { success: false, error: 'Missing range: range' };
         var rawFormat = (params.format || 'PNG').toString().toUpperCase();
         var filterName = rawFormat === 'JPEG' ? 'JPG' : rawFormat;
 
@@ -282,7 +282,7 @@ function exportRangeAsImage(params) {
         // xlScreen=1 (Appearance), xlBitmap=2 (Format)
         range.CopyPicture(1, 2);
 
-        // 创建同尺寸临时 ChartObject 承载剪贴板位图
+        // Create a temporary ChartObject of the same size for the clipboard bitmap
         tempChart = sheet.ChartObjects().Add(0, 0, range.Width, range.Height);
         tempChart.Activate();
         tempChart.Chart.Paste();
@@ -299,11 +299,11 @@ function exportRangeAsImage(params) {
             }
         };
     } catch (e) {
-        // 异常清理：如果临时图表未删除，尝试回滚
+        // Cleanup on error: remove the temporary chart if it is still there
         if (tempChart) {
             try { tempChart.Delete(); } catch (cleanupErr) {}
         }
-        return { success: false, error: '导出区域为图片失败: ' + e.message };
+        return { success: false, error: 'Failed to export the range as an image: ' + e.message };
     }
 }
 

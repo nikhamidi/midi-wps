@@ -1,22 +1,22 @@
-# Input: 启动参数与本地环境配置
-# Output: 开发服务启动日志与状态
-# Pos: Windows 开发环境启动脚本。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
-# WPS-Claude-Skills 开发环境启动脚本 (Windows PowerShell)
-# 作者：老王
-# 说明：这个脚本会同时启动 MCP Server 和 WPS 加载项开发服务
-# 用法：.\scripts\dev.ps1
+# Input: start parameters and local environment
+# Output: dev service start logs and status
+# Pos: Windows dev environment start script. If you change this file, update this header and the README in its folder.
+# WPS-Claude-Skills dev environment start script (Windows PowerShell)
+# Original author: Laowang
+# Starts the MCP Server and the WPS add-in dev service together
+# Usage: .\scripts\dev.ps1
 
 #Requires -Version 5.1
 
 param(
-    [switch]$McpOnly,      # 仅启动 MCP Server
-    [switch]$AddonOnly,    # 仅启动 WPS 加载项
-    [switch]$Watch,        # 启用文件监听模式
-    [int]$McpPort = 0,     # MCP Server 端口 (0 = 使用 stdio)
-    [int]$AddonPort = 58080 # WPS 加载项 HTTP 端口
+    [switch]$McpOnly,      # start only the MCP Server
+    [switch]$AddonOnly,    # start only the WPS add-in
+    [switch]$Watch,        # enable watch mode
+    [int]$McpPort = 0,     # MCP Server port (0 = use stdio)
+    [int]$AddonPort = 58080 # WPS add-in HTTP port
 )
 
-# 颜色输出
+# Colour output
 function Write-ColorOutput {
     param([string]$Message, [string]$Color = "White")
     Write-Host $Message -ForegroundColor $Color
@@ -29,16 +29,16 @@ function Write-Info { Write-ColorOutput $args[0] "Cyan" }
 function Write-Mcp { Write-ColorOutput "[MCP] $($args[0])" "Magenta" }
 function Write-Addon { Write-ColorOutput "[ADDON] $($args[0])" "Blue" }
 
-# 打印 Banner
+# Print the Banner
 function Show-Banner {
     Write-Host ""
     Write-Host "╔═══════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-    Write-Host "║         WPS-Claude-Skills 开发环境                        ║" -ForegroundColor Cyan
+    Write-Host "║         WPS-Claude-Skills Dev Environment                        ║" -ForegroundColor Cyan
     Write-Host "╚═══════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     Write-Host ""
 }
 
-# 获取项目根目录
+# Get the project root
 function Get-ProjectRoot {
     $scriptPath = $PSScriptRoot
     return (Get-Item $scriptPath).Parent.FullName
@@ -46,7 +46,7 @@ function Get-ProjectRoot {
 
 $ProjectRoot = Get-ProjectRoot
 
-# 检查进程占用端口
+# Check whether a process uses the port
 function Test-PortInUse {
     param([int]$Port)
 
@@ -54,9 +54,9 @@ function Test-PortInUse {
     return $null -ne $connection
 }
 
-# 停止已有进程
+# Stop running processes
 function Stop-ExistingProcesses {
-    Write-Info "检查已有进程..."
+    Write-Info "Checking for running processes..."
 
     # Check MCP Server
     $nodeProcesses = Get-Process -Name "node" -ErrorAction SilentlyContinue
@@ -64,23 +64,23 @@ function Stop-ExistingProcesses {
         try {
             $cmdLine = (Get-CimInstance Win32_Process -Filter "ProcessId = $($proc.Id)").CommandLine
             if ($cmdLine -match "wps-office-mcp") {
-                Write-Warning "发现已运行的 MCP Server (PID: $($proc.Id))，正在停止..."
+                Write-Warning "MCP Server already running (PID: $($proc.Id)), stopping it..."
                 Stop-Process -Id $proc.Id -Force
             }
         }
         catch {}
     }
 
-    # 检查端口占用
+    # Check whether the port is in use
     if (Test-PortInUse -Port $AddonPort) {
-        Write-Warning "端口 $AddonPort 已被占用"
-        Write-Info "尝试释放端口..."
+        Write-Warning "Port $AddonPort is in use"
+        Write-Info "Trying to free the port..."
 
         $connection = Get-NetTCPConnection -LocalPort $AddonPort -ErrorAction SilentlyContinue
         if ($connection) {
             $proc = Get-Process -Id $connection.OwningProcess -ErrorAction SilentlyContinue
             if ($proc) {
-                Write-Warning "终止占用端口的进程: $($proc.Name) (PID: $($proc.Id))"
+                Write-Warning "Stopping the process that uses the port: $($proc.Name) (PID: $($proc.Id))"
                 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
                 Start-Sleep -Seconds 1
             }
@@ -88,40 +88,40 @@ function Stop-ExistingProcesses {
     }
 }
 
-# 启动 MCP Server
+# Start the MCP Server
 function Start-McpServer {
     $mcpPath = Join-Path $ProjectRoot "wps-office-mcp"
 
     if (-not (Test-Path $mcpPath)) {
-        Write-Error "MCP Server 目录不存在: $mcpPath"
+        Write-Error "MCP Server folder does not exist: $mcpPath"
         return $null
     }
 
     $packageJson = Join-Path $mcpPath "package.json"
     if (-not (Test-Path $packageJson)) {
-        Write-Error "MCP Server package.json 不存在"
+        Write-Error "MCP Server package.json does not exist"
         return $null
     }
 
-    Write-Mcp "启动 MCP Server..."
-    Write-Mcp "目录: $mcpPath"
+    Write-Mcp "Start the MCP Server..."
+    Write-Mcp "Folder: $mcpPath"
 
-    # 设置环境变量
+    # Set environment variables
     $env:WPS_ADDON_PORT = $AddonPort
     $env:NODE_ENV = "development"
 
-    # 启动命令
+    # Start command
     $startInfo = New-Object System.Diagnostics.ProcessStartInfo
     $startInfo.FileName = "cmd.exe"
     $startInfo.WorkingDirectory = $mcpPath
 
     if ($Watch) {
         $startInfo.Arguments = "/c npm run dev"
-        Write-Mcp "模式: 监听模式 (npm run dev)"
+        Write-Mcp "Mode: watch (npm run dev)"
     }
     else {
         $startInfo.Arguments = "/c npm start"
-        Write-Mcp "模式: 普通模式 (npm start)"
+        Write-Mcp "Mode: normal (npm start)"
     }
 
     $startInfo.UseShellExecute = $true
@@ -129,30 +129,30 @@ function Start-McpServer {
 
     try {
         $process = [System.Diagnostics.Process]::Start($startInfo)
-        Write-Success "MCP Server 已启动 (PID: $($process.Id))"
+        Write-Success "MCP Server started (PID: $($process.Id))"
         return $process
     }
     catch {
-        Write-Error "MCP Server 启动失败: $_"
+        Write-Error "MCP Server failed to start: $_"
         return $null
     }
 }
 
-# 启动 WPS 加载项开发服务器
+# Start the WPS add-in dev server
 function Start-WpsAddon {
     $addonPath = Join-Path $ProjectRoot "wps-claude-addon"
 
     if (-not (Test-Path $addonPath)) {
-        Write-Warning "WPS 加载项目录不存在: $addonPath"
-        Write-Warning "跳过加载项启动，请确保 WPS 中已加载加载项"
+        Write-Warning "WPS add-in folder does not exist: $addonPath"
+        Write-Warning "Skipping the add-in. Make sure it is loaded in WPS"
         return $null
     }
 
-    Write-Addon "WPS 加载项配置..."
-    Write-Addon "目录: $addonPath"
-    Write-Addon "HTTP 端口: $AddonPort"
+    Write-Addon "WPS add-in configuration..."
+    Write-Addon "Folder: $addonPath"
+    Write-Addon "HTTP port: $AddonPort"
 
-    # 检查是否有开发服务器脚本
+    # Check for a dev server script
     $packageJson = Join-Path $addonPath "package.json"
     if (Test-Path $packageJson) {
         $startInfo = New-Object System.Diagnostics.ProcessStartInfo
@@ -164,59 +164,59 @@ function Start-WpsAddon {
 
         try {
             $process = [System.Diagnostics.Process]::Start($startInfo)
-            Write-Success "WPS 加载项开发服务器已启动 (PID: $($process.Id))"
+            Write-Success "WPS add-in dev server started (PID: $($process.Id))"
             return $process
         }
         catch {
-            Write-Warning "WPS 加载项开发服务器启动失败: $_"
+            Write-Warning "WPS add-in dev server failed to start: $_"
         }
     }
     else {
-        Write-Info "WPS 加载项无独立开发服务器"
-        Write-Info "请在 WPS 中手动加载加载项"
+        Write-Info "WPS add-in has no separate dev server"
+        Write-Info "Load the add-in manually in WPS"
     }
 
     return $null
 }
 
-# 显示帮助信息
+# Show help
 function Show-Help {
     Write-Host ""
-    Write-Info "使用帮助:"
+    Write-Info "Help:"
     Write-Host ""
-    Write-Host "  常用命令:" -ForegroundColor White
-    Write-Host "    .\scripts\dev.ps1              # 启动完整开发环境"
-    Write-Host "    .\scripts\dev.ps1 -McpOnly     # 仅启动 MCP Server"
-    Write-Host "    .\scripts\dev.ps1 -Watch       # 启用文件监听模式"
+    Write-Host "  Common commands:" -ForegroundColor White
+    Write-Host "    .\scripts\dev.ps1              # start the full dev environment"
+    Write-Host "    .\scripts\dev.ps1 -McpOnly     # start only the MCP Server"
+    Write-Host "    .\scripts\dev.ps1 -Watch       # enable watch mode"
     Write-Host ""
-    Write-Host "  测试连接:" -ForegroundColor White
+    Write-Host "  Test the connection:" -ForegroundColor White
     Write-Host "    curl http://localhost:$AddonPort/ping"
     Write-Host ""
-    Write-Host "  查看日志:" -ForegroundColor White
-    Write-Host "    # MCP Server 日志在控制台输出"
-    Write-Host "    # WPS 加载项日志: %APPDATA%\kingsoft\wps\jsaddins\logs\"
+    Write-Host "  View logs:" -ForegroundColor White
+    Write-Host "    # MCP Server logs are printed to the console"
+    Write-Host "    # WPS add-in logs: %APPDATA%\kingsoft\wps\jsaddins\logs\"
     Write-Host ""
-    Write-Host "  停止服务:" -ForegroundColor White
-    Write-Host "    Ctrl+C 或关闭控制台窗口"
+    Write-Host "  Stop the services:" -ForegroundColor White
+    Write-Host "    Ctrl+C or close the console window"
     Write-Host ""
 }
 
-# 主函数
+# Main function
 function Start-DevEnvironment {
     Show-Banner
 
-    # 停止已有进程
+    # Stop running processes
     Stop-ExistingProcesses
 
     Write-Host ""
     Write-Host "═══════════════════════════════════════════════════════════" -ForegroundColor Cyan
-    Write-Info "启动开发环境..."
+    Write-Info "Starting the dev environment..."
     Write-Host "═══════════════════════════════════════════════════════════" -ForegroundColor Cyan
     Write-Host ""
 
     $processes = @()
 
-    # 启动 MCP Server
+    # Start the MCP Server
     if (-not $AddonOnly) {
         $mcpProcess = Start-McpServer
         if ($mcpProcess) {
@@ -224,9 +224,9 @@ function Start-DevEnvironment {
         }
     }
 
-    # 启动 WPS 加载项
+    # Start the WPS add-in
     if (-not $McpOnly) {
-        Start-Sleep -Seconds 1  # 等待 MCP Server 启动
+        Start-Sleep -Seconds 1  # wait for the MCP Server to start
         $addonProcess = Start-WpsAddon
         if ($addonProcess) {
             $processes += $addonProcess
@@ -235,42 +235,42 @@ function Start-DevEnvironment {
 
     Write-Host ""
     Write-Host "═══════════════════════════════════════════════════════════" -ForegroundColor Cyan
-    Write-Success "开发环境已启动!"
+    Write-Success "Dev environment started!"
     Write-Host "═══════════════════════════════════════════════════════════" -ForegroundColor Cyan
 
     Show-Help
 
     Write-Host ""
-    Write-Warning "按 Ctrl+C 停止所有服务..."
+    Write-Warning "Press Ctrl+C to stop all services..."
     Write-Host ""
 
-    # 保持脚本运行，监控子进程
+    # Keep the script running and watch the child processes
     try {
         while ($true) {
             Start-Sleep -Seconds 5
 
-            # 检查进程状态
+            # Check process status
             foreach ($proc in $processes) {
                 if ($proc -and $proc.HasExited) {
-                    Write-Warning "进程 $($proc.Id) 已退出 (退出代码: $($proc.ExitCode))"
+                    Write-Warning "Process $($proc.Id) exited (exit code: $($proc.ExitCode))"
                 }
             }
         }
     }
     catch {
-        Write-Info "收到停止信号..."
+        Write-Info "Stop signal received..."
     }
     finally {
-        Write-Info "正在停止所有服务..."
+        Write-Info "Stopping all services..."
         foreach ($proc in $processes) {
             if ($proc -and -not $proc.HasExited) {
-                Write-Info "停止进程 $($proc.Id)..."
+                Write-Info "Stopping process $($proc.Id)..."
                 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
             }
         }
-        Write-Success "开发环境已停止"
+        Write-Success "Dev environment stopped"
     }
 }
 
-# 执行
+# Run
 Start-DevEnvironment

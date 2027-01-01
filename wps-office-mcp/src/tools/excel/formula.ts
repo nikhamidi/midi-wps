@@ -1,13 +1,13 @@
 /**
- * Input: 公式类工具参数
- * Output: 公式计算与诊断结果
- * Pos: Excel 公式工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Excel公式相关Tools - 公式管理模块
- * 解决用户"公式不会写"痛点的核心工具集
+ * Input: formula tool parameters
+ * Output: formula results and diagnostics
+ * Pos: Excel formula tools. If you change this file, update this header and the README in its folder.
+ * Excel formula tools
+ * The key tools for users who do not know how to write a formula
  *
- * 包含：
- * - wps_excel_set_formula: 设置公式到指定单元格
- * - wps_excel_generate_formula: 根据自然语言生成公式（核心功能）
+ * Contains:
+ * - wps_excel_set_formula: set a formula in a cell
+ * - wps_excel_generate_formula: generate a formula from natural language (core feature)
  * - wps_excel_diagnose_formula: Diagnose a formula error, explain the cause and suggest a fix
  */
 
@@ -23,27 +23,27 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 设置公式到指定单元格
- * 公式功能的执行端，负责将生成的公式写入单元格
+ * set a formula in a cell
+ * Writes the generated formula to a cell
  */
 export const setFormulaDefinition: ToolDefinition = {
   name: 'wps_excel_set_formula',
-  description: '在指定单元格设置Excel公式。公式必须以=开头，支持所有Excel内置函数。',
+  description: 'Set an Excel formula in a cell. It must start with = and can use any built-in Excel function.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       range: {
         type: 'string',
-        description: '目标单元格地址，如 A1、B2:B10',
+        description: 'Target cell address, such as A1, B2:B10',
       },
       formula: {
         type: 'string',
-        description: 'Excel公式，必须以=开头，如 =SUM(A1:A10)、=VLOOKUP(A1,B:C,2,0)',
+        description: 'Excel formula, must start with =, such as =SUM(A1:A10), =VLOOKUP(A1,B:C,2,0)',
       },
       sheet: {
         type: 'string',
-        description: '工作表名称，不填则使用当前活动工作表',
+        description: 'Worksheet name. Defaults to the active worksheet',
       },
     },
     required: ['range', 'formula'],
@@ -59,13 +59,13 @@ export const setFormulaHandler: ToolHandler = async (
     sheet?: string;
   };
 
-  // 公式必须以=开头
+  // The formula must start with =
   if (!formula.startsWith('=')) {
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '公式格式错误：公式必须以=开头，如 =SUM(A1:A10)' }],
-      error: '公式格式错误：必须以=开头',
+      content: [{ type: 'text', text: 'Invalid formula: it must start with =, such as =SUM(A1:A10)' }],
+      error: 'Invalid formula: it must start with =',
     };
   }
 
@@ -83,7 +83,7 @@ export const setFormulaHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `公式设置成功！\n单元格: ${range}\n公式: ${formula}\n计算结果: ${JSON.stringify(response.data)}`,
+            text: ` Formula set!\nCell: ${range}\nFormula: ${formula}\nResult: ${JSON.stringify(response.data)}`,
           },
         ],
       };
@@ -91,7 +91,7 @@ export const setFormulaHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `公式设置失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the formula: ${response.error}` }],
         error: response.error,
       };
     }
@@ -100,38 +100,38 @@ export const setFormulaHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置公式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the formula: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 根据自然语言生成Excel公式
- * 核心功能：获取工作表上下文，辅助AI理解表结构后生成公式
+ * Generate an Excel formula from natural language
+ * Core feature: gets the worksheet context so the AI understands the table before writing a formula
  */
 export const generateFormulaDefinition: ToolDefinition = {
   name: 'wps_excel_generate_formula',
-  description: `根据自然语言描述生成Excel公式。这是解决用户"公式不会写"痛点的核心工具。
+  description: ` Generate an Excel formula from a natural-language description. This is the key tool for users who do not know how to write a formula.
 
-使用场景：
-- 用户说"帮我写个公式查价格" -> 生成 VLOOKUP/XLOOKUP
-- 用户说"如果大于100就显示达标" -> 生成 IF 公式
-- 用户说"统计每个部门的人数" -> 生成 COUNTIF
-- 用户说"求这列的平均值" -> 生成 AVERAGE
+Use for:
+- User says "write me a formula to look up the price" -> generates VLOOKUP/XLOOKUP
+- User says "if it is above 100, show Met" -> generates an IF formula
+- User says "count the people in each department" -> generates COUNTIF
+- User says "average this column" -> generates AVERAGE
 
-调用此工具会返回当前工作表的上下文信息，包括表头、选中区域等，便于生成准确的公式。`,
+This tool returns the context of the current worksheet, including headers and selection, so an accurate formula can be written. `,
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       description: {
         type: 'string',
-        description: '用户对公式需求的自然语言描述，如"查找产品名对应的价格"、"计算A列的总和"',
+        description: 'Description of the formula needed, such as "look up the price for a product name" or "add up column A""',
       },
       target_cell: {
         type: 'string',
-        description: '目标单元格地址，如 B2。不填则返回上下文让用户确认',
+        description: 'Target cell address, such as B2. Leave out to return the context for the user to confirm',
       },
     },
     required: ['description'],
@@ -147,7 +147,7 @@ export const generateFormulaHandler: ToolHandler = async (
   };
 
   try {
-    // 先获取工作表上下文，这样AI才能理解表结构
+    // Get the worksheet context first, so the AI understands the table
     const contextResponse = await wpsClient.executeMethod<{
       workbookName: string;
       currentSheet: string;
@@ -164,35 +164,35 @@ export const generateFormulaHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: '获取工作表上下文失败，请确保WPS表格已打开并且有活动工作簿',
+            text: 'Failed to get the worksheet context. Make sure WPS Spreadsheets is open with an active workbook',
           },
         ],
-        error: '无法获取工作表上下文',
+        error: 'Could not get the worksheet context',
       };
     }
 
     const context = contextResponse.data;
 
-    // 返回上下文信息，让AI根据这些信息生成公式
+    // Return the context, so the AI can write the formula from it
     return {
       id: uuidv4(),
       success: true,
       content: [
         {
           type: 'text',
-          text: `工作表上下文信息：
-工作簿: ${context.workbookName}
-当前工作表: ${context.currentSheet}
-所有工作表: ${context.allSheets.join(', ')}
-当前选中: ${context.selectedCell}
-数据范围: ${context.usedRangeAddress}
-表头信息:
-${context.headers.map((h) => `  ${h.column}列: ${h.value}`).join('\n')}
+          text: ` Worksheet context:
+Workbook: ${context.workbookName}
+Current worksheet: ${context.currentSheet}
+All worksheets: ${context.allSheets.join(', ')}
+Current selection: ${context.selectedCell}
+Data range: ${context.usedRangeAddress}
+Headers:
+${context.headers.map((h) => `  Column ${h.column}: ${h.value}`).join('\n')}
 
-用户需求: ${description}
-目标单元格: ${target_cell || '待确认'}
+User request: ${description}
+Target cell: ${target_cell || 'to be confirmed'}
 
-请根据上下文和用户描述生成公式，然后调用 wps_excel_set_formula 写入。`,
+Generate a formula from the context and the description, then call wps_excel_set_formula to write it. `,
         },
       ],
     };
@@ -201,40 +201,40 @@ ${context.headers.map((h) => `  ${h.column}列: ${h.value}`).join('\n')}
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取上下文出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error getting the context: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 诊断公式错误
- * 分析#REF!、#N/A、#VALUE!等错误类型，给出原因和修复建议
+ * Diagnose a formula error
+ * Analyses #REF!, #N/A, #VALUE! and other errors, with the cause and a suggested fix
  */
 export const diagnoseFormulaDefinition: ToolDefinition = {
   name: 'wps_excel_diagnose_formula',
-  description: `诊断公式错误，分析原因并提供修复建议。
+  description: ` Diagnose a formula error, explain the cause and suggest a fix.
 
-使用场景：
-- 用户说"这个公式报错了"
-- 用户说"#REF! 是什么意思"
-- 用户说"帮我看看公式哪里有问题"
+Use for:
+- User says "this formula gives an error"
+- User says "what does #REF! mean?"
+- User says "help me find what is wrong with this formula"
 
-支持诊断的错误类型：
-- #REF! - 引用了不存在的单元格
-- #N/A - 查找函数未找到匹配值
-- #VALUE! - 参数类型错误
-- #NAME? - 函数名称错误
-- #DIV/0! - 除数为零
-- #NUM! - 数值问题
-- #NULL! - 交集为空`,
+Errors it can diagnose:
+- #REF! - refers to a cell that does not exist
+- #N/A - the lookup found no match
+- #VALUE! - wrong argument type
+- #NAME? - wrong function name
+- #DIV/0! - division by zero
+- #NUM! - number problem
+- #NULL! - empty intersection `,
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
       cell: {
         type: 'string',
-        description: '包含错误公式的单元格地址，如 A1、B2',
+        description: 'Address of the cell with the error, such as A1, B2',
       },
     },
     required: ['cell'],
@@ -261,14 +261,14 @@ export const diagnoseFormulaHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `诊断失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Diagnosis failed: ${response.error}` }],
         error: response.error,
       };
     }
 
     const diagnosis = response.data;
 
-    // 如果没有错误
+    // No error
     if (!diagnosis.errorType) {
       return {
         id: uuidv4(),
@@ -276,32 +276,32 @@ export const diagnoseFormulaHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `单元格 ${cell} 的公式没有错误！
+            text: ` The formula in cell ${cell} has no errors!
 Formulas: ${diagnosis.formula}
-计算结果: ${JSON.stringify(diagnosis.currentValue)}`,
+Result: ${JSON.stringify(diagnosis.currentValue)}`,
           },
         ],
       };
     }
 
-    // 有错误，给出详细诊断
+    // There is an error, give a detailed diagnosis
     return {
       id: uuidv4(),
       success: true,
       content: [
         {
           type: 'text',
-          text: `公式诊断结果：
+          text: ` Formula diagnosis:
 
-单元格: ${diagnosis.cell}
+Cell: ${diagnosis.cell}
 Formulas: ${diagnosis.formula}
-错误类型: ${diagnosis.errorType}
+Error type: ${diagnosis.errorType}
 
-错误原因: ${diagnosis.diagnosis}
+Cause: ${diagnosis.diagnosis}
 
-修复建议: ${diagnosis.suggestion}
+Suggested fix: ${diagnosis.suggestion}
 
-引用的单元格: ${diagnosis.precedents.length > 0 ? diagnosis.precedents.join(', ') : '无引用'}`,
+Referenced cells: ${diagnosis.precedents.length > 0 ? diagnosis.precedents.join(', ') : 'none'}`,
         },
       ],
     };
@@ -310,14 +310,14 @@ Formulas: ${diagnosis.formula}
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `诊断公式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error diagnosing the formula: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有公式相关的Tools
+ * Export all formula Tools
  */
 
 export const evaluateFormulaDefinition: ToolDefinition = {
@@ -327,8 +327,8 @@ export const evaluateFormulaDefinition: ToolDefinition = {
   inputSchema: {
     type: 'object',
     properties: {
-      formula: { type: 'string', description: '要计算的公式，如 =SUM(A1:A10)' },
-      cell: { type: 'string', description: '目标单元格（可选），如 A1' },
+      formula: { type: 'string', description: 'Formula to calculate, such as =SUM(A1:A10)' },
+      cell: { type: 'string', description: 'Target cell (optional), such as A1' },
     },
     required: ['formula'],
   },
@@ -336,7 +336,7 @@ export const evaluateFormulaDefinition: ToolDefinition = {
 
 export const evaluateFormulaHandler = async (args: Record<string, unknown>) => {
   const response = await wpsClient.executeMethod<{ success: boolean; result: unknown }>(
-    'evaluateFormula', args, WpsAppType.SPREADSHEET // NOTE: macOS未实现，仅Windows支持
+    'evaluateFormula', args, WpsAppType.SPREADSHEET // NOTE: macOS not implemented, Windows only
   );
 
   return { id: uuidv4(), success: response.success, content: [{ type: "text" as const, text: JSON.stringify(response.data) }] };
@@ -348,7 +348,7 @@ export const setPrintAreaDefinition: ToolDefinition = {
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
-    properties: { range: { type: 'string', description: '打印区域，如 A1:D20' } },
+    properties: { range: { type: 'string', description: 'Print area, such as A1:D20' } },
     required: ['range'],
   },
 };
@@ -358,7 +358,7 @@ export const setPrintAreaHandler = async (args: Record<string, unknown>) => {
     'setPrintArea', args, WpsAppType.SPREADSHEET
   );
 
-  return { id: uuidv4(), success: response.success, content: [{ type: "text" as const, text: response.success ? "打印区域已设置" : "设置失败" }] };
+  return { id: uuidv4(), success: response.success, content: [{ type: "text" as const, text: response.success ? "Print area set" : "Failed to set the print area" }] };
 };
 
 export const zoomDefinition: ToolDefinition = {
@@ -367,17 +367,17 @@ export const zoomDefinition: ToolDefinition = {
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
-    properties: { percent: { type: 'number', description: '缩放百分比，如 100' } },
+    properties: { percent: { type: 'number', description: 'Zoom percentage, such as 100' } },
     required: ['percent'],
   },
 };
 
 export const zoomHandler = async (args: Record<string, unknown>) => {
   const response = await wpsClient.executeMethod<{ success: boolean }>(
-    'setZoom', args, WpsAppType.SPREADSHEET // NOTE: macOS未实现，仅Windows支持
+    'setZoom', args, WpsAppType.SPREADSHEET // NOTE: macOS not implemented, Windows only
   );
 
-  return { id: uuidv4(), success: response.success, content: [{ type: "text" as const, text: response.success ? "缩放已设置" : "设置失败" }] };
+  return { id: uuidv4(), success: response.success, content: [{ type: "text" as const, text: response.success ? "Zoom set" : "Failed to set the zoom" }] };
 };
 
 export const formulaTools: RegisteredTool[] = [

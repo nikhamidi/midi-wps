@@ -1,13 +1,13 @@
 /**
- * Input: MCP Tool 类型与Schema
- * Output: Tool 类型定义
- * Pos: MCP Tool 类型定义模块。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Tool类型定义 - 老王出品，必属精品
- * 定义MCP Tool的所有相关类型，别tm乱改
+ * Input: MCP Tool types and Schema
+ * Output: Tool type definitions
+ * Pos: MCP Tool type definition module. If you change this file, update this header and the README in its folder.
+ * Tool type definitions
+ * Defines all types related to MCP tools
  */
 
 /**
- * Tool参数的JSON Schema类型定义
+ * Tool JSON Schema type of the tool parameters
  */
 export interface ToolParameterSchema {
   type: 'string' | 'number' | 'boolean' | 'object' | 'array';
@@ -20,7 +20,7 @@ export interface ToolParameterSchema {
 }
 
 /**
- * Tool输入Schema定义
+ * Tool input Schema definition
  */
 export interface ToolInputSchema {
   type: 'object';
@@ -29,61 +29,61 @@ export interface ToolInputSchema {
 }
 
 /**
- * Tool定义 - MCP协议规范的Tool结构
+ * Tool definition - tool structure from the MCP protocol
  */
 export interface ToolDefinition {
-  /** Tool名称，唯一标识符 */
+  /** Tool name, unique identifier */
   name: string;
-  /** Tool描述，告诉AI这玩意儿能干啥 */
+  /** Tool description, tells the AI what the tool does */
   description: string;
-  /** 输入参数Schema */
+  /** Input parameter Schema */
   inputSchema: ToolInputSchema;
-  /** Tool分类，方便管理 */
+  /** Tool category */
   category?: ToolCategory;
 }
 
 /**
- * Tool分类枚举 - WPS三件套对应的分类
+ * Tool categories - one for each WPS app
  */
 export enum ToolCategory {
-  /** 文档操作 - Word那一套 */
+  /** Document operations - Word */
   DOCUMENT = 'document',
-  /** 表格操作 - Excel那一套 */
+  /** Spreadsheet operations - Excel */
   SPREADSHEET = 'spreadsheet',
-  /** 演示操作 - PPT那一套 */
+  /** Presentation operations - PPT */
   PRESENTATION = 'presentation',
-  /** 通用操作 - 跨应用的通用功能 */
+  /** General operations - cross-app functions */
   COMMON = 'common',
 }
 
 /**
- * Tool调用请求
+ * Tool call request
  */
 export interface ToolCallRequest {
-  /** 请求ID，用于追踪 */
+  /** Request ID, for tracing */
   id: string;
-  /** Tool名称 */
+  /** Tool name */
   name: string;
-  /** 调用参数 */
+  /** Call arguments */
   arguments: Record<string, unknown>;
 }
 
 /**
- * Tool调用结果
+ * Tool call result
  */
 export interface ToolCallResult {
-  /** 对应的请求ID */
+  /** Matching request ID */
   id: string;
-  /** 是否成功 */
+  /** Whether it succeeded */
   success: boolean;
-  /** 返回的内容 */
+  /** Returned content */
   content: ToolContent[];
-  /** 错误信息（失败时） */
+  /** Error message (on failure) */
   error?: string;
 }
 
 /**
- * Tool返回内容类型
+ * Tool returned content type
  */
 export interface ToolContent {
   type: 'text' | 'image' | 'resource';
@@ -93,14 +93,14 @@ export interface ToolContent {
 }
 
 /**
- * Tool处理函数类型
+ * Tool handler type
  */
 export type ToolHandler = (
   args: Record<string, unknown>
 ) => Promise<ToolCallResult>;
 
 /**
- * 注册的Tool完整信息
+ * Full information of a registered tool
  */
 export interface RegisteredTool {
   definition: ToolDefinition;
@@ -108,14 +108,14 @@ export interface RegisteredTool {
 }
 
 /**
- * Tool列表响应
+ * Tool list response
  */
 export interface ListToolsResponse {
   tools: ToolDefinition[];
 }
 
 /**
- * Tool调用响应
+ * Tool call responses
  */
 export interface CallToolResponse {
   content: ToolContent[];

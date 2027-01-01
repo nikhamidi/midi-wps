@@ -1,26 +1,26 @@
 /**
- * Input: PPT 工具定义
- * Output: PPT 工具注册数组
- * Pos: PPT Tools 汇总入口。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT Tools入口 - PPT工具汇总模块
+ * Input: PPT tool definitions
+ * Output: PPT tool registration array
+ * Pos: PPT Tools entry point. If you change this file, update this header and the README in its folder.
+ * PPT Tools entry point - PPT tools
  *
- * 整合所有PPT相关的Tools
- * 包含：
- * - 幻灯片Tools: add_slide, beautify, unify_font
- * - 幻灯片操作Tools: delete_slide, duplicate_slide, move_slide, get_slide_count,
+ * Combines all PPT Tools
+ * Contains:
+ * - Slides Tools: add_slide, beautify, unify_font
+ * - slides Tools: delete_slide, duplicate_slide, move_slide, get_slide_count,
  *   get_slide_info, switch_slide, set_slide_layout, get_slide_notes, set_slide_notes,
  *   add_shape, set_shape_style, add_textbox, set_slide_title, insert_image, set_shape_text,
  *   set_animation, set_background, set_slide_size
- * - 演示文稿管理Tools: create_presentation, open_presentation, close_presentation, get_open_presentations, switch_presentation, set_slide_theme, copy_slide, insert_slide_image
- * - 背景与页面信息Tools: set_slide_background, set_background_color, set_background_image,
+ * - Presentation management Tools: create_presentation, open_presentation, close_presentation, get_open_presentations, switch_presentation, set_slide_theme, copy_slide, insert_slide_image
+ * - Background and page information Tools: set_slide_background, set_background_color, set_background_image,
  *   set_slide_number, set_ppt_footer, set_ppt_date_time, duplicate_shape, set_shape_z_order
  * - Shape basics Tools: delete_shape, get_shapes, set_shape_position, set_shape_shadow,
  *   set_shape_gradient, set_shape_border, set_shape_transparency, align_shapes,
  *   distribute_shapes, group_shapes
  * - Images Tools: insert_ppt_image, delete_ppt_image, set_image_style, export_slide_as_image
- * - 动画与切换Tools: add_animation, remove_animation, get_animations, set_animation_order,
+ * - Animation and transition Tools: add_animation, remove_animation, get_animations, set_animation_order,
  *   add_animation_preset, add_emphasis_animation, set_slide_transition, remove_slide_transition, apply_transition_to_all
- * - 图表与流程图Tools: insert_ppt_chart, set_ppt_chart_data, set_ppt_chart_style,
+ * - Chart and flowchart Tools: insert_ppt_chart, set_ppt_chart_data, set_ppt_chart_style,
  *   create_flow_chart, create_org_chart, create_timeline
  * - Miscellaneous Tools: get_slide_master, set_master_background, add_master_element,
  *   set_3d_rotation, set_3d_depth, set_3d_material, create_3d_text,
@@ -28,7 +28,7 @@
  * - Data visualisation Tools: create_progress_bar, create_gauge, create_mini_charts, create_donut_chart,
  *   auto_layout, smart_distribute, create_grid
  * - Tables Tools: insert_table, set_table_cell, get_table_cell, set_table_style, set_table_cell_style, set_table_row_style
- * - 高级美化Tools: apply_color_scheme, auto_beautify_slide, beautify_all_slides, create_kpi_cards, create_styled_table, add_title_decoration, add_page_indicator, set_background_gradient
+ * - advanced design Tools: apply_color_scheme, auto_beautify_slide, beautify_all_slides, create_kpi_cards, create_styled_table, add_title_decoration, add_page_indicator, set_background_gradient
  */
 
 import { RegisteredTool } from '../../types/tools';
@@ -47,14 +47,14 @@ import { tableTools } from './table';
 import { beautifyAdvancedTools } from './beautify-advanced';
 
 /**
- * 所有PPT相关的Tools
- * 包含：
- * - 幻灯片Tools: add_slide, beautify, unify_font
- * - 幻灯片操作Tools: delete_slide, duplicate_slide, move_slide, get_slide_count,
+ * All PPT Tools
+ * Contains:
+ * - Slides Tools: add_slide, beautify, unify_font
+ * - slides Tools: delete_slide, duplicate_slide, move_slide, get_slide_count,
  *   get_slide_info, switch_slide, set_slide_layout, get_slide_notes, set_slide_notes
- * - 演示文稿管理Tools: create_presentation, open_presentation, close_presentation, get_open_presentations, switch_presentation
+ * - Presentation management Tools: create_presentation, open_presentation, close_presentation, get_open_presentations, switch_presentation
  * - Tables Tools: insert_table, set_table_cell, get_table_cell, set_table_style, set_table_cell_style, set_table_row_style
- * - 高级美化Tools: apply_color_scheme, auto_beautify_slide, beautify_all_slides, create_kpi_cards, create_styled_table, add_title_decoration, add_page_indicator, set_background_gradient
+ * - advanced design Tools: apply_color_scheme, auto_beautify_slide, beautify_all_slides, create_kpi_cards, create_styled_table, add_title_decoration, add_page_indicator, set_background_gradient
  */
 export const pptTools: RegisteredTool[] = [
   ...slideTools,
@@ -72,7 +72,7 @@ export const pptTools: RegisteredTool[] = [
   ...beautifyAdvancedTools,
 ];
 
-// 分别导出，方便按需使用
+// Separate exports for selective use
 export { slideTools } from './slide';
 export { slideOpsTools } from './slide-ops';
 export { presentationTools } from './presentation';
@@ -87,7 +87,7 @@ export { dataVizTools } from './data-viz';
 export { tableTools } from './table';
 export { beautifyAdvancedTools } from './beautify-advanced';
 
-// 导出单独的定义和处理器，方便测试
+// Separate definitions and handlers, for testing
 export {
   addSlideDefinition,
   addSlideHandler,

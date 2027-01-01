@@ -1,9 +1,9 @@
 /**
- * Input: 响应数据与错误信息
- * Output: 标准化响应对象
- * Pos: macOS 加载项响应封装工具。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * 响应封装工具
- * 统一的响应格式，别TM乱改格式
+ * Input: response data and error information
+ * Output: standard response object
+ * Pos: macOS add-in response helpers. If you change this file, update this header and the README in its folder.
+ * Response helpers
+ * One shared response format, do not change it
  */
 
 function success(data) {
@@ -18,7 +18,7 @@ function error(message) {
     return {
         success: false,
         data: null,
-        error: message || '未知错误'
+        error: message || 'Unknown error'
     };
 }
 
@@ -26,7 +26,7 @@ function timeout(operation) {
     return {
         success: false,
         data: null,
-        error: (operation ? operation + '操作超时' : '操作超时') + '，请稍后重试'
+        error: (operation ? operation + ' timed out' : 'Operation timed out') + ', try again later'
     };
 }
 
@@ -34,11 +34,11 @@ function paramError(message) {
     return {
         success: false,
         data: null,
-        error: '参数错误: ' + (message || '请检查输入参数')
+        error: 'Invalid argument: ' + (message || 'check the input')
     };
 }
 
-// 导出
+// export
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { success, error, timeout, paramError };
 }

@@ -1,17 +1,17 @@
 /**
- * Input: PPT 图表与流程图操作参数
- * Output: 图表/流程图操作结果
- * Pos: PPT 图表与流程图工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT图表Tools - 图表、流程图、组织架构图与时间线管理模块
- * 处理PPT中图表插入与样式设置、流程图/组织架构图/时间线创建
+ * Input: PPT chart and flowchart parameters
+ * Output: chart and flowchart results
+ * Pos: PPT chart and flowchart tools. If you change this file, update this header and the README in its folder.
+ * PPT chart tools - charts, flowcharts, organisation charts and timelines
+ * Inserts and styles charts in PPT, and creates flowcharts, organisation charts and timelines
  *
- * 包含：
- * - wps_ppt_insert_ppt_chart: 插入图表
- * - wps_ppt_set_ppt_chart_data: 设置图表数据
- * - wps_ppt_set_ppt_chart_style: 设置图表样式
- * - wps_ppt_create_flow_chart: 创建流程图
- * - wps_ppt_create_org_chart: 创建组织架构图
- * - wps_ppt_create_timeline: 创建时间线
+ * Contains:
+ * - wps_ppt_insert_ppt_chart: Insert a chart
+ * - wps_ppt_set_ppt_chart_data: Set the chart data
+ * - wps_ppt_set_ppt_chart_style: Set the chart style
+ * - wps_ppt_create_flow_chart: Create a flowchart
+ * - wps_ppt_create_org_chart: Create an organisation chart
+ * - wps_ppt_create_timeline: create a timeline
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -25,52 +25,52 @@ import {
 import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
-// ==================== 1. 插入图表 ====================
+// ==================== 1. Insert a chart ====================
 
 /**
- * 插入图表
+ * Insert a chart
  * Insert a data chart on a slide
  */
 export const insertPptChartDefinition: ToolDefinition = {
   name: 'wps_ppt_insert_ppt_chart',
-  description: `在幻灯片中插入数据图表。
+  description: ` Insert a data chart on a slide.
 
 Supported chart types:
-- bar: 柱状图
-- line: 折线图
-- pie: 饼图
-- area: 面积图
-- scatter: 散点图
-- doughnut: 环形图
-- radar: 雷达图
+- bar: column
+- line: line
+- pie: pie
+- area: area
+- scatter: scatter
+- doughnut: donut
+- radar: radar
 
-使用场景：
-- "在第2页插入一个柱状图"
-- "添加销售数据的饼图"
-- "插入折线图展示趋势"`,
+Use for:
+- "Insert a column chart on slide 2"
+- "Add a pie chart of the sales data"
+- "Insert a line chart to show the trend"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       chartType: {
         type: 'string',
-        description: '图表类型',
+        description: 'Chart type',
       },
       data: {
         type: 'object',
-        description: '图表数据，包含 categories（类别数组）和 series（系列数组，每个系列含 name 和 values）',
+        description: 'Chart data with categories (array) and series (array, each with name and values)',
       },
       left: {
         type: 'number',
-        description: '图表左边距（磅），默认自动居中',
+        description: 'Left offset of the chart (points), centred by default',
       },
       top: {
         type: 'number',
-        description: '图表上边距（磅），默认自动居中',
+        description: 'Top offset of the chart (points), centred by default',
       },
     },
     required: ['slideIndex', 'chartType', 'data'],
@@ -101,13 +101,13 @@ export const insertPptChartHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const chartTypeName: Record<string, string> = {
-        bar: '柱状图',
-        line: '折线图',
-        pie: '饼图',
-        area: '面积图',
-        scatter: '散点图',
-        doughnut: '环形图',
-        radar: '雷达图',
+        bar: 'column',
+        line: 'line',
+        pie: 'pie',
+        area: 'area',
+        scatter: 'scatter',
+        doughnut: 'donut',
+        radar: 'radar',
       };
 
       return {
@@ -116,7 +116,7 @@ export const insertPptChartHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `图表插入成功！\n幻灯片: 第 ${slideIndex} 页\n类型: ${chartTypeName[chartType] || chartType}\n图表索引: ${response.data.chartIndex}`,
+            text: ` Chart inserted!\nSlide: ${slideIndex}\nType: ${chartTypeName[chartType] || chartType}\nChart index: ${response.data.chartIndex}`,
           },
         ],
       };
@@ -124,7 +124,7 @@ export const insertPptChartHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `插入图表失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to insert the chart: ${response.error}` }],
         error: response.error,
       };
     }
@@ -133,41 +133,41 @@ export const insertPptChartHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `插入图表出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error inserting the chart: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 2. 设置图表数据 ====================
+// ==================== 2. Set the chart data ====================
 
 /**
- * 设置图表数据
- * 更新已有图表的数据
+ * Set the chart data
+ * Update the data of an existing chart
  */
 export const setPptChartDataDefinition: ToolDefinition = {
   name: 'wps_ppt_set_ppt_chart_data',
-  description: `更新幻灯片中已有图表的数据。
+  description: ` Update the data of an existing chart on a slide.
 
-使用场景：
-- "更新第2页图表的数据"
-- "修改图表数据"
-- "替换图表中的数值"`,
+Use for:
+- "Update the chart data on slide 2"
+- "Change the chart data"
+- "Replace the values in the chart"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       chartIndex: {
         type: 'number',
-        description: '图表索引（从1开始）',
+        description: 'Chart index (starting from 1)',
       },
       data: {
         type: 'object',
-        description: '新的图表数据，包含 categories（类别数组）和 series（系列数组）',
+        description: 'New chart data with categories (array) and series (array)',
       },
     },
     required: ['slideIndex', 'chartIndex', 'data'],
@@ -200,7 +200,7 @@ export const setPptChartDataHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `图表数据更新成功！\n幻灯片: 第 ${slideIndex} 页\n图表: 第 ${chartIndex} 个`,
+            text: ` Chart data updated!\nSlide: ${slideIndex}\nChart: ${chartIndex}`,
           },
         ],
       };
@@ -208,7 +208,7 @@ export const setPptChartDataHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `更新图表数据失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to update the chart data: ${response.error}` }],
         error: response.error,
       };
     }
@@ -217,49 +217,49 @@ export const setPptChartDataHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `更新图表数据出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error updating the chart data: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 3. 设置图表样式 ====================
+// ==================== 3. Set the chart style ====================
 
 /**
- * 设置图表样式
- * 修改图表的颜色方案、字体、图例等样式属性
+ * Set the chart style
+ * Change the colours, fonts, legend and other styles of a chart
  */
 export const setPptChartStyleDefinition: ToolDefinition = {
   name: 'wps_ppt_set_ppt_chart_style',
-  description: `设置幻灯片中图表的样式属性。
+  description: ` Set the style of a chart on a slide.
 
-可设置的样式属性（通过 style 对象传入）：
-- colorScheme: 配色方案名称
-- showLegend: 是否显示图例
-- legendPosition: 图例位置（top/bottom/left/right）
-- showDataLabels: 是否显示数据标签
-- fontSize: 字体大小
-- title: 图表标题
+Style properties (passed in the style object):
+- colorScheme: Colour scheme name
+- showLegend: Whether to show the legend
+- legendPosition: legend position (top/bottom/left/right)
+- showDataLabels: Whether to show data labels
+- fontSize: font size
+- title: chart title
 
-使用场景：
-- "修改图表配色为蓝色系"
-- "显示图表的数据标签"
-- "把图例移到底部"`,
+Use for:
+- "Change the chart to blue tones"
+- "Show the data labels on the chart"
+- "Move the legend to the bottom"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       chartIndex: {
         type: 'number',
-        description: '图表索引（从1开始）',
+        description: 'Chart index (starting from 1)',
       },
       style: {
         type: 'object',
-        description: '图表样式配置对象',
+        description: 'Chart style object',
       },
     },
     required: ['slideIndex', 'chartIndex', 'style'],
@@ -286,14 +286,14 @@ export const setPptChartStyleHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      const styleItems = Object.keys(style).join('、');
+      const styleItems = Object.keys(style).join(', ');
       return {
         id: uuidv4(),
         success: true,
         content: [
           {
             type: 'text',
-            text: `图表样式设置成功！\n幻灯片: 第 ${slideIndex} 页\n图表: 第 ${chartIndex} 个\n已更新属性: ${styleItems}`,
+            text: ` Chart style set!\nSlide: ${slideIndex}\nChart: ${chartIndex}\nUpdated properties: ${styleItems}`,
           },
         ],
       };
@@ -301,7 +301,7 @@ export const setPptChartStyleHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置图表样式失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the chart style: ${response.error}` }],
         error: response.error,
       };
     }
@@ -310,66 +310,66 @@ export const setPptChartStyleHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置图表样式出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the chart style: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 4. 创建流程图 ====================
+// ==================== 4. Create a flowchart ====================
 
 /**
- * 创建流程图
- * 在幻灯片中创建流程图，自动布局节点和连接线
+ * Create a flowchart
+ * Create a flowchart on a slide, with nodes and connectors laid out automatically
  */
 export const createFlowChartDefinition: ToolDefinition = {
   name: 'wps_ppt_create_flow_chart',
-  description: `在幻灯片中创建流程图。
+  description: ` Create a flowchart on a slide.
 
-nodes 数组中每个节点包含：
-- id: 节点标识符
-- text: 节点显示文本
-- type: 节点类型（process/decision/start/end）
+nodes array, each node contains:
+- id: node identifier
+- text: text shown in the node
+- type: node type (process/decision/start/end)
 
-connections 数组中每个连接包含：
-- from: 起始节点id
-- to: 目标节点id
-- label: 连接线标签（可选）
+connections array, each connection contains:
+- from: source node id
+- to: target node id
+- label: connector label (optional)
 
-使用场景：
-- "创建一个审批流程图"
-- "画一个工作流程图"
-- "制作决策流程图"`,
+Use for:
+- "Create an approval flowchart"
+- "Draw a workflow chart"
+- "Make a decision flowchart"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       nodes: {
         type: 'array',
-        description: '流程图节点数组',
+        description: 'Array of flowchart nodes',
         items: {
           type: 'object',
           properties: {
-            id: { type: 'string', description: '节点唯一标识' },
-            text: { type: 'string', description: '节点显示文本' },
-            type: { type: 'string', description: '节点类型: process/decision/start/end' },
+            id: { type: 'string', description: 'Unique node identifier' },
+            text: { type: 'string', description: 'text shown in the node' },
+            type: { type: 'string', description: 'Node type: process/decision/start/end' },
           },
           required: ['id', 'text'],
         },
       },
       connections: {
         type: 'array',
-        description: '节点之间的连接关系数组（可选）',
+        description: 'Array of connections between nodes (optional)',
         items: {
           type: 'object',
           properties: {
-            from: { type: 'string', description: '起始节点id' },
-            to: { type: 'string', description: '目标节点id' },
-            label: { type: 'string', description: '连接线标签' },
+            from: { type: 'string', description: 'source node id' },
+            to: { type: 'string', description: 'target node id' },
+            label: { type: 'string', description: 'Connector label' },
           },
           required: ['from', 'to'],
         },
@@ -407,7 +407,7 @@ export const createFlowChartHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `流程图创建成功！\n幻灯片: 第 ${slideIndex} 页\n节点数: ${response.data.nodeCount} 个\n连接线: ${response.data.connectionCount} 条`,
+            text: ` Flowchart created!\nSlide: ${slideIndex}\nNodes: ${response.data.nodeCount}\nConnectors: ${response.data.connectionCount}`,
           },
         ],
       };
@@ -415,7 +415,7 @@ export const createFlowChartHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建流程图失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the flowchart: ${response.error}` }],
         error: response.error,
       };
     }
@@ -424,42 +424,42 @@ export const createFlowChartHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建流程图出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the flowchart: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 5. 创建组织架构图 ====================
+// ==================== 5. Create an organisation chart ====================
 
 /**
- * 创建组织架构图
- * 根据层级数据自动生成组织架构图
+ * Create an organisation chart
+ * Create an organisation chart from hierarchical data
  */
 export const createOrgChartDefinition: ToolDefinition = {
   name: 'wps_ppt_create_org_chart',
-  description: `在幻灯片中创建组织架构图。
+  description: ` Create an organisation chart on a slide.
 
-data 对象格式（树形结构）：
-- name: 节点名称（如人名/职位）
-- title: 节点副标题（如部门/角色）
-- children: 子节点数组（递归结构）
+data object format (tree):
+- name: node name (such as a person or position)
+- title: node subtitle (such as a department or role)
+- children: array of child nodes (recursive)
 
-使用场景：
-- "创建公司组织架构图"
-- "画一个部门层级图"
-- "生成团队架构图"`,
+Use for:
+- "Create a company organisation chart"
+- "Draw a department hierarchy"
+- "Generate a team structure chart"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       data: {
         type: 'object',
-        description: '组织架构数据（树形结构），含 name、title、children 字段',
+        description: 'Organisation data (tree) with name, title and children fields',
       },
     },
     required: ['slideIndex', 'data'],
@@ -493,7 +493,7 @@ export const createOrgChartHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `组织架构图创建成功！\n幻灯片: 第 ${slideIndex} 页\n节点数: ${response.data.nodeCount} 个\n层级数: ${response.data.levelCount} 层`,
+            text: ` Organisation chart created!\nSlide: ${slideIndex}\nNodes: ${response.data.nodeCount}\nLevels: ${response.data.levelCount}`,
           },
         ],
       };
@@ -501,7 +501,7 @@ export const createOrgChartHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建组织架构图失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the organisation chart: ${response.error}` }],
         error: response.error,
       };
     }
@@ -510,48 +510,48 @@ export const createOrgChartHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建组织架构图出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the organisation chart: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 6. 创建时间线 ====================
+// ==================== 6. create a timeline ====================
 
 /**
- * 创建时间线
- * 根据事件数据在幻灯片中生成时间线图形
+ * create a timeline
+ * Create a timeline on a slide from event data
  */
 export const createTimelineDefinition: ToolDefinition = {
   name: 'wps_ppt_create_timeline',
-  description: `在幻灯片中创建时间线。
+  description: ` Create a timeline on a slide.
 
-events 数组中每个事件包含：
-- date: 日期/时间标签
-- title: 事件标题
-- description: 事件描述（可选）
+events array, each event contains:
+- date: date or time label
+- title: event title
+- description: event description (optional)
 
-使用场景：
-- "创建项目里程碑时间线"
-- "画一个公司发展时间线"
-- "制作历史大事记时间线"`,
+Use for:
+- "Create a project milestone timeline"
+- "Draw a company history timeline"
+- "Make a timeline of historical events"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       events: {
         type: 'array',
-        description: '时间线事件数组',
+        description: 'Array of timeline events',
         items: {
           type: 'object',
           properties: {
-            date: { type: 'string', description: '日期/时间标签' },
-            title: { type: 'string', description: '事件标题' },
-            description: { type: 'string', description: '事件描述' },
+            date: { type: 'string', description: 'date or time label' },
+            title: { type: 'string', description: 'event title' },
+            description: { type: 'string', description: 'Event description' },
           },
           required: ['date', 'title'],
         },
@@ -587,7 +587,7 @@ export const createTimelineHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `时间线创建成功！\n幻灯片: 第 ${slideIndex} 页\n事件数: ${response.data.eventCount} 个`,
+            text: ` Timeline created!\nSlide: ${slideIndex}\nEvents: ${response.data.eventCount}`,
           },
         ],
       };
@@ -595,7 +595,7 @@ export const createTimelineHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建时间线失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the timeline: ${response.error}` }],
         error: response.error,
       };
     }
@@ -604,14 +604,14 @@ export const createTimelineHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建时间线出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the timeline: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有图表与流程图相关的Tools
+ * Export all chart and flowchart Tools
  */
 export const chartFlowTools: RegisteredTool[] = [
   { definition: insertPptChartDefinition, handler: insertPptChartHandler },

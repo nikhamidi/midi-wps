@@ -1,8 +1,8 @@
 /**
- * Input: 类型导出声明
- * Output: 类型模块导出
- * Pos: 类型聚合入口。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * 类型定义统一导出
+ * Input: type export declarations
+ * Output: type module exports
+ * Pos: type entry point. If you change this file, update this header and the README in its folder.
+ * All type definitions are exported here
  */
 
 export * from './tools';

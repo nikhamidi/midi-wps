@@ -1,13 +1,13 @@
 /**
- * Input: 转换工具参数
- * Output: 文档转换结果
- * Pos: 通用文档转换工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * 文档转换Tools - 跨应用格式转换模块
- * 负责Word/Excel/PPT文档的格式转换操作
+ * Input: conversion tool parameters
+ * Output: document conversion result
+ * Pos: general document conversion tools. If you change this file, update this header and the README in its folder.
+ * Document conversion tools - cross-app formats
+ * Converts Word, Excel and PPT documents
  *
- * 包含：
- * - wps_convert_to_pdf: 转换为PDF格式
- * - wps_convert_format: 格式互转（docx<->doc, xlsx<->xls, pptx<->ppt等）
+ * Contains:
+ * - wps_convert_to_pdf: convert to PDF
+ * - wps_convert_format: convert between formats (docx<->doc, xlsx<->xls, pptx<->ppt and more)
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -22,12 +22,12 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 根据文件扩展名判断应该用哪个WPS应用类型
+ * Work out which WPS app to use from the file extension
  */
 const getAppTypeByExtension = (filePath: string): WpsAppType | null => {
   const ext = filePath.toLowerCase().split('.').pop();
 
-  // Word文档
+  // Word documents
   if (['doc', 'docx', 'docm', 'dot', 'dotx', 'dotm', 'rtf', 'wps', 'wpt'].includes(ext || '')) {
     return WpsAppType.WRITER;
   }
@@ -37,7 +37,7 @@ const getAppTypeByExtension = (filePath: string): WpsAppType | null => {
     return WpsAppType.SPREADSHEET;
   }
 
-  // PPT演示
+  // PPT presentations
   if (['ppt', 'pptx', 'pptm', 'pot', 'potx', 'potm', 'pps', 'ppsx', 'ppsm', 'dps', 'dpt'].includes(ext || '')) {
     return WpsAppType.PRESENTATION;
   }
@@ -46,15 +46,15 @@ const getAppTypeByExtension = (filePath: string): WpsAppType | null => {
 };
 
 /**
- * 根据输出格式获取对应的文件格式代码
- * WPS的格式代码和微软Office基本兼容，但也有自己的一套
+ * Get the format code for an output format
+ * WPS format codes are mostly compatible with Microsoft Office, with some of its own
  */
 const getFormatCode = (format: string, appType: WpsAppType): number => {
   const formatLower = format.toLowerCase();
 
   switch (appType) {
     case WpsAppType.WRITER:
-      // Word文档格式代码
+      // Word document format codes
       // wdFormatDocument = 0 (.doc)
       // wdFormatDocumentDefault = 16 (.docx)
       // wdFormatPDF = 17
@@ -72,13 +72,13 @@ const getFormatCode = (format: string, appType: WpsAppType): number => {
         'txt': 2,  // wdFormatText
         'xml': 11, // wdFormatXML
       };
-      return wordFormats[formatLower] ?? 16; // 默认docx
+      return wordFormats[formatLower] ?? 16; // default docx
 
     case WpsAppType.SPREADSHEET:
-      // Excel工作簿格式代码
+      // Excel workbook format codes
       // xlWorkbookNormal = -4143 (.xls)
       // xlOpenXMLWorkbook = 51 (.xlsx)
-      // xlTypePDF = 0 (导出PDF时用)
+      // xlTypePDF = 0 (used for PDF export)
       // xlCSV = 6
       // xlHtml = 44
       const excelFormats: Record<string, number> = {
@@ -89,13 +89,13 @@ const getFormatCode = (format: string, appType: WpsAppType): number => {
         'csv': 6,
         'html': 44,
         'htm': 44,
-        'pdf': 0, // 特殊处理
-        'xps': 1, // 特殊处理
+        'pdf': 0, // handled separately
+        'xps': 1, // handled separately
       };
-      return excelFormats[formatLower] ?? 51; // 默认xlsx
+      return excelFormats[formatLower] ?? 51; // default xlsx
 
     case WpsAppType.PRESENTATION:
-      // PPT演示格式代码
+      // PPT presentation format codes
       // ppSaveAsPresentation = 1 (.ppt)
       // ppSaveAsOpenXMLPresentation = 24 (.pptx)
       // ppSaveAsPDF = 32
@@ -114,7 +114,7 @@ const getFormatCode = (format: string, appType: WpsAppType): number => {
         'gif': 16,
         'bmp': 19,
       };
-      return pptFormats[formatLower] ?? 24; // 默认pptx
+      return pptFormats[formatLower] ?? 24; // default pptx
 
     default:
       return -1;
@@ -122,34 +122,34 @@ const getFormatCode = (format: string, appType: WpsAppType): number => {
 };
 
 /**
- * 转换为PDF格式
- * 支持Word、Excel、PPT文档一键转PDF
+ * convert to PDF
+ * Converts Word, Excel and PPT documents to PDF
  */
 export const convertToPdfDefinition: ToolDefinition = {
   name: 'wps_convert_to_pdf',
-  description: `将当前文档转换为PDF格式。支持Word、Excel、PPT文档。
+  description: ` Convert the current document to PDF. Supports Word, Excel and PPT.
 
-使用场景：
-- "把这个Word转成PDF"
-- "导出PDF给客户看"
-- "把表格保存成PDF格式"
-- "PPT转PDF方便打印"
+Use for:
+- "Convert this Word file to PDF"
+- "Export a PDF for the client"
+- "Save the spreadsheet as PDF"
+- "PPT to PDF for printing"
 
-特点：
-- 自动检测当前打开的文档类型
-- 可以指定输出路径，不指定则使用原文件名.pdf
-- 保持原文档格式和排版`,
+Features:
+- Detects the type of the open document automatically
+- Output path can be given, otherwise uses the original file name with .pdf
+- Keeps the original format and layout `,
   category: ToolCategory.COMMON,
   inputSchema: {
     type: 'object',
     properties: {
       outputPath: {
         type: 'string',
-        description: 'PDF输出路径（包含文件名），如不指定则使用原文件路径，把扩展名改为.pdf',
+        description: 'PDF output path (including file name). Defaults to the original path with the extension changed to .pdf',
       },
       openAfterExport: {
         type: 'boolean',
-        description: '导出后是否自动打开PDF，默认false',
+        description: 'Whether to open the PDF after export, default false',
       },
     },
     required: [],
@@ -165,7 +165,7 @@ export const convertToPdfHandler: ToolHandler = async (
   };
 
   try {
-    // 调用WPS加载项执行转换
+    // Call the WPS add-in to convert
     const response = await wpsClient.executeMethod<{
       success: boolean;
       message: string;
@@ -177,12 +177,12 @@ export const convertToPdfHandler: ToolHandler = async (
       'convertToPDF',
       {
         outputPath: outputPath || '',
-        // 跨平台参数对齐：补齐 path/filePath 别名，避免底层只读取单一字段名导致路径丢失
+        // Cross-platform parameters: send both path and filePath, so the path is not lost when only one name is read
         path: outputPath || '',
         filePath: outputPath || '',
         openAfterExport: openAfterExport || false,
       }
-      // 不指定appType，让WPS加载项自动检测当前活动的应用
+      // appType is not set, so the WPS add-in detects the active app
     );
 
     if (response.success && response.data) {
@@ -194,10 +194,10 @@ export const convertToPdfHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `PDF导出成功！
-源文件: ${result.sourcePath}
-输出路径: ${result.outputPath}
-文档类型: ${result.appType}${result.pageCount ? `\n页数: ${result.pageCount}` : ''}`,
+            text: `PDF exported!
+Source file: ${result.sourcePath}
+Output path: ${result.outputPath}
+Document type: ${result.appType}${result.pageCount ? `\nPages: ${result.pageCount}` : ''}`,
           },
         ],
       };
@@ -205,7 +205,7 @@ export const convertToPdfHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `PDF导出失败: ${response.error}` }],
+        content: [{ type: 'text', text: `PDF export failed: ${response.error}` }],
         error: response.error,
       };
     }
@@ -214,7 +214,7 @@ export const convertToPdfHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `PDF导出出错: ${errMsg}` }],
+      content: [{ type: 'text', text: `PDF export error: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -222,38 +222,38 @@ export const convertToPdfHandler: ToolHandler = async (
 
 /**
  * Convert between formats
- * 支持docx<->doc, xlsx<->xls, pptx<->ppt等多种格式转换
+ * Supports docx<->doc, xlsx<->xls, pptx<->ppt and other conversions
  */
 export const convertFormatDefinition: ToolDefinition = {
   name: 'wps_convert_format',
-  description: `将当前文档转换为其他格式。
+  description: ` Convert the current document to another format.
 
-使用场景：
-- "把docx转成doc格式"
-- "保存为旧版Excel格式兼容老系统"
-- "把PPT转成pptx"
-- "导出为RTF格式"
-- "转换成HTML网页格式"
+Use for:
+- "Convert docx to doc"
+- "Save in the old Excel format for a legacy system"
+- "Convert this PPT to pptx"
+- "Export as RTF"
+- "Convert to an HTML web page"
 
-支持的格式：
+Supported formats:
 - Word: doc, docx, rtf, txt, html, xml
 - Excel: xls, xlsx, xlsm, xlsb, csv, html
 - PPT: ppt, pptx, pptm, html, png, jpg, gif, bmp
 
-注意：
-- 转换时会保留原文档，另存为新格式
-- 某些格式转换可能会丢失部分效果（如doc不支持的新特性）`,
+Notes:
+- The original document is kept, and the result is saved as a new file
+- Some conversions may lose effects (such as newer features that doc does not support) `,
   category: ToolCategory.COMMON,
   inputSchema: {
     type: 'object',
     properties: {
       targetFormat: {
         type: 'string',
-        description: '目标格式扩展名，如 doc, xlsx, ppt, rtf, csv, html 等',
+        description: 'Target file extension, such as doc, xlsx, ppt, rtf, csv, html',
       },
       outputPath: {
         type: 'string',
-        description: '输出路径（包含文件名），如不指定则使用原文件名改为新扩展名',
+        description: 'Output path (including file name). Defaults to the original name with the new extension',
       },
     },
     required: ['targetFormat'],
@@ -272,13 +272,13 @@ export const convertFormatHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: '目标格式不能为空，请指定目标格式（如 doc、xlsx、pdf 等）' }],
-      error: '目标格式为空',
+      content: [{ type: 'text', text: 'The target format cannot be empty. Specify one, such as doc, xlsx or pdf' }],
+      error: 'Target format is empty',
     };
   }
 
   try {
-    // 调用WPS加载项执行格式转换
+    // Call the WPS add-in to convert the format
     const response = await wpsClient.executeMethod<{
       success: boolean;
       message: string;
@@ -290,13 +290,13 @@ export const convertFormatHandler: ToolHandler = async (
     }>(
       'convertFormat',
       {
-        targetFormat: targetFormat.toLowerCase().replace(/^\./, ''), // 去掉开头的点
+        targetFormat: targetFormat.toLowerCase().replace(/^\./, ''), // remove the leading dot
         outputPath: outputPath || '',
-        // 跨平台参数对齐：补齐 path/filePath 别名，避免底层只读取单一字段名导致路径丢失
+        // Cross-platform parameters: send both path and filePath, so the path is not lost when only one name is read
         path: outputPath || '',
         filePath: outputPath || '',
       }
-      // 不指定appType，让WPS加载项自动检测
+      // appType is not set, so the WPS add-in detects it
     );
 
     if (response.success && response.data) {
@@ -308,11 +308,11 @@ export const convertFormatHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `格式转换成功！
-源文件: ${result.sourcePath}
-源格式: ${result.sourceFormat}
-目标格式: ${result.targetFormat}
-输出路径: ${result.outputPath}`,
+            text: ` Format converted!
+Source file: ${result.sourcePath}
+Source format: ${result.sourceFormat}
+Target format: ${result.targetFormat}
+Output path: ${result.outputPath}`,
           },
         ],
       };
@@ -320,7 +320,7 @@ export const convertFormatHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `格式转换失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Format conversion failed: ${response.error}` }],
         error: response.error,
       };
     }
@@ -329,21 +329,21 @@ export const convertFormatHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `格式转换出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Format conversion error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有转换相关的Tools
+ * Export all conversion Tools
  */
 export const convertTools: RegisteredTool[] = [
   { definition: convertToPdfDefinition, handler: convertToPdfHandler },
   { definition: convertFormatDefinition, handler: convertFormatHandler },
 ];
 
-// 导出工具函数供其他模块复用
+// Export helpers for other modules
 export { getAppTypeByExtension, getFormatCode };
 
 export default convertTools;

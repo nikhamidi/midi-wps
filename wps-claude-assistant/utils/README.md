@@ -1,3 +1,3 @@
 response.js
-macOS WPS 加载项通用响应工具目录。
+macOS WPS add-in shared response helpers.
 If the structure here changes, update this file too.

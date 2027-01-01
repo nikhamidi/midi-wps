@@ -1,19 +1,19 @@
 /**
- * Input: PPT 高级美化操作参数
- * Output: 高级美化操作结果
- * Pos: PPT 高级美化工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT高级美化Tools - 高级美化模块
- * 处理配色方案、自动美化、KPI卡片、装饰元素等高级美化操作
+ * Input: PPT advanced design parameters
+ * Output: advanced design results
+ * Pos: PPT advanced design tools. If you change this file, update this header and the README in its folder.
+ * PPT advanced design tools
+ * Handles colour schemes, automatic beautification, KPI cards and decorations
  *
- * 包含：
- * - wps_ppt_apply_color_scheme: 应用配色方案
- * - wps_ppt_auto_beautify_slide: 自动美化单页幻灯片
- * - wps_ppt_beautify_all_slides: 批量美化所有幻灯片
- * - wps_ppt_create_kpi_cards: 创建KPI指标卡片
- * - wps_ppt_create_styled_table: 创建带样式的表格
- * - wps_ppt_add_title_decoration: 添加标题装饰元素
- * - wps_ppt_add_page_indicator: 添加页码指示器
- * - wps_ppt_set_background_gradient: 设置渐变背景
+ * Contains:
+ * - wps_ppt_apply_color_scheme: apply a colour scheme
+ * - wps_ppt_auto_beautify_slide: beautify one slide automatically
+ * - wps_ppt_beautify_all_slides: Beautify all slides
+ * - wps_ppt_create_kpi_cards: create KPI cards
+ * - wps_ppt_create_styled_table: create a styled table
+ * - wps_ppt_add_title_decoration: add a title decoration
+ * - wps_ppt_add_page_indicator: Add a page indicator
+ * - wps_ppt_set_background_gradient: Set a gradient background
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -28,38 +28,38 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 应用配色方案
- * 为幻灯片或全文档应用统一配色方案
+ * apply a colour scheme
+ * Apply one colour scheme to a slide or the whole presentation
  */
 export const applyColorSchemeDefinition: ToolDefinition = {
   name: 'wps_ppt_apply_color_scheme',
-  description: `为幻灯片应用统一配色方案。
+  description: ` Apply one colour scheme to slides.
 
-支持的配色方案：
-- ocean: 海洋蓝（#0078D4主色）
-- forest: 森林绿（#107C10主色）
-- sunset: 日落橙（#FF8C00主色）
-- lavender: 薰衣草紫（#7B68EE主色）
-- corporate: 企业蓝灰（#2B579A主色）
-- warm: 暖色调（#E74C3C主色）
-- cool: 冷色调（#3498DB主色）
-- monochrome: 单色黑白灰
+Supported colour schemes:
+- ocean: ocean blue (primary #0078D4)
+- forest: forest green (primary #107C10)
+- sunset: sunset orange (primary #FF8C00)
+- lavender: lavender purple (primary #7B68EE)
+- corporate: corporate blue-grey (primary #2B579A)
+- warm: warm tones (primary #E74C3C)
+- cool: cool tones (primary #3498DB)
+- monochrome: black, white and grey
 
-使用场景：
-- "给PPT换个海洋蓝配色"
-- "用企业风格的配色方案"
-- "统一所有页面的颜色"`,
+Use for:
+- "Change the PPT to an ocean blue colour scheme"
+- "Use a corporate colour scheme"
+- "Make the colours consistent on all slides"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始），不填则应用到所有页',
+        description: 'Slide number (starting from 1). Applies to all slides if left out',
       },
       scheme: {
         type: 'string',
-        description: '配色方案名称',
+        description: 'Colour scheme name',
       },
     },
     required: ['scheme'],
@@ -87,14 +87,14 @@ export const applyColorSchemeHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const schemeNames: Record<string, string> = {
-        ocean: '海洋蓝',
-        forest: '森林绿',
-        sunset: '日落橙',
-        lavender: '薰衣草紫',
-        corporate: '企业蓝灰',
-        warm: '暖色调',
-        cool: '冷色调',
-        monochrome: '单色黑白灰',
+        ocean: 'ocean blue',
+        forest: 'forest green',
+        sunset: 'sunset orange',
+        lavender: 'lavender purple',
+        corporate: 'corporate blue-grey',
+        warm: 'warm tones',
+        cool: 'cool tones',
+        monochrome: 'black, white and grey',
       };
 
       return {
@@ -103,7 +103,7 @@ export const applyColorSchemeHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `配色方案应用成功！\n方案: ${schemeNames[scheme] || scheme}\n范围: ${slideIndex ? `第 ${slideIndex} 页` : '所有幻灯片'}\n已应用页数: ${response.data.appliedSlides}`,
+            text: ` Colour scheme applied!\nScheme: ${schemeNames[scheme] || scheme}\nScope: ${slideIndex ? `slide ${slideIndex}` : 'all slides'}\nSlides changed: ${response.data.appliedSlides}`,
           },
         ],
       };
@@ -111,7 +111,7 @@ export const applyColorSchemeHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `应用配色方案失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to apply the colour scheme: ${response.error}` }],
         error: response.error,
       };
     }
@@ -120,38 +120,38 @@ export const applyColorSchemeHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `应用配色方案出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error applying the colour scheme: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 自动美化单页幻灯片
- * 智能分析并优化单页幻灯片的排版、字体、间距和配色
+ * beautify one slide automatically
+ * Analyse and improve the layout, fonts, spacing and colours of one slide
  */
 export const autoBeautifySlideDefinition: ToolDefinition = {
   name: 'wps_ppt_auto_beautify_slide',
-  description: `自动美化指定的单页幻灯片。
+  description: ` Automatically beautify one slide.
 
-智能分析幻灯片内容并自动执行以下优化：
-- 统一字体风格
-- 优化元素间距和对齐
-- 调整文本大小和行距
-- 应用协调的配色
-- 调整形状和图片布局
+Analyses the slide content and makes these improvements:
+- Uses one font style
+- Improves spacing and alignment
+- Adjusts text size and line spacing
+- Applies matching colours
+- Adjusts the layout of shapes and images
 
-使用场景：
-- "自动美化第3页"
-- "优化这页PPT的排版"
-- "一键美化当前幻灯片"`,
+Use for:
+- "Automatically beautify slide 3"
+- "Improve the layout of this slide"
+- "Beautify the current slide in one step"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
     },
     required: ['slideIndex'],
@@ -181,19 +181,19 @@ export const autoBeautifySlideHandler: ToolHandler = async (
     );
 
     if (response.success && response.data) {
-      let output = `幻灯片自动美化完成！\n幻灯片: 第 ${slideIndex} 页\n\n优化详情：\n`;
+      let output = ` Slide beautified!\nSlide: ${slideIndex}\n\nChanges:\n`;
 
       const opNames: Record<string, string> = {
-        unify_font: '统一字体',
-        optimize_spacing: '优化间距',
-        align_elements: '对齐元素',
-        adjust_colors: '调整配色',
-        fix_layout: '修正布局',
-        adjust_text_size: '调整文字大小',
+        unify_font: 'Use one font',
+        optimize_spacing: 'spacing improved',
+        align_elements: 'elements aligned',
+        adjust_colors: 'colours adjusted',
+        fix_layout: 'layout corrected',
+        adjust_text_size: 'text size adjusted',
       };
 
       response.data.operations.forEach((op) => {
-        output += `- ${opNames[op.operation] || op.operation}: 处理了 ${op.count} 个元素${op.details ? ` (${op.details})` : ''}\n`;
+        output += `- ${opNames[op.operation] || op.operation}: ${op.count} elements processed ${op.details ? ` (${op.details})` : ''}\n`;
       });
 
       return {
@@ -205,7 +205,7 @@ export const autoBeautifySlideHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `自动美化失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Automatic beautification failed: ${response.error}` }],
         error: response.error,
       };
     }
@@ -214,38 +214,38 @@ export const autoBeautifySlideHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `自动美化出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Automatic beautification error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 批量美化所有幻灯片
- * 对演示文稿中所有幻灯片应用统一美化风格
+ * Beautify all slides
+ * Apply one style to every slide in the presentation
  */
 export const beautifyAllSlidesDefinition: ToolDefinition = {
   name: 'wps_ppt_beautify_all_slides',
-  description: `批量美化演示文稿中的所有幻灯片。
+  description: ` Beautify every slide in the presentation.
 
-支持的风格：
-- business: 商务风（稳重、专业）
-- tech: 科技风（现代、简约）
-- creative: 创意风（活泼、多彩）
-- minimal: 极简风（留白、克制）
-- academic: 学术风（严谨、规范）
+Supported styles:
+- business: business (calm, professional)
+- tech: tech (modern, clean)
+- creative: creative (lively, colourful)
+- minimal: minimal (spacious, restrained)
+- academic: academic (rigorous, formal)
 
-使用场景：
-- "把整个PPT都美化一下"
-- "用科技风格统一美化所有页面"
-- "一键优化整个演示文稿"`,
+Use for:
+- "Beautify the whole PPT"
+- "Beautify all slides in a tech style"
+- "Improve the whole presentation in one step"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       style: {
         type: 'string',
-        description: '美化风格，不填则默认使用 business 风格',
+        description: 'Style, default business',
       },
     },
     required: [],
@@ -273,11 +273,11 @@ export const beautifyAllSlidesHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const styleNames: Record<string, string> = {
-        business: '商务风',
-        tech: '科技风',
-        creative: '创意风',
-        minimal: '极简风',
-        academic: '学术风',
+        business: 'business',
+        tech: 'tech',
+        creative: 'creative',
+        minimal: 'minimal',
+        academic: 'academic',
       };
 
       return {
@@ -286,7 +286,7 @@ export const beautifyAllSlidesHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `全部幻灯片美化完成！\n风格: ${styleNames[response.data.style] || response.data.style}\n处理页数: ${response.data.slideCount} 页`,
+            text: ` All slides beautified!\nStyle: ${styleNames[response.data.style] || response.data.style}\nSlides: ${response.data.slideCount}`,
           },
         ],
       };
@@ -294,7 +294,7 @@ export const beautifyAllSlidesHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `批量美化失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Batch beautification failed: ${response.error}` }],
         error: response.error,
       };
     }
@@ -303,48 +303,48 @@ export const beautifyAllSlidesHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `批量美化出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Batch beautification error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 创建KPI指标卡片
- * 在幻灯片上生成数据指标卡片，适合展示关键业绩数据
+ * create KPI cards
+ * Create metric cards on a slide, good for key performance data
  */
 export const createKpiCardsDefinition: ToolDefinition = {
   name: 'wps_ppt_create_kpi_cards',
-  description: `在幻灯片上创建KPI指标卡片。
+  description: ` Create KPI cards on a slide.
 
-每个KPI卡片数据项包含：
-- title: 指标名称（如"销售额"、"增长率"）
-- value: 指标数值（如"¥128万"、"+15.3%"）
-- trend: 趋势方向（up/down/flat），可选
-- color: 卡片颜色（十六进制），可选
+Each KPI card contains:
+- title: metric name (such as "Sales" or "Growth rate")
+- value: metric value (such as "RM1.28M" or "+15.3%")
+- trend: trend (up/down/flat), optional
+- color: card colour (hexadecimal), optional
 
-使用场景：
-- "创建一组KPI展示卡片"
-- "在第2页展示销售数据指标"
-- "添加业绩看板"`,
+Use for:
+- "Create a set of KPI cards"
+- "Show the sales metrics on slide 2"
+- "Add a performance board"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       data: {
         type: 'array',
-        description: 'KPI数据数组，每项包含title（指标名称）、value（指标数值）、trend（趋势:up/down/flat，可选）、color（颜色，可选）',
+        description: 'KPI data array. Each item has title (metric name), value (metric value), trend (up/down/flat, optional) and color (optional)',
         items: {
           type: 'object',
           properties: {
-            title: { type: 'string', description: '指标名称' },
-            value: { type: 'string', description: '指标数值' },
-            trend: { type: 'string', description: '趋势方向', enum: ['up', 'down', 'flat'] },
-            color: { type: 'string', description: '卡片颜色（十六进制）' },
+            title: { type: 'string', description: 'Metric name' },
+            value: { type: 'string', description: 'Metric value' },
+            trend: { type: 'string', description: 'Trend', enum: ['up', 'down', 'flat'] },
+            color: { type: 'string', description: 'Card colour (hexadecimal)' },
           },
           required: ['title', 'value'],
         },
@@ -379,7 +379,7 @@ export const createKpiCardsHandler: ToolHandler = async (
     );
 
     if (response.success && response.data) {
-      let output = `KPI卡片创建成功！\n幻灯片: 第 ${slideIndex} 页\n卡片数量: ${response.data.cardCount} 个\n\n指标列表：\n`;
+      let output = `KPI cards created!\nSlide: ${slideIndex}\nCards: ${response.data.cardCount}\n\nMetrics:\n`;
       data.forEach((item) => {
         const trendIcon = item.trend === 'up' ? '↑' : item.trend === 'down' ? '↓' : '→';
         output += `- ${item.title}: ${item.value} ${item.trend ? trendIcon : ''}\n`;
@@ -394,7 +394,7 @@ export const createKpiCardsHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建KPI卡片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create KPI cards: ${response.error}` }],
         error: response.error,
       };
     }
@@ -403,46 +403,46 @@ export const createKpiCardsHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建KPI卡片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating KPI cards: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 创建带样式的表格
- * 插入预设样式的精美表格
+ * create a styled table
+ * Insert a pre-styled table
  */
 export const createStyledTableDefinition: ToolDefinition = {
   name: 'wps_ppt_create_styled_table',
-  description: `在幻灯片中创建带预设样式的精美表格。
+  description: ` Create a pre-styled table on a slide.
 
-表格数据格式：二维数组，第一行为表头。
-例如: [["姓名","分数"],["张三","95"],["李四","88"]]
+Table data is a two-dimensional array with headers in the first row.
+Example: [["Name","Score"],["Ali","95"],["Siti","88"]]
 
-支持的样式：
-- blue: 蓝色主题（默认）
-- green: 绿色主题
-- orange: 橙色主题
-- gray: 灰色主题
-- dark: 深色主题
-- striped: 斑马纹样式
+Supported styles:
+- blue: blue theme (default)
+- green: green theme
+- orange: orange theme
+- gray: grey theme
+- dark: dark theme
+- striped: striped rows
 
-使用场景：
-- "创建一个蓝色主题的数据表格"
-- "插入带样式的表格"
-- "在第3页添加成绩表"`,
+Use for:
+- "Create a data table with a blue theme"
+- "Insert a styled table"
+- "Add a score table to slide 3"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       data: {
         type: 'array',
-        description: '表格数据，二维数组格式，第一行为表头',
+        description: 'Table data as a two-dimensional array, headers in the first row',
         items: {
           type: 'array',
           items: { type: 'string' },
@@ -450,7 +450,7 @@ export const createStyledTableDefinition: ToolDefinition = {
       },
       style: {
         type: 'string',
-        description: '表格样式，不填默认使用 blue',
+        description: 'Table style, default blue',
       },
     },
     required: ['slideIndex', 'data'],
@@ -480,12 +480,12 @@ export const createStyledTableHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const styleNames: Record<string, string> = {
-        blue: '蓝色主题',
-        green: '绿色主题',
-        orange: '橙色主题',
-        gray: '灰色主题',
-        dark: '深色主题',
-        striped: '斑马纹',
+        blue: 'blue theme',
+        green: 'green theme',
+        orange: 'orange theme',
+        gray: 'grey theme',
+        dark: 'dark theme',
+        striped: 'striped',
       };
 
       return {
@@ -494,7 +494,7 @@ export const createStyledTableHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `带样式表格创建成功！\n幻灯片: 第 ${slideIndex} 页\n规格: ${response.data.rows} 行 × ${response.data.cols} 列\n样式: ${styleNames[style || 'blue'] || style}`,
+            text: ` Styled table created!\nSlide: ${slideIndex}\nSize: ${response.data.rows} rows × ${response.data.cols} columns\nStyle: ${styleNames[style || 'blue'] || style}`,
           },
         ],
       };
@@ -502,7 +502,7 @@ export const createStyledTableHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建带样式表格失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the styled table: ${response.error}` }],
         error: response.error,
       };
     }
@@ -511,42 +511,42 @@ export const createStyledTableHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建带样式表格出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the styled table: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 添加标题装饰元素
- * 为幻灯片标题添加装饰性元素（下划线、色块、图标等）
+ * add a title decoration
+ * Add a decorative element to a slide title (underline, colour block, icon and more)
  */
 export const addTitleDecorationDefinition: ToolDefinition = {
   name: 'wps_ppt_add_title_decoration',
-  description: `为幻灯片标题添加装饰性元素。
+  description: ` Add a decorative element to a slide title.
 
-支持的装饰样式：
-- underline: 标题下划线装饰
-- block: 色块背景装饰
-- sidebar: 侧边竖条装饰
-- bracket: 括号框装饰
-- gradient_bar: 渐变条装饰
+Supported decorations:
+- underline: line under the title
+- block: colour block behind the title
+- sidebar: vertical bar at the side
+- bracket: brackets around the title
+- gradient_bar: gradient bar
 
-使用场景：
-- "给标题加个装饰线"
-- "美化标题样式"
-- "添加侧边装饰条"`,
+Use for:
+- "Add a decorative line to the title"
+- "Make the title look better"
+- "Add a decorative side bar"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       style: {
         type: 'string',
-        description: '装饰样式，不填默认使用 underline',
+        description: 'Decoration style, default underline',
       },
     },
     required: ['slideIndex'],
@@ -573,11 +573,11 @@ export const addTitleDecorationHandler: ToolHandler = async (
 
     if (response.success) {
       const styleNames: Record<string, string> = {
-        underline: '下划线装饰',
-        block: '色块背景装饰',
-        sidebar: '侧边竖条装饰',
-        bracket: '括号框装饰',
-        gradient_bar: '渐变条装饰',
+        underline: 'underline',
+        block: 'colour block behind the title',
+        sidebar: 'vertical bar at the side',
+        bracket: 'brackets around the title',
+        gradient_bar: 'gradient bar',
       };
 
       return {
@@ -586,7 +586,7 @@ export const addTitleDecorationHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `标题装饰添加成功！\n幻灯片: 第 ${slideIndex} 页\n装饰样式: ${styleNames[style || 'underline'] || style}`,
+            text: ` Title decoration added!\nSlide: ${slideIndex}\nDecoration: ${styleNames[style || 'underline'] || style}`,
           },
         ],
       };
@@ -594,7 +594,7 @@ export const addTitleDecorationHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加标题装饰失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add the title decoration: ${response.error}` }],
         error: response.error,
       };
     }
@@ -603,36 +603,36 @@ export const addTitleDecorationHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加标题装饰出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding the title decoration: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 添加页码指示器
- * 在幻灯片上添加页码/进度指示器
+ * Add a page indicator
+ * Add a page number or progress indicator to slides
  */
 export const addPageIndicatorDefinition: ToolDefinition = {
   name: 'wps_ppt_add_page_indicator',
-  description: `为演示文稿添加页码指示器。
+  description: ` Add a page indicator to the presentation.
 
-支持的位置：
-- bottom-right: 右下角（默认）
-- bottom-center: 底部居中
-- bottom-left: 左下角
+Supported positions:
+- bottom-right: bottom right (default)
+- bottom-center: bottom centre
+- bottom-left: bottom left
 
-使用场景：
-- "给PPT加上页码"
-- "在右下角添加页码指示"
-- "添加页面进度指示器"`,
+Use for:
+- "Add page numbers to the PPT"
+- "Add a page indicator at the bottom right"
+- "Add a page progress indicator"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       position: {
         type: 'string',
-        description: '页码位置',
+        description: 'Page number position',
         enum: ['bottom-right', 'bottom-center', 'bottom-left'],
       },
     },
@@ -660,9 +660,9 @@ export const addPageIndicatorHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const posNames: Record<string, string> = {
-        'bottom-right': '右下角',
-        'bottom-center': '底部居中',
-        'bottom-left': '左下角',
+        'bottom-right': 'bottom right',
+        'bottom-center': 'bottom centre',
+        'bottom-left': 'bottom left',
       };
 
       return {
@@ -671,7 +671,7 @@ export const addPageIndicatorHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `页码指示器添加成功！\n位置: ${posNames[position || 'bottom-right'] || position}\n已添加页数: ${response.data.slideCount} 页`,
+            text: ` Page indicator added!\nPosition: ${posNames[position || 'bottom-right'] || position}\nSlides: ${response.data.slideCount}`,
           },
         ],
       };
@@ -679,7 +679,7 @@ export const addPageIndicatorHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加页码指示器失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add the page indicator: ${response.error}` }],
         error: response.error,
       };
     }
@@ -688,41 +688,41 @@ export const addPageIndicatorHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加页码指示器出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding the page indicator: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置渐变背景
+ * Set a gradient background
  * Set a gradient background on a slide
  */
 export const setBackgroundGradientDefinition: ToolDefinition = {
   name: 'wps_ppt_set_background_gradient',
-  description: `为幻灯片设置渐变色背景。
+  description: ` Set a gradient background on a slide.
 
-渐变配置对象（gradient）属性：
-- type: 渐变类型（linear/radial），默认linear
-- angle: 渐变角度（0-360度），仅linear有效，默认180
-- colors: 渐变颜色数组（如 ["#1a1a2e", "#16213e", "#0f3460"]）
-- stops: 颜色停靠点数组（如 [0, 0.5, 1]），与colors对应
+Gradient object (gradient) properties:
+- type: gradient type (linear/radial), default linear
+- angle: gradient angle (0-360 degrees), linear only, default 180
+- colors: array of gradient colours (such as ["#1a1a2e", "#16213e", "#0f3460"])
+- stops: array of colour stops (such as [0, 0.5, 1]), matching colors
 
-使用场景：
-- "设置蓝色渐变背景"
-- "给第2页加个从深到浅的渐变"
-- "设置PPT背景为渐变色"`,
+Use for:
+- "Set a blue gradient background"
+- "Add a dark-to-light gradient to slide 2"
+- "Set the PPT background to a gradient"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       gradient: {
         type: 'object',
-        description: '渐变配置对象，包含type（linear/radial）、angle（角度）、colors（颜色数组）、stops（停靠点数组）',
+        description: 'Gradient object with type (linear/radial), angle, colors (array of colours) and stops (array of stops)',
       },
     },
     required: ['slideIndex', 'gradient'],
@@ -748,7 +748,7 @@ export const setBackgroundGradientHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      const gradientType = gradient.type === 'radial' ? '径向渐变' : '线性渐变';
+      const gradientType = gradient.type === 'radial' ? 'radial gradient' : 'linear gradient';
       const colors = Array.isArray(gradient.colors) ? (gradient.colors as string[]).join(' → ') : '';
 
       return {
@@ -757,7 +757,7 @@ export const setBackgroundGradientHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `渐变背景设置成功！\n幻灯片: 第 ${slideIndex} 页\n渐变类型: ${gradientType}${gradient.angle ? `\n渐变角度: ${gradient.angle}°` : ''}${colors ? `\n颜色: ${colors}` : ''}`,
+            text: ` Gradient background set!\nSlide: ${slideIndex}\nGradient type: ${gradientType}${gradient.angle ? `\nGradient angle: ${gradient.angle}°` : ''}${colors ? `\nColours: ${colors}` : ''}`,
           },
         ],
       };
@@ -765,7 +765,7 @@ export const setBackgroundGradientHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置渐变背景失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the gradient background: ${response.error}` }],
         error: response.error,
       };
     }
@@ -774,14 +774,14 @@ export const setBackgroundGradientHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置渐变背景出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the gradient background: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有高级美化相关的Tools
+ * Export all advanced design Tools
  */
 export const beautifyAdvancedTools: RegisteredTool[] = [
   { definition: applyColorSchemeDefinition, handler: applyColorSchemeHandler },

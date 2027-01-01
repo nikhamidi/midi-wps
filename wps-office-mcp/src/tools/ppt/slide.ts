@@ -1,16 +1,16 @@
 /**
- * Input: PPT 幻灯片操作参数
- * Output: 幻灯片操作结果
- * Pos: PPT 幻灯片工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT幻灯片Tools - 幻灯片管理模块
- * 处理幻灯片的添加、美化、字体统一等操作
+ * Input: PPT slide parameters
+ * Output: slide operation results
+ * Pos: PPT slide tools. If you change this file, update this header and the README in its folder.
+ * PPT slide tools
+ * Adds and beautifies slides, and unifies fonts
  *
- * 包含：
- * - wps_ppt_add_slide: 添加新幻灯片
- * - wps_ppt_beautify: 美化幻灯片（核心功能）
- * - wps_ppt_unify_font: 统一字体
- * - wps_ppt_set_font_color: 设置文字颜色
- * - wps_ppt_align_objects: 对齐幻灯片中的对象
+ * Contains:
+ * - wps_ppt_add_slide: add a slide
+ * - wps_ppt_beautify: beautify slides (core feature)
+ * - wps_ppt_unify_font: Use one font
+ * - wps_ppt_set_font_color: set the text colour
+ * - wps_ppt_align_objects: align the objects on a slide
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -25,24 +25,24 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 添加新幻灯片
- * 可以指定布局、位置、标题和内容
+ * add a slide
+ * Layout, position, title and content can be given
  */
 export const addSlideDefinition: ToolDefinition = {
   name: 'wps_ppt_add_slide',
-  description: `添加新幻灯片到演示文稿。
+  description: ` Add a slide to the presentation.
 
-支持的布局类型：
-- title: 标题页
-- title_content: 标题+内容（最常用）
-- blank: 空白页
-- two_column: 两栏内容
-- comparison: 对比布局
+Supported layouts:
+- title: title slide
+- title_content: title and content (most common)
+- blank: blank
+- two_column: two columns
+- comparison: comparison
 
-使用场景：
-- "新建一页PPT"
-- "添加一个标题页"
-- "在第3页后面插入一页"`,
+Use for:
+- "Add a new slide to the PPT"
+- "Add a title slide"
+- "Insert a slide after slide 3"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
@@ -54,15 +54,15 @@ export const addSlideDefinition: ToolDefinition = {
       },
       position: {
         type: 'number',
-        description: '插入位置（页码），不填则在末尾添加',
+        description: 'Position (slide number). Added at the end if left out',
       },
       title: {
         type: 'string',
-        description: '幻灯片标题',
+        description: 'Slide title',
       },
       content: {
         type: 'string',
-        description: '幻灯片内容（针对有内容区域的布局）',
+        description: 'Slide content (for layouts with a content area)',
       },
     },
     required: [],
@@ -98,11 +98,11 @@ export const addSlideHandler: ToolHandler = async (
 
     if (response.success && response.data) {
       const layoutName = {
-        title: '标题页',
-        title_content: '标题+内容',
-        blank: '空白页',
-        two_column: '两栏内容',
-        comparison: '对比布局',
+        title: 'title slide',
+        title_content: 'title and content',
+        blank: 'blank',
+        two_column: 'two columns',
+        comparison: 'comparison',
       }[response.data.layout] || response.data.layout;
 
       return {
@@ -111,7 +111,7 @@ export const addSlideHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片添加成功！\n位置: 第 ${response.data.slideIndex} 页\n布局: ${layoutName}${title ? `\n标题: ${title}` : ''}`,
+            text: ` Slide added!\nPosition: ${response.data.slideIndex}\nLayout: ${layoutName}${title ? `\nTitle: ${title}` : ''}`,
           },
         ],
       };
@@ -119,7 +119,7 @@ export const addSlideHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加幻灯片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add a slide: ${response.error}` }],
         error: response.error,
       };
     }
@@ -128,7 +128,7 @@ export const addSlideHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加幻灯片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding the slide: ${errMsg}` }],
       error: errMsg,
     };
   }
@@ -136,48 +136,48 @@ export const addSlideHandler: ToolHandler = async (
 
 /**
  * Beautify slides
- * 一键优化排版、配色、字体和间距
+ * Improve layout, colours, fonts and spacing in one step
  */
 export const beautifyDefinition: ToolDefinition = {
   name: 'wps_ppt_beautify',
-  description: `一键美化幻灯片，优化排版、配色、字体和间距。
+  description: ` Beautify slides in one step: layout, colours, fonts and spacing.
 
-支持的配色方案：
-- business: 商务风（深蓝+灰色）
-- tech: 科技风（蓝色+绿色）
-- creative: 创意风（珊瑚红+金色）
-- minimal: 简约风（黑白灰）
+Supported colour schemes:
+- business: business (dark blue + grey)
+- tech: tech (blue + green)
+- creative: creative (coral red + gold)
+- minimal: minimal (black, white and grey)
 
-美化包含的操作：
-- 统一字体
-- 应用配色方案
-- 对齐元素
-- 优化间距
+Beautification includes:
+- Use one font
+- apply a colour scheme
+- elements aligned
+- spacing improved
 
-使用场景：
-- "美化这页PPT"
-- "用商务风格优化一下"
-- "把PPT弄好看点"`,
+Use for:
+- "Make this slide look better: PPT"
+- "Improve it in a business style"
+- "Make the PPT look nicer"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slide_index: {
         type: 'number',
-        description: '要美化的幻灯片页码，不填则美化当前页',
+        description: 'Slide to beautify. Defaults to the current slide',
       },
       color_scheme: {
         type: 'string',
-        description: '配色方案',
+        description: 'Colour scheme',
         enum: ['business', 'tech', 'creative', 'minimal'],
       },
       font: {
         type: 'string',
-        description: '统一使用的字体，如 "微软雅黑"、"思源黑体"',
+        description: 'Font to use throughout, such as "Microsoft YaHei" or "Source Han Sans"',
       },
       beautify_all: {
         type: 'boolean',
-        description: '是否美化所有幻灯片，默认false只美化指定页',
+        description: 'Whether to beautify all slides. Default false, only the given slide',
       },
     },
     required: [],
@@ -219,26 +219,26 @@ export const beautifyHandler: ToolHandler = async (
     if (response.success && response.data) {
       const result = response.data;
       const schemeName = {
-        business: '商务风',
-        tech: '科技风',
-        creative: '创意风',
-        minimal: '简约风',
+        business: 'business',
+        tech: 'tech',
+        creative: 'creative',
+        minimal: 'minimal',
       }[color_scheme || 'business'] || color_scheme;
 
-      let output = `幻灯片美化完成！\n`;
-      output += `范围: ${beautify_all ? '所有幻灯片' : `第 ${result.slideIndex} 页`}\n`;
-      output += `配色方案: ${schemeName}\n`;
-      output += `字体: ${font || '微软雅黑'}\n\n`;
-      output += `优化详情：\n`;
+      let output = ` Slides beautified!\n`;
+      output += ` Scope: ${beautify_all ? 'all slides' : `slide ${result.slideIndex}`}\n`;
+      output += ` Colour scheme: ${schemeName}\n`;
+      output += ` Font: ${font || 'Microsoft YaHei'}\n\n`;
+      output += ` Changes:\n`;
 
       result.operations.forEach((op) => {
         const opName = {
-          unify_font: '统一字体',
-          apply_color_scheme: '应用配色',
-          align: '对齐元素',
-          optimize_spacing: '优化间距',
+          unify_font: 'Use one font',
+          apply_color_scheme: 'colours applied',
+          align: 'elements aligned',
+          optimize_spacing: 'spacing improved',
         }[op.operation] || op.operation;
-        output += `- ${opName}: 处理了 ${op.count} 个元素\n`;
+        output += `- ${opName}: ${op.count} elements processed\n`;
       });
 
       return {
@@ -250,7 +250,7 @@ export const beautifyHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `美化幻灯片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to beautify the slide: ${response.error}` }],
         error: response.error,
       };
     }
@@ -259,49 +259,49 @@ export const beautifyHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `美化幻灯片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error beautifying the slides: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 统一字体
- * 整个演示文稿的字体统一是PPT美观的基础
+ * Use one font
+ * One font across the presentation is the basis of a good-looking PPT
  */
 export const unifyFontDefinition: ToolDefinition = {
   name: 'wps_ppt_unify_font',
-  description: `统一演示文稿中所有幻灯片的字体。
+  description: ` Use one font across all slides in the presentation.
 
-使用场景：
-- "把所有页面的字体都改成微软雅黑"
-- "统一字体"
-- "换个字体"
+Use for:
+- "Change the font on every slide to Microsoft YaHei"
+- "Use one font"
+- "Change the font"
 
-常用字体推荐：
-- 微软雅黑：现代简洁，适合商务
-- 思源黑体：开源免费，适合各种场合
-- 黑体：传统正式
-- 宋体：适合正式文档`,
+Common fonts:
+- Microsoft YaHei: modern and clean, good for business, supports Chinese
+- Source Han Sans: open source and free, supports Chinese
+- SimHei: traditional and formal Chinese font
+- SimSun: Chinese font for formal documents `,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       font_name: {
         type: 'string',
-        description: '要统一使用的字体名称，如 "微软雅黑"、"思源黑体"',
+        description: 'Font to use, such as "Microsoft YaHei" or "Source Han Sans"',
       },
       slide_index: {
         type: 'number',
-        description: '只处理指定页，不填则处理所有页',
+        description: 'Only process this slide. All slides if left out',
       },
       include_title: {
         type: 'boolean',
-        description: '是否包含标题，默认true',
+        description: 'Whether to include titles, default true',
       },
       include_body: {
         type: 'boolean',
-        description: '是否包含正文，默认true',
+        description: 'Whether to include body text, default true',
       },
     },
     required: ['font_name'],
@@ -345,7 +345,7 @@ export const unifyFontHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `字体统一完成！\n字体: ${result.font}\n处理幻灯片: ${result.slideCount} 页\n修改文本框: ${result.count} 个`,
+            text: ` Fonts unified!\nFont: ${result.font}\nSlides: ${result.slideCount}\nText boxes changed: ${result.count}`,
           },
         ],
       };
@@ -353,7 +353,7 @@ export const unifyFontHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `统一字体失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to unify fonts: ${response.error}` }],
         error: response.error,
       };
     }
@@ -362,39 +362,39 @@ export const unifyFontHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `统一字体出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error unifying fonts: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置文字颜色
- * 修改幻灯片中指定形状的文字颜色
+ * set the text colour
+ * Change the text colour of a shape on a slide
  */
 export const setFontColorDefinition: ToolDefinition = {
   name: 'wps_ppt_set_font_color',
-  description: `设置幻灯片中指定形状的文字颜色。
+  description: ` Set the text colour of a shape on a slide.
 
-使用场景：
-- "把标题改成红色"
-- "设置第2页第1个文本框的文字颜色为蓝色"
-- "修改文字颜色"`,
+Use for:
+- "Make the title red"
+- "Make the text of text box 1 on slide 2 blue"
+- "Change the text colour"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       color: {
         type: 'string',
-        description: '颜色值，支持十六进制如 "#FF0000" 或颜色名如 "red"',
+        description: 'Colour, in hexadecimal such as "#FF0000" or a name such as "red"',
       },
     },
     required: ['slideIndex', 'shapeIndex', 'color'],
@@ -415,7 +415,7 @@ export const setFontColorHandler: ToolHandler = async (
       success: boolean;
       message: string;
     }>(
-      'setFontColor', // NOTE: macOS未实现，仅Windows支持
+      'setFontColor', // NOTE: macOS not implemented, Windows only
       { slideIndex, shapeIndex, color },
       WpsAppType.PRESENTATION
     );
@@ -427,7 +427,7 @@ export const setFontColorHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `文字颜色设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n颜色: ${color}`,
+            text: ` Text colour set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nColour: ${color}`,
           },
         ],
       };
@@ -435,7 +435,7 @@ export const setFontColorHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置文字颜色失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the text colour: ${response.error}` }],
         error: response.error,
       };
     }
@@ -444,45 +444,45 @@ export const setFontColorHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置文字颜色出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the text colour: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 对齐幻灯片中的对象
- * 支持多种对齐方式
+ * align the objects on a slide
+ * Supports several alignments
  */
 export const alignObjectsDefinition: ToolDefinition = {
   name: 'wps_ppt_align_objects',
-  description: `对齐幻灯片中的对象。
+  description: ` Align the objects on a slide.
 
-支持的对齐方式：
-- left: 左对齐
-- center: 水平居中
-- right: 右对齐
-- top: 顶部对齐
-- middle: 垂直居中
-- bottom: 底部对齐
-- distribute_h: 水平等距分布
-- distribute_v: 垂直等距分布
+Supported alignments:
+- left: align left
+- center: centre horizontally
+- right: right-align
+- top: align top
+- middle: centre vertically
+- bottom: align bottom
+- distribute_h: distribute horizontally
+- distribute_v: distribute vertically
 
-使用场景：
-- "把这些元素居中对齐"
-- "让所有对象左对齐"
-- "等距分布这些形状"`,
+Use for:
+- "Centre these elements"
+- "Align all objects to the left"
+- "Distribute these shapes evenly"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       alignment: {
         type: 'string',
-        description: '对齐方式',
+        description: 'Alignment',
         enum: ['left', 'center', 'right', 'top', 'middle', 'bottom', 'distribute_h', 'distribute_v'],
       },
     },
@@ -511,14 +511,14 @@ export const alignObjectsHandler: ToolHandler = async (
 
     if (response.success) {
       const alignName: Record<string, string> = {
-        left: '左对齐',
-        center: '水平居中',
-        right: '右对齐',
-        top: '顶部对齐',
-        middle: '垂直居中',
-        bottom: '底部对齐',
-        distribute_h: '水平等距分布',
-        distribute_v: '垂直等距分布',
+        left: 'align left',
+        center: 'centre horizontally',
+        right: 'right-align',
+        top: 'align top',
+        middle: 'centre vertically',
+        bottom: 'align bottom',
+        distribute_h: 'distribute horizontally',
+        distribute_v: 'distribute vertically',
       };
 
       return {
@@ -527,7 +527,7 @@ export const alignObjectsHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `对象对齐完成！\n幻灯片: 第 ${slideIndex} 页\n对齐方式: ${alignName[alignment] || alignment}${response.data?.count ? `\n处理对象: ${response.data.count} 个` : ''}`,
+            text: ` Objects aligned!\nSlide: ${slideIndex}\nAlignment: ${alignName[alignment] || alignment}${response.data?.count ? `\nObjects: ${response.data.count}` : ''}`,
           },
         ],
       };
@@ -535,7 +535,7 @@ export const alignObjectsHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `对齐对象失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to align the objects: ${response.error}` }],
         error: response.error,
       };
     }
@@ -544,14 +544,14 @@ export const alignObjectsHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `对齐对象出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error aligning the objects: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有幻灯片相关的Tools
+ * Export all slide Tools
  */
 export const slideTools: RegisteredTool[] = [
   { definition: addSlideDefinition, handler: addSlideHandler },

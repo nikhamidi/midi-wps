@@ -1,6 +1,6 @@
-﻿# Input: Action 名称与 JSON 参数
-# Output: WPS COM 调用结果 JSON
-# Pos: Windows COM 桥接脚本。一旦我被修改，请更新我的头部注释（Updated: 2026-05-26 15:30:00 CST），以及所属文件夹的md。
+﻿# Input: Action name and JSON parameters
+# Output: WPS COM call result JSON
+# Pos: Windows COM bridge script. If you change this file, update this header and the README in its folder.
 # WPS COM Bridge - PowerShell script for WPS COM operations
 # Full implementation for Excel, Word, PPT, and common conversions
 # Usage: powershell -File wps-com.ps1 -Action <action> -Params <json>
@@ -85,8 +85,8 @@ function Get-WpsPpt {
     }
 }
 
-# 解析目标演示文稿：优先按 presentationName 精确定位（避免多文稿打开时 ActivePresentation 漂移），
-# 未提供则回退到当前活动文稿；提供了但找不到则返回 $null（让调用方报明确错误，而不是误改其它文稿）。
+# Resolve the target presentation: match presentationName first (so the active presentation cannot drift when several are open),
+# fall back to the active one if no name is given, and return $null if the name is not found (so the caller reports a clear error instead of changing another file).
 function Get-TargetPres($ppt, $p) {
     if ($null -eq $ppt) { return $null }
     if ($p.presentationName) {
@@ -95,7 +95,7 @@ function Get-TargetPres($ppt, $p) {
     return $ppt.ActivePresentation
 }
 
-# 在一个 TextFrame 内查找替换：先精确匹配(保留原换行)；多行 find 未命中时，把 \r\n/\r/\v 与 \n 规范化后再匹配并写回。返回是否发生替换。
+# Find and replace inside one TextFrame: exact match first (keeps line breaks). If a multi-line find is not matched, \r\n, \r and \v are normalised to \n, matched again and written back. Returns whether a replacement happened.
 function Replace-FrameText($frame, [string]$findText, [string]$replaceText) {
     try {
         if ($null -eq $frame -or -not $frame.HasText) { return $false }
@@ -112,14 +112,14 @@ function Replace-FrameText($frame, [string]$findText, [string]$replaceText) {
                 $frame.TextRange.Text = $nt.Replace($nf, $replaceText)
                 return $true
             }
-            # 兜底1：去掉所有换行后，若 find 恰为整块文本(PDF抽取的"幻影换行")，整体替换该形状
+            # Fallback 1: with all line breaks removed, if find equals the whole text (stray line breaks from PDF extraction), replace the whole shape text
             $sf = ($findText -replace "[`r`n`v]", "")
             $st = ($text -replace "[`r`n`v]", "")
             if ($sf.Length -gt 0 -and $st -eq $sf) {
                 $frame.TextRange.Text = $replaceText
                 return $true
             }
-            # 兜底2：去换行做子串匹配(find 是大形状里的一段且含幻影换行)，命中后用 stripped→原文 索引映射在原位替换
+            # Fallback 2: substring match without line breaks (find is part of a larger shape and contains stray line breaks), replaced in place using a stripped→original index map
             if ($sf.Length -gt 0) {
                 $origChars = $text.ToCharArray()
                 $sb = New-Object System.Text.StringBuilder
@@ -145,8 +145,8 @@ function Replace-FrameText($frame, [string]$findText, [string]$replaceText) {
     } catch { return $false }
 }
 
-# 递归处理一个形状(及其组合/表格内的所有子形状)的文本替换，返回命中次数。
-# 修复：replacePptText 原来只扫顶层 Shapes，组合(Group)内文字(如封面/立项页的旧项目名)替换不到。
+# Replace text in a shape and all its child shapes (groups and tables), returns the number of matches.
+# Fix: replacePptText only scanned top-level shapes, so text inside groups (such as an old project name on the cover) was not replaced.
 function Replace-InShapeTree($shape, [string]$findText, [string]$replaceText) {
     $cnt = 0
     try {
@@ -266,7 +266,7 @@ switch ($Action) {
     }
 
     "wireCheck" {
-        Output-Json @{ success = $true; data = @{ message = "WPS MCP Bridge 已连接" } }
+        Output-Json @{ success = $true; data = @{ message = "WPS MCP Bridge connected" } }
     }
 
     "getAppInfo" {
@@ -613,14 +613,14 @@ switch ($Action) {
         if ($value -is [string] -and $value.StartsWith('#')) {
             $errorType = $value
             switch ($errorType) {
-                "#REF!" { $diagnosis = "引用了不存在的单元格或区域"; $suggestion = "检查引用区域是否被删除或移动" }
-                "#N/A" { $diagnosis = "查找函数未找到匹配值"; $suggestion = "确认查找值存在，或检查匹配条件" }
-                "#VALUE!" { $diagnosis = "参数类型不正确或运算类型不匹配"; $suggestion = "检查函数参数类型和引用单元格" }
-                "#NAME?" { $diagnosis = "函数名或名称拼写错误"; $suggestion = "检查函数名是否正确" }
-                "#DIV/0!" { $diagnosis = "除数为零"; $suggestion = "检查除数单元格，避免除以零" }
-                "#NUM!" { $diagnosis = "数值无效或超出范围"; $suggestion = "检查函数参数范围" }
-                "#NULL!" { $diagnosis = "交集为空"; $suggestion = "检查引用区域的交集是否存在" }
-                default { $diagnosis = "未知错误"; $suggestion = "检查公式与引用" }
+                "#REF!" { $diagnosis = "Refers to a cell or range that does not exist"; $suggestion = "Check whether the referenced range was deleted or moved" }
+                "#N/A" { $diagnosis = "The lookup found no match"; $suggestion = "Check that the lookup value exists, or check the match condition" }
+                "#VALUE!" { $diagnosis = "Wrong argument type or operand mismatch"; $suggestion = "Check the argument types and referenced cells" }
+                "#NAME?" { $diagnosis = "Misspelled function or name"; $suggestion = "Check that the function name is correct" }
+                "#DIV/0!" { $diagnosis = "Division by zero"; $suggestion = "Check the divisor cell and avoid dividing by zero" }
+                "#NUM!" { $diagnosis = "Invalid or out-of-range number"; $suggestion = "Check the range of the function arguments" }
+                "#NULL!" { $diagnosis = "Empty intersection"; $suggestion = "Check that the referenced ranges intersect" }
+                default { $diagnosis = "Unknown error"; $suggestion = "Check the formula and its references" }
             }
         }
         try {
@@ -648,14 +648,14 @@ switch ($Action) {
                     foreach ($cell in $range) {
                         if ($cell.Value2 -is [string]) { $cell.Value2 = $cell.Value2.Trim() }
                     }
-                    $message = "已去除前后空格"
+                    $message = "Leading and trailing spaces removed"
                 }
                 "remove_duplicates" {
                     $colCount = $range.Columns.Count
                     $cols = @()
                     for ($i = 1; $i -le $colCount; $i++) { $cols += $i }
                     $range.RemoveDuplicates($cols, 1)
-                    $message = "已删除重复行"
+                    $message = "Duplicate rows removed"
                 }
                 "unify_date" {
                     foreach ($cell in $range) {
@@ -666,7 +666,7 @@ switch ($Action) {
                             }
                         } catch {}
                     }
-                    $message = "已统一日期格式"
+                    $message = "Date formats standardised"
                 }
                 "remove_empty_rows" {
                     for ($i = $range.Rows.Count; $i -ge 1; $i--) {
@@ -675,9 +675,9 @@ switch ($Action) {
                         foreach ($cell in $row.Cells) { if ($cell.Value2) { $isEmpty = $false; break } }
                         if ($isEmpty) { $row.Delete() }
                     }
-                    $message = "已删除空行"
+                    $message = "Empty rows removed"
                 }
-                default { $success = $false; $message = "不支持的操作" }
+                default { $success = $false; $message = "Unsupported operation" }
             }
             $opsResult += @{ operation = $op; success = $success; message = $message }
         }
@@ -1069,7 +1069,7 @@ switch ($Action) {
             }
             Output-Json @{ success = $true; data = @{ refreshed = $links.Length } }
         } else {
-            Output-Json @{ success = $true; data = @{ refreshed = 0; message = "没有外部链接" } }
+            Output-Json @{ success = $true; data = @{ refreshed = 0; message = "No external links" } }
         }
     }
 
@@ -1258,7 +1258,7 @@ switch ($Action) {
         $chartName = $p.chartName
         if ([string]::IsNullOrEmpty($chartName)) { Output-Json @{ success = $false; error = "Missing chartName" }; exit }
         $rawFormat = if ($p.format) { $p.format.ToString().ToUpper() } else { "PNG" }
-        # JPEG 在 Excel COM 中按 JPG 滤镜处理
+        # JPEG is handled by the JPG filter in Excel COM
         $filterName = if ($rawFormat -eq "JPEG") { "JPG" } else { $rawFormat }
         $chartObj = $sheet.ChartObjects($chartName)
         $chartObj.Chart.Export($outputPath, $filterName)
@@ -1287,9 +1287,9 @@ switch ($Action) {
             $tempChart = $null
             Output-Json @{ success = $true; data = @{ range = $p.range; outputPath = $outputPath; format = $filterName } }
         } catch {
-            # 异常清理：剪贴板冲突时回滚临时图表
+            # Cleanup on error: remove the temporary chart after a clipboard conflict
             if ($null -ne $tempChart) { try { $tempChart.Delete() } catch {} }
-            Output-Json @{ success = $false; error = "导出区域为图片失败: $($_.Exception.Message)" }
+            Output-Json @{ success = $false; error = "Failed to export the range as an image: $($_.Exception.Message)" }
         }
     }
 
@@ -1454,7 +1454,7 @@ switch ($Action) {
         } else {
             $sheet.UsedRange.Columns.AutoFit()
         }
-        Output-Json @{ success = $true; data = @{ message = "列宽已自动调整" } }
+        Output-Json @{ success = $true; data = @{ message = "Column width adjusted automatically" } }
     }
 
     "autoFitRow" {
@@ -1468,7 +1468,7 @@ switch ($Action) {
         } else {
             $sheet.UsedRange.Rows.AutoFit()
         }
-        Output-Json @{ success = $true; data = @{ message = "行高已自动调整" } }
+        Output-Json @{ success = $true; data = @{ message = "Row height adjusted automatically" } }
     }
 
     "autoFitAll" {
@@ -1478,7 +1478,7 @@ switch ($Action) {
         $range = if ($p.range) { $sheet.Range($p.range) } else { $sheet.UsedRange }
         $range.Columns.AutoFit()
         $range.Rows.AutoFit()
-        Output-Json @{ success = $true; data = @{ message = "列宽行高已自动调整" } }
+        Output-Json @{ success = $true; data = @{ message = "Column width and row height adjusted automatically" } }
     }
 
     "setNumberFormat" {
@@ -1668,14 +1668,14 @@ switch ($Action) {
             $sheet.Range("$col$($p.row)").Select()
         }
         $excel.ActiveWindow.FreezePanes = $true
-        Output-Json @{ success = $true; data = @{ message = "窗格已冻结" } }
+        Output-Json @{ success = $true; data = @{ message = "Panes frozen" } }
     }
 
     "unfreezePanes" {
         $excel = Get-WpsExcel
         if ($null -eq $excel) { Output-Json @{ success = $false; error = "WPS Excel not running" }; exit }
         $excel.ActiveWindow.FreezePanes = $false
-        Output-Json @{ success = $true; data = @{ message = "窗格冻结已取消" } }
+        Output-Json @{ success = $true; data = @{ message = "Panes unfrozen" } }
     }
 
     "findInSheet" {
@@ -1715,7 +1715,7 @@ switch ($Action) {
         $sheet = $excel.ActiveSheet
         $range = $sheet.Range($p.range)
         $range.Copy()
-        Output-Json @{ success = $true; data = @{ range = $p.range; message = "已复制到剪贴板" } }
+        Output-Json @{ success = $true; data = @{ range = $p.range; message = "Copied to the clipboard" } }
     }
 
     "pasteRange" {
@@ -2202,9 +2202,9 @@ switch ($Action) {
             $footer.Range.ParagraphFormat.Alignment = $alignMap[$p.alignment]
         }
         if ($p.includePageNumber) {
-            $footer.Range.InsertAfter(" - 第 ")
+            $footer.Range.InsertAfter(" - Page ")
             $footer.Range.Fields.Add($footer.Range, -1, "PAGE", $false)
-            $footer.Range.InsertAfter(" 页 ")
+            $footer.Range.InsertAfter("  ")
         }
         Output-Json @{ success = $true }
     }
@@ -2310,7 +2310,7 @@ switch ($Action) {
         $doc = $word.ActiveDocument
         if ($null -eq $doc) { Output-Json @{ success = $false; error = "No active document" }; exit }
         if (-not $p.keyword) { Output-Json @{ success = $false; error = "keyword required" }; exit }
-        if ($null -eq $p.value) { Output-Json @{ success = $false; error = "value required（空字符串将清除该字段内容）" }; exit }
+        if ($null -eq $p.value) { Output-Json @{ success = $false; error = "value required (an empty string clears the field)" }; exit }
         $fillMode = if ($p.fillMode) { $p.fillMode.ToLower() } else { "auto" }
 
         $searchRange = $doc.Content.Duplicate
@@ -2628,7 +2628,7 @@ switch ($Action) {
     }
 
     "insertSlidesFromFile" {
-        # 从另一个 PPT 文件把整页幻灯片插入当前演示文稿，保留来源格式（跨PPT整合）
+        # Insert whole slides from another PPT file into the current presentation, keeping source formatting (merge decks)
         $ppt = Get-WpsPpt
         if ($null -eq $ppt) { Output-Json @{ success = $false; error = "WPS PPT not running" }; exit }
         $pres = Get-TargetPres $ppt $p
@@ -3062,7 +3062,7 @@ switch ($Action) {
     }
 
     "replacePptImage" {
-        # 原位替换图片：保留原图位置/尺寸/旋转，删除旧图后在同一矩形插入新图（换图不动版式）
+        # Replace an image in place: keep position, size and rotation, delete the old image and insert the new one in the same rectangle
         $ppt = Get-WpsPpt
         if ($null -eq $ppt) { Output-Json @{ success = $false; error = "WPS PPT not running" }; exit }
         $pres = Get-TargetPres $ppt $p
@@ -3109,11 +3109,11 @@ switch ($Action) {
         $slide = $pres.Slides.Item($slideIndex)
         $outputPath = if ($p.outputPath) { $p.outputPath } else { $p.path }
         if ([string]::IsNullOrEmpty($outputPath)) { Output-Json @{ success = $false; error = "Missing outputPath" }; exit }
-        # 确保父目录存在
+        # Make sure the parent folder exists
         $dir = Split-Path -Parent $outputPath
         if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
         $rawFormat = if ($p.format) { $p.format.ToString().ToUpper() } else { "PNG" }
-        # JPEG 在 PowerPoint COM 中按 JPG 滤镜处理
+        # JPEG is handled by the JPG filter in PowerPoint COM
         $filterName = if ($rawFormat -eq "JPEG") { "JPG" } else { $rawFormat }
         $width = if ($p.width) { [int]$p.width } else { 1280 }
         $height = if ($p.height) { [int]$p.height } else { 720 }
@@ -3122,12 +3122,12 @@ switch ($Action) {
         } catch {
             Output-Json @{ success = $false; error = "Slide.Export failed: $($_.Exception.Message)" }; exit
         }
-        # 关键修复：校验文件是否真生成，避免 Export 静默失败却报成功
+        # Key fix: check that the file was really created, so a silent Export failure is not reported as success
         if (Test-Path $outputPath) {
             $bytes = (Get-Item $outputPath).Length
             Output-Json @{ success = $true; data = @{ slideIndex = $slideIndex; outputPath = $outputPath; format = $filterName; width = $width; height = $height; bytes = $bytes; presentation = $pres.Name } }
         } else {
-            Output-Json @{ success = $false; error = "Export 未抛错但文件未生成: $outputPath（WPS Slide.Export 可能不支持该 filter/尺寸参数或该路径）" }
+            Output-Json @{ success = $false; error = "Export reported no error but the file was not created: $outputPath (WPS Slide.Export may not support this filter, size or path)" }
         }
     }
 
@@ -3985,7 +3985,7 @@ switch ($Action) {
         }
 
         if ($shapes.Count -eq 0) {
-            Output-Json @{ success = $true; data = @{ message = "没有可排列的形状"; count = 0 } }
+            Output-Json @{ success = $true; data = @{ message = "No shapes to arrange"; count = 0 } }
             break
         }
 
@@ -4047,7 +4047,7 @@ switch ($Action) {
         }
 
         if ($shapes.Count -lt 2) {
-            Output-Json @{ success = $true; data = @{ message = "需要至少2个形状"; count = $shapes.Count } }
+            Output-Json @{ success = $true; data = @{ message = "At least 2 shapes are required"; count = $shapes.Count } }
             break
         }
 
@@ -4171,7 +4171,7 @@ switch ($Action) {
         $slideIndex = if ($p.slideIndex) { $p.slideIndex } else { 1 }
         $slide = $pres.Slides.Item($slideIndex)
 
-        $steps = if ($p.steps) { $p.steps } else { @("开始", "步骤1", "步骤2", "结束") }
+        $steps = if ($p.steps) { $p.steps } else { @("Start", "Step 1", "Step 2", "End") }
         $direction = if ($p.direction) { $p.direction } else { "horizontal" }
         $startX = if ($p.startX) { $p.startX } else { 80 }
         $startY = if ($p.startY) { $p.startY } else { 250 }
@@ -4236,7 +4236,7 @@ switch ($Action) {
         $slideIndex = if ($p.slideIndex) { $p.slideIndex } else { 1 }
         $slide = $pres.Slides.Item($slideIndex)
 
-        $nodes = if ($p.nodes) { $p.nodes } else { @(@{ name = "CEO"; level = 0 }, @{ name = "技术总监"; level = 1 }, @{ name = "市场总监"; level = 1 }, @{ name = "财务总监"; level = 1 }) }
+        $nodes = if ($p.nodes) { $p.nodes } else { @(@{ name = "CEO"; level = 0 }, @{ name = "CTO"; level = 1 }, @{ name = "CMO"; level = 1 }, @{ name = "CFO"; level = 1 }) }
         $centerX = 360
         $startY = if ($p.startY) { $p.startY } else { 80 }
         $boxWidth = if ($p.boxWidth) { $p.boxWidth } else { 100 }
@@ -4292,7 +4292,7 @@ switch ($Action) {
         $slideIndex = if ($p.slideIndex) { $p.slideIndex } else { 1 }
         $slide = $pres.Slides.Item($slideIndex)
 
-        $events = if ($p.events) { $p.events } else { @(@{ date = "2020"; title = "成立" }, @{ date = "2021"; title = "融资" }, @{ date = "2022"; title = "扩张" }, @{ date = "2023"; title = "上市" }) }
+        $events = if ($p.events) { $p.events } else { @(@{ date = "2020"; title = "Founded" }, @{ date = "2021"; title = "Funding" }, @{ date = "2022"; title = "Expansion" }, @{ date = "2023"; title = "IPO" }) }
         $startX = if ($p.startX) { $p.startX } else { 80 }
         $startY = if ($p.startY) { $p.startY } else { 280 }
         $lineLength = if ($p.lineLength) { $p.lineLength } else { 560 }
@@ -4368,7 +4368,7 @@ switch ($Action) {
             $colorValue = Convert-HexColorToRgbInt([string]$(if ($p.color) { $p.color } else { "#ffffff" }))
             if ($null -ne $colorValue) { $master.Background.Fill.ForeColor.RGB = $colorValue }
         }
-        Output-Json @{ success = $true; data = @{ message = "母版背景已更新" } }
+        Output-Json @{ success = $true; data = @{ message = "Master background updated" } }
     }
 
     "addMasterElement" {
@@ -4472,7 +4472,7 @@ switch ($Action) {
         $slideIndex = if ($p.slideIndex) { $p.slideIndex } else { 1 }
         $slide = $pres.Slides.Item($slideIndex)
 
-        $text = if ($p.text) { $p.text } else { "3D文字" }
+        $text = if ($p.text) { $p.text } else { "3D text" }
         $left = if ($p.left) { $p.left } else { 200 }
         $top = if ($p.top) { $p.top } else { 200 }
         $width = if ($p.width) { $p.width } else { 300 }
@@ -4717,7 +4717,7 @@ switch ($Action) {
         if ($null -eq $ppt) { Output-Json @{ success = $false; error = "WPS PPT not running" }; exit }
         $pres = Get-TargetPres $ppt $p
         if ($null -eq $pres) { Output-Json @{ success = $false; error = "No target presentation" }; exit }
-        # 兼容两种参数名：TS 工具发送 find/replace，旧实现读 findText/replaceText（此前不匹配导致 0 替换）
+        # Accept both parameter names: the TS tools send find/replace, the old code read findText/replaceText (the mismatch caused 0 replacements)
         $findText = if ($null -ne $p.find) { [string]$p.find } else { [string]$p.findText }
         $replaceText = if ($null -ne $p.replace) { [string]$p.replace } elseif ($null -ne $p.replaceText) { [string]$p.replaceText } else { "" }
         if ([string]::IsNullOrEmpty($findText)) { Output-Json @{ success = $false; error = "find text required" }; exit }
@@ -4726,7 +4726,7 @@ switch ($Action) {
             $slide = $pres.Slides.Item($i)
             for ($j = 1; $j -le $slide.Shapes.Count; $j++) {
                 $shape = $slide.Shapes.Item($j)
-                # 递归处理：文本框 + 表格单元格 + 组合(Group)内所有子形状
+                # Recursive: text boxes + table cells + all child shapes in groups
                 $count += Replace-InShapeTree $shape $findText $replaceText
             }
         }
@@ -4884,7 +4884,7 @@ switch ($Action) {
         $pres = Get-TargetPres $ppt $p
         $slideIndex = if ($p.slideIndex) { [int]$p.slideIndex } else { 1 }
         $slide = $pres.Slides.Item($slideIndex)
-        $text = if ($p.text) { $p.text } else { "3D文字" }
+        $text = if ($p.text) { $p.text } else { "3D text" }
         $left = if ($null -ne $p.left) { $p.left } else { 200 }
         $top = if ($null -ne $p.top) { $p.top } else { 200 }
         $width = if ($null -ne $p.width) { $p.width } else { 300 }

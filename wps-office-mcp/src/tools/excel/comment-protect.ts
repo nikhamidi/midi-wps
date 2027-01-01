@@ -1,18 +1,18 @@
 /**
- * Input: 批注/保护/公式/图片/超链接工具参数
- * Output: 批注删除/获取、取消保护、锁定单元格、数组公式、图片插入、超链接设置结果
- * Pos: Excel 批注保护及扩展工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Excel批注保护Tools - 批注、保护与扩展功能模块
- * 处理批注管理、工作表取消保护、单元格锁定、数组公式、图片插入、超链接等操作
+ * Input: comment, protection, formula, image and hyperlink tool parameters
+ * Output: results for comments, unprotecting, locking cells, array formulas, images and hyperlinks
+ * Pos: Excel comment, protection and extension tools. If you change this file, update this header and the README in its folder.
+ * Excel comment and protection tools, with extensions
+ * Handles comments, worksheet unprotecting, cell locking, array formulas, images, hyperlinks and more
  *
- * 包含：
- * - wps_excel_delete_cell_comment: 删除单元格批注
- * - wps_excel_get_cell_comments: 获取单元格批注
- * - wps_excel_unprotect_sheet: 取消保护工作表
- * - wps_excel_lock_cells: 锁定/解锁单元格
- * - wps_excel_set_array_formula: 设置数组公式
+ * Contains:
+ * - wps_excel_delete_cell_comment: Delete a cell comment
+ * - wps_excel_get_cell_comments: get cell comments
+ * - wps_excel_unprotect_sheet: Unprotect the worksheet
+ * - wps_excel_lock_cells: lock or unlock cells
+ * - wps_excel_set_array_formula: Set an array formula
  * - wps_excel_insert_excel_image: Insert an image
- * - wps_excel_set_hyperlink: 设置超链接
+ * - wps_excel_set_hyperlink: Set a hyperlink
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -27,17 +27,17 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 删除单元格批注
+ * Delete a cell comment
  */
 export const deleteCellCommentDefinition: ToolDefinition = {
   name: 'wps_excel_delete_cell_comment',
-  description: '删除Excel单元格上的批注。',
+  description: 'Delete the comment on an Excel cell.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      cell: { type: 'string', description: '单元格地址，如 A1、B2' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      cell: { type: 'string', description: 'Cell address, such as A1, B2' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['cell'],
   },
@@ -54,27 +54,27 @@ export const deleteCellCommentHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `删除批注失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to delete the comment: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `批注删除成功！单元格: ${cell}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Comment deleted! Cell: ${cell}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `删除批注出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error deleting the comment: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 获取单元格批注
+ * get cell comments
  */
 export const getCellCommentsDefinition: ToolDefinition = {
   name: 'wps_excel_get_cell_comments',
-  description: '获取Excel指定范围内的所有批注。不指定范围则获取当前工作表所有批注。',
+  description: 'Get all comments in an Excel range. Without a range, gets all comments on the current worksheet.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      range: { type: 'string', description: '要查询的范围，如 A1:D10。不填则获取所有批注' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      range: { type: 'string', description: 'Range to check, such as A1:D10. Leave out to get all comments' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: [],
   },
@@ -93,34 +93,34 @@ export const getCellCommentsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success || !response.data) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取批注失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to get comments: ${response.error}` }], error: response.error };
     }
     const comments = response.data.comments;
     if (!comments || comments.length === 0) {
-      return { id: uuidv4(), success: true, content: [{ type: 'text', text: `${range ? `范围 ${range}` : '当前工作表'}没有批注` }] };
+      return { id: uuidv4(), success: true, content: [{ type: 'text', text: `${range ? ` Range ${range}` : 'The current worksheet'} has no comments ` }] };
     }
-    let output = `找到${comments.length}条批注：\n\n`;
+    let output = ` Found ${comments.length} comments:\n\n`;
     comments.forEach((c) => {
-      output += `- ${c.cell}: ${c.comment}${c.author ? ` (作者: ${c.author})` : ''}\n`;
+      output += `- ${c.cell}: ${c.comment}${c.author ? ` (author: ${c.author})` : ''}\n`;
     });
     return { id: uuidv4(), success: true, content: [{ type: 'text', text: output }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `获取批注出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error getting comments: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 取消保护工作表
+ * Unprotect the worksheet
  */
 export const unprotectSheetDefinition: ToolDefinition = {
   name: 'wps_excel_unprotect_sheet',
-  description: '取消保护当前工作表。',
+  description: 'Unprotect the current worksheet.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      password: { type: 'string', description: '保护密码（如果设置了密码保护则需要提供）' },
+      password: { type: 'string', description: 'Protection password (required if one was set)' },
     },
     required: [],
   },
@@ -137,28 +137,28 @@ export const unprotectSheetHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `取消保护工作表失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to unprotect the worksheet: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: '工作表取消保护成功！' }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: 'Worksheet unprotected!' }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `取消保护工作表出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error unprotecting the worksheet: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 锁定/解锁单元格
+ * lock or unlock cells
  */
 export const lockCellsDefinition: ToolDefinition = {
   name: 'wps_excel_lock_cells',
-  description: '锁定或解锁Excel指定范围的单元格（需配合工作表保护使用）。',
+  description: 'Lock or unlock cells in an Excel range (needs worksheet protection to take effect).',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      range: { type: 'string', description: '要锁定/解锁的范围，如 A1:D10' },
-      locked: { type: 'boolean', description: 'true为锁定，false为解锁' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      range: { type: 'string', description: 'Range to lock or unlock, such as A1:D10' },
+      locked: { type: 'boolean', description: 'true to lock, false to unlock' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['range', 'locked'],
   },
@@ -175,28 +175,28 @@ export const lockCellsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `${locked ? '锁定' : '解锁'}单元格失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `${locked ? 'Lock' : 'Unlock'} cells failed: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `单元格${locked ? '锁定' : '解锁'}成功！范围: ${range}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Cells ${locked ? 'locked' : 'unlocked'}! Range: ${range}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `${locked ? '锁定' : '解锁'}单元格出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `${locked ? 'Lock' : 'Unlock'} cells error: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 设置数组公式
+ * Set an array formula
  */
 export const setArrayFormulaDefinition: ToolDefinition = {
   name: 'wps_excel_set_array_formula',
-  description: '为Excel指定范围设置数组公式（CSE数组公式）。',
+  description: 'Set an array formula (CSE) on an Excel range.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      range: { type: 'string', description: '数组公式应用的范围，如 A1:A10' },
-      formula: { type: 'string', description: '数组公式，如 =A1:A10*B1:B10' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      range: { type: 'string', description: 'Range for the array formula, such as A1:A10' },
+      formula: { type: 'string', description: 'Array formula, such as =A1:A10*B1:B10' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['range', 'formula'],
   },
@@ -213,30 +213,30 @@ export const setArrayFormulaHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置数组公式失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to set the array formula: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `数组公式设置成功！范围: ${range}，公式: ${formula}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Array formula set! Range: ${range}, formula: ${formula}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置数组公式出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error setting the array formula: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 插入图片到Excel
+ * Insert an image in Excel
  */
 export const insertExcelImageDefinition: ToolDefinition = {
   name: 'wps_excel_insert_excel_image',
-  description: '在Excel中插入图片到指定位置。',
+  description: 'Insert an image in Excel at a position.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      filePath: { type: 'string', description: '图片文件路径' },
-      cell: { type: 'string', description: '插入位置的单元格地址，如 A1。不填则插入到当前选中位置' },
-      width: { type: 'number', description: '图片宽度（像素），不填则使用原始宽度' },
-      height: { type: 'number', description: '图片高度（像素），不填则使用原始高度' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      filePath: { type: 'string', description: 'Image file path' },
+      cell: { type: 'string', description: 'Cell address to insert at, such as A1. Defaults to the current selection' },
+      width: { type: 'number', description: 'Image width (pixels). Defaults to the original width' },
+      height: { type: 'number', description: 'Image height (pixels). Defaults to the original height' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['filePath'],
   },
@@ -253,39 +253,39 @@ export const insertExcelImageHandler: ToolHandler = async (
     sheet?: string;
   };
   try {
-    // 跨平台参数对齐：macOS/Windows 底层均读取 params.path，需同时发送 path/imagePath 别名
+    // Cross-platform parameters: both macOS and Windows read params.path, so send path and imagePath
     const response = await wpsClient.executeMethod<{ message: string }>(
       'insertExcelImage',
       { filePath, path: filePath, imagePath: filePath, cell, width, height, sheet },
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `插入图片失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to insert the image: ${response.error}` }], error: response.error };
     }
-    let text = `图片插入成功！文件: ${filePath}`;
-    if (cell) text += `，位置: ${cell}`;
-    if (width || height) text += `，尺寸: ${width || '自动'}x${height || '自动'}`;
+    let text = ` Image inserted! File: ${filePath}`;
+    if (cell) text += `, position: ${cell}`;
+    if (width || height) text += `, size: ${width || 'auto'}x${height || 'auto'}`;
     return { id: uuidv4(), success: true, content: [{ type: 'text', text }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `插入图片出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error inserting the image: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 设置超链接
+ * Set a hyperlink
  */
 export const setHyperlinkDefinition: ToolDefinition = {
   name: 'wps_excel_set_hyperlink',
-  description: '为Excel单元格设置超链接。',
+  description: 'Set a hyperlink on an Excel cell.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      cell: { type: 'string', description: '单元格地址，如 A1' },
-      url: { type: 'string', description: '超链接URL地址' },
-      text: { type: 'string', description: '显示文本，不填则显示URL' },
-      sheet: { type: 'string', description: '工作表名称，不填则使用当前活动工作表' },
+      cell: { type: 'string', description: 'Cell address, such as A1' },
+      url: { type: 'string', description: 'Hyperlink URL' },
+      text: { type: 'string', description: 'Display text. Defaults to the URL' },
+      sheet: { type: 'string', description: 'Worksheet name. Defaults to the active worksheet' },
     },
     required: ['cell', 'url'],
   },
@@ -302,17 +302,17 @@ export const setHyperlinkHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置超链接失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to set the hyperlink: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `超链接设置成功！单元格: ${cell}，URL: ${url}${text ? `，显示文本: ${text}` : ''}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Hyperlink set! Cell: ${cell}, URL: ${url}${text ? `, display text: ${text}` : ''}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `设置超链接出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error setting the hyperlink: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 导出所有批注保护相关的Tools
+ * Export all comment and protection Tools
  */
 export const commentProtectTools: RegisteredTool[] = [
   { definition: deleteCellCommentDefinition, handler: deleteCellCommentHandler },

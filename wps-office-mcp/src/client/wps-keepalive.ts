@@ -1,9 +1,9 @@
 /**
- * Input: WPS 服务地址与保活间隔
- * Output: 服务保活状态
- * Pos: WPS 服务保活器。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * WPS服务保活器 - 老王的保活神器
- * 定期检查WPS内置HTTP服务，断了就自动重启
+ * Input: WPS service address and check interval
+ * Output: service status
+ * Pos: WPS service keep-alive. If you change this file, update this header and the README in its folder.
+ * WPS service keep-alive
+ * Checks the built-in WPS HTTP service regularly and restarts it if it stops
  */
 
 import axios from 'axios';
@@ -11,14 +11,14 @@ import { exec } from 'child_process';
 import { log } from '../utils/logger';
 
 const WPS_SERVICE_URL = 'http://127.0.0.1:58890';
-const CHECK_INTERVAL = 5000; // 5秒检查一次
+const CHECK_INTERVAL = 5000; // 5 check every 5 seconds
 const STARTUP_PROTOCOL = 'ksoWPSCloudSvr://start=RelayHttpServer';
 
 let keepaliveTimer: NodeJS.Timeout | null = null;
 let isStarting = false;
 
 /**
- * 检查WPS服务是否在运行
+ * Check whether the WPS service is running
  */
 async function checkService(): Promise<boolean> {
   try {
@@ -30,7 +30,7 @@ async function checkService(): Promise<boolean> {
 }
 
 /**
- * 启动WPS内置HTTP服务
+ * Start the built-in WPS HTTP service
  */
 function startService(): Promise<void> {
   return new Promise((resolve) => {
@@ -41,12 +41,12 @@ function startService(): Promise<void> {
     isStarting = true;
     log.info('[Keepalive] Starting WPS relay service...');
 
-    // Windows下通过start命令启动自定义协议
+    // Windows starts a custom protocol with the start command
     exec(`start "" "${STARTUP_PROTOCOL}"`, (error) => {
       if (error) {
         log.error('[Keepalive] Failed to start WPS service', error);
       }
-      // 等待服务启动
+      // Wait for the service to start
       setTimeout(() => {
         isStarting = false;
         resolve();
@@ -56,7 +56,7 @@ function startService(): Promise<void> {
 }
 
 /**
- * 保活循环
+ * Keep-alive loop
  */
 async function keepaliveLoop(): Promise<void> {
   const isRunning = await checkService();
@@ -67,7 +67,7 @@ async function keepaliveLoop(): Promise<void> {
 }
 
 /**
- * 启动保活服务
+ * Start the keep-alive service
  */
 export function startKeepalive(): void {
   if (keepaliveTimer) {
@@ -75,15 +75,15 @@ export function startKeepalive(): void {
   }
   log.info('[Keepalive] Starting WPS keepalive service');
 
-  // 立即检查一次
+  // Check once right away
   keepaliveLoop();
 
-  // 定期检查
+  // Check regularly
   keepaliveTimer = setInterval(keepaliveLoop, CHECK_INTERVAL);
 }
 
 /**
- * 停止保活服务
+ * Stop the keep-alive service
  */
 export function stopKeepalive(): void {
   if (keepaliveTimer) {
@@ -94,7 +94,7 @@ export function stopKeepalive(): void {
 }
 
 /**
- * 确保WPS服务可用（调用前先确保服务启动）
+ * Make sure the WPS service is available before a call
  */
 export async function ensureService(): Promise<boolean> {
   let retries = 3;

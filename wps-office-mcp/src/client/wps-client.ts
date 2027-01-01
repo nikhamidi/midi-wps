@@ -1,13 +1,13 @@
 /**
- * Input: 平台信息与WPS调用参数
- * Output: WPS API 调用结果
- * Pos: 跨平台 WPS 客户端。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * WPS通信客户端 - 老王的跨平台版
- * Windows: 通过PowerShell调用WPS COM接口
- * Mac: 通过反向轮询服务器（MCP Server当服务端，WPS加载项来轮询）
+ * Input: platform information and WPS call parameters
+ * Output: WPS API call result
+ * Pos: cross-platform WPS client. If you change this file, update this header and the README in its folder.
+ * WPS communication client - cross-platform
+ * Windows: calls the WPS COM interface through PowerShell
+ * Mac: uses a reverse polling server (the MCP Server is the server and the WPS add-in polls it)
  *
- * 丢，为了兼容Mac老王可是费了老大劲了
- * WPS Mac加载项在沙箱里启动不了HTTP服务器，只能反过来搞！
+ * This is needed for Mac support
+ * WPS Mac add-in cannot start an HTTP server in the sandbox, so the roles are reversed
  */
 
 import { spawn } from 'child_process';
@@ -27,34 +27,34 @@ import { log, logRequest, logResponse } from '../utils/logger';
 import { errorUtils } from '../utils/error';
 import { macPollServer } from './mac-poll-server';
 
-// 平台判断
+// Platform check
 const PLATFORM = os.platform();
 const IS_MAC = PLATFORM === 'darwin';
 const IS_LINUX = PLATFORM === 'linux';
-// Mac 和 Linux 均通过反向轮询（wps-claude-assistant 加载项 HTTP 轮询模式），仅 Windows 走 PowerShell COM
+// Mac and Linux both use reverse polling (the wps-claude-assistant add-in over HTTP), only Windows uses PowerShell COM
 const USE_POLL = IS_MAC || IS_LINUX;
 
-// PowerShell脚本路径 (Windows)
+// PowerShell script path (Windows)
 const PS_SCRIPT_PATH = path.join(__dirname, '../../scripts/wps-com.ps1');
 
-// Mac轮询服务器端口（支持环境变量 WPS_MCP_PORT 配置）
+// Mac polling server port (can be set with the WPS_MCP_PORT environment variable)
 const MAC_POLL_PORT = parseInt(process.env.WPS_MCP_PORT || '58891', 10);
 
 /**
- * 执行Mac轮询调用
- * 通过轮询服务器发送命令，等待WPS加载项取走并返回结果
+ * Make a call through the Mac polling server
+ * Sends a command through the polling server and waits for the WPS add-in to fetch it and return the result
  */
 async function execMacPoll(action: string, params: Record<string, unknown> = {}): Promise<unknown> {
   log.debug('Executing Mac Poll', { action, params });
 
   try {
-    // 确保轮询服务器已启动
+    // Make sure the polling server is running
     if (!macPollServer.isRunning) {
       log.info('[Mac] Starting poll server...');
       await macPollServer.start(MAC_POLL_PORT);
     }
 
-    // 通过轮询服务器执行命令
+    // Run the command through the polling server
     const result = await macPollServer.executeCommand(action, params);
     return result;
   } catch (error) {
@@ -63,12 +63,12 @@ async function execMacPoll(action: string, params: Record<string, unknown> = {})
   }
 }
 
-// PowerShell 默认超时（毫秒）
+// PowerShell default timeout (milliseconds)
 const PS_TIMEOUT = 30000;
 
-// ==================== PPT 目标文稿锁定（避免多文稿打开时 ActivePresentation 漂移）====================
-// 通过 wps_ppt_set_active_target 设置后，所有 PRESENTATION 类调用（executeMethod 带 WpsAppType.PRESENTATION）
-// 自动注入 presentationName，由 wps-com.ps1 的 Get-TargetPres 精确定位目标文稿；单次调用显式传 presentationName 可覆盖。
+// ==================== PPT target presentation lock (so the active presentation cannot drift when several are open)====================
+// Once set with wps_ppt_set_active_target, every PRESENTATION call (executeMethod with WpsAppType.PRESENTATION)
+// gets presentationName added automatically, and Get-TargetPres in wps-com.ps1 finds that exact presentation. A presentationName passed in a single call takes priority.
 let pptTargetName: string | undefined;
 export function setPptTarget(name?: string): void {
   pptTargetName = name && name.trim() ? name.trim() : undefined;
@@ -78,11 +78,11 @@ export function getPptTarget(): string | undefined {
 }
 
 /**
- * 执行PowerShell命令 (Windows)
+ * Run a PowerShell command (Windows)
  */
 async function execPowerShell(action: string, params: Record<string, unknown> = {}): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    // JSON参数通过spawn args数组传递，Node自动处理Windows引号转义
+    // JSON arguments go through the spawn args array, Node handles the Windows quoting
     const paramsJson = JSON.stringify(params);
     const args = [
       '-ExecutionPolicy', 'Bypass',
@@ -102,12 +102,12 @@ async function execPowerShell(action: string, params: Record<string, unknown> = 
     let stderr = '';
     let killed = false;
 
-    // 超时保护：防止PowerShell进程挂起，超时时主动 SIGTERM 并记录 PID
+    // Timeout protection: if the PowerShell process hangs, send SIGTERM and log the PID
     const timeoutHandle = setTimeout(() => {
       killed = true;
       log.warn('PowerShell timeout, killing process', { pid: ps.pid, action, timeoutMs: PS_TIMEOUT });
       ps.kill('SIGTERM');
-      reject(new Error(`PowerShell 执行超时（${PS_TIMEOUT}ms）: ${action} (PID: ${ps.pid})`));
+      reject(new Error(`PowerShell timed out (${PS_TIMEOUT}ms): ${action} (PID: ${ps.pid})`));
     }, PS_TIMEOUT);
 
     ps.stdout.on('data', (data) => {
@@ -120,16 +120,16 @@ async function execPowerShell(action: string, params: Record<string, unknown> = 
 
     ps.on('close', (code) => {
       clearTimeout(timeoutHandle);
-      if (killed) return; // 已超时处理，忽略后续事件
+      if (killed) return; // timeout already handled, ignore later events
 
       if (code !== 0) {
-        // 非零退出码：分别处理 stderr 有内容 / 为空两种路径，避免空 stderr 误入 JSON.parse
+        // Non-zero exit code: handle stderr with and without content separately, so an empty stderr does not reach JSON.parse
         if (stderr) {
           log.error('PowerShell error', { stderr, code, pid: ps.pid, action });
           reject(new Error(stderr));
         } else {
           log.error('PowerShell exited with non-zero code', { code, stdout: stdout.substring(0, 200), pid: ps.pid, action });
-          reject(new Error(`PowerShell 退出码 ${code}: ${stdout.substring(0, 200) || '(无输出)'}`));
+          reject(new Error(`PowerShell exit code ${code}: ${stdout.substring(0, 200) || '(no output)'}`));
         }
         return;
       }
@@ -139,7 +139,7 @@ async function execPowerShell(action: string, params: Record<string, unknown> = 
         resolve(result);
       } catch (_e) {
         log.error('Failed to parse PowerShell output', { stdout: stdout.substring(0, 200), pid: ps.pid, action });
-        reject(new Error(`PowerShell 输出解析失败（非有效JSON）: ${stdout.substring(0, 200)}`));
+        reject(new Error(`PowerShell output could not be parsed (not valid JSON): ${stdout.substring(0, 200)}`));
       }
     });
 
@@ -147,15 +147,15 @@ async function execPowerShell(action: string, params: Record<string, unknown> = 
       clearTimeout(timeoutHandle);
       if (killed) return;
       log.error('PowerShell spawn error', { error: err.message, pid: ps.pid, action });
-      reject(new Error(`无法启动 PowerShell 进程: ${err.message}`));
+      reject(new Error(` Could not start the PowerShell process: ${err.message}`));
     });
   });
 }
 
 /**
- * 统一执行接口 - 根据平台选择调用方式
- * Mac: 反向轮询模式（MCP Server是服务端，WPS加载项来取命令）
- * Windows: PowerShell调用COM接口
+ * Single entry point - chooses the call method by platform
+ * Mac: reverse polling (the MCP Server is the server and the WPS add-in fetches commands)
+ * Windows: PowerShell calls the COM interface
  */
 async function execWpsAction(action: string, params: Record<string, unknown> = {}): Promise<unknown> {
   if (USE_POLL) {
@@ -166,9 +166,9 @@ async function execWpsAction(action: string, params: Record<string, unknown> = {
 }
 
 /**
- * WPS客户端类 - 跨平台通信
+ * WPS client class - cross-platform communication
  * Windows: PowerShell COM bridge
- * Mac: HTTP调用WPS加载项
+ * Mac: HTTP calls the WPS add-in
  */
 export class WpsClient {
   private status: WpsClientStatus;
@@ -180,7 +180,7 @@ export class WpsClient {
   }
 
   /**
-   * 调用WPS接口（跨平台）
+   * Call the WPS interface (cross-platform)
    */
   async invokeAction<T = unknown>(action: string, params: Record<string, unknown> = {}): Promise<WpsApiResponse<T>> {
     const startTime = Date.now();
@@ -201,29 +201,29 @@ export class WpsClient {
       const duration = Date.now() - startTime;
       logResponse(action, false, duration);
       this.status.connected = false;
-      throw errorUtils.wrap(error, `WPS 调用失败（${IS_MAC ? 'macOS轮询' : 'PowerShell COM'}）: ${action}`);
+      throw errorUtils.wrap(error, `WPS call failed (${IS_MAC ? 'macOS polling' : 'PowerShell COM'}): ${action}`);
     }
   }
 
   /**
-   * 兼容旧API
+   * Compatible with the old API
    */
   async callApi<T = unknown>(request: WpsApiRequest): Promise<WpsApiResponse<T>> {
     const actionMap: Record<string, string> = {
-      // Excel 旧API
+      // Excel old API
       'workbook.getActive': 'getActiveWorkbook',
       'cell.getValue': 'getCellValue',
       'cell.setValue': 'setCellValue',
       'range.getData': 'getRangeData',
       'range.setData': 'setRangeData',
-      // Word 旧API
+      // Word old API
       'document.getActive': 'getActiveDocument',
       'document.getText': 'getDocumentText',
       'document.insertText': 'insertText',
-      // PPT 旧API
+      // PPT old API
       'presentation.getActive': 'getActivePresentation',
       'presentation.addSlide': 'addSlide',
-      // 通用旧API
+      // Old general API
       'file.save': 'save',
       'file.saveAs': 'saveAs',
       'file.open': 'openFile',
@@ -234,7 +234,7 @@ export class WpsClient {
   }
 
   /**
-   * 检查WPS连接状态
+   * Check the WPS connection
    */
   async checkConnection(): Promise<boolean> {
     try {
@@ -249,13 +249,13 @@ export class WpsClient {
   }
 
   /**
-   * 获取客户端状态
+   * Get the client state
    */
   getStatus(): WpsClientStatus {
     return { ...this.status };
   }
 
-  // ==================== 表格操作 (WPS表格) ====================
+  // ==================== Spreadsheet operations (WPS Spreadsheets) ====================
 
   async getActiveWorkbook(): Promise<WorkbookInfo | null> {
     const response = await this.invokeAction<WorkbookInfo>('getActiveWorkbook');
@@ -287,7 +287,7 @@ export class WpsClient {
     return response.success;
   }
 
-  // ==================== 文档操作 (WPS文字) ====================
+  // ==================== Document operations (WPS Writer) ====================
 
   async getActiveDocument(): Promise<DocumentInfo | null> {
     const response = await this.invokeAction<DocumentInfo>('getActiveDocument');
@@ -309,7 +309,7 @@ export class WpsClient {
     return response.data?.text || '';
   }
 
-  // ==================== 演示操作 (WPS演示) ====================
+  // ==================== Presentation operations (WPS Presentation) ====================
 
   async getActivePresentation(): Promise<PresentationInfo | null> {
     const response = await this.invokeAction<PresentationInfo>('getActivePresentation');
@@ -326,7 +326,7 @@ export class WpsClient {
     return response.success;
   }
 
-  // ==================== 通用操作 ====================
+  // ==================== General operations ====================
 
   async executeMethod<T = unknown>(
     method: string,
@@ -334,7 +334,7 @@ export class WpsClient {
     appType?: WpsAppType
   ): Promise<WpsApiResponse<T>> {
     let finalParams: Record<string, unknown> = params || {};
-    // 锁定目标文稿后，为演示类调用自动注入 presentationName（已显式传入则不覆盖）
+    // With a locked target, add presentationName to presentation calls automatically (unless already given)
     if (appType === WpsAppType.PRESENTATION && pptTargetName && finalParams.presentationName === undefined) {
       finalParams = { ...finalParams, presentationName: pptTargetName };
     }
@@ -357,7 +357,7 @@ export class WpsClient {
   }
 }
 
-// 导出单例
+// Export a singleton
 export const wpsClient = new WpsClient();
 
 export default WpsClient;

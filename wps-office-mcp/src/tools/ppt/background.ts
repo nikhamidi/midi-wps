@@ -1,19 +1,19 @@
 /**
- * Input: PPT 背景、页脚、形状操作参数
- * Output: 背景/页脚/形状操作结果
- * Pos: PPT 背景与页面信息工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT背景Tools - 背景、页面信息、高级形状模块
- * 处理幻灯片背景设置、页码/页脚/日期时间、形状复制与层级调整
+ * Input: PPT background, footer and shape parameters
+ * Output: background, footer and shape results
+ * Pos: PPT background and page information tools. If you change this file, update this header and the README in its folder.
+ * PPT background tools - background, page information and advanced shapes
+ * Sets backgrounds, slide numbers, footers and dates, duplicates shapes and changes their order
  *
- * 包含：
- * - wps_ppt_set_slide_background: 设置幻灯片背景（通用）
- * - wps_ppt_set_background_color: 设置幻灯片背景颜色
- * - wps_ppt_set_background_image: 设置幻灯片背景图片
- * - wps_ppt_set_slide_number: 设置幻灯片页码显示
- * - wps_ppt_set_ppt_footer: 设置PPT页脚
- * - wps_ppt_set_ppt_date_time: 设置PPT日期时间
- * - wps_ppt_duplicate_shape: 复制形状
- * - wps_ppt_set_shape_z_order: 设置形状层级顺序
+ * Contains:
+ * - wps_ppt_set_slide_background: set the slide background (general)
+ * - wps_ppt_set_background_color: set the slide background colour
+ * - wps_ppt_set_background_image: set the slide background image
+ * - wps_ppt_set_slide_number: set slide numbers
+ * - wps_ppt_set_ppt_footer: set the PPT footer
+ * - wps_ppt_set_ppt_date_time: set the PPT date and time
+ * - wps_ppt_duplicate_shape: Duplicate a shape
+ * - wps_ppt_set_shape_z_order: set the shape order
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -27,37 +27,37 @@ import {
 import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
-// ==================== 背景 (3) ====================
+// ==================== Background (3) ====================
 
 /**
- * 设置幻灯片背景（通用）
- * 支持纯色、渐变、图片等多种背景类型
+ * set the slide background (general)
+ * Supports solid, gradient, image and other backgrounds
  */
 export const setSlideBackgroundDefinition: ToolDefinition = {
   name: 'wps_ppt_set_slide_background',
-  description: `设置幻灯片背景，支持多种背景类型。
+  description: ` Set the slide background, with several background types.
 
-支持的背景类型（background.type）：
-- solid: 纯色背景，需提供 color 字段
-- gradient: 渐变背景，需提供 colors 数组
-- image: 图片背景，需提供 imagePath 字段
-- pattern: 图案背景，需提供 pattern 和 color 字段
+Supported background types (background.type):
+- solid: solid colour, needs the color field
+- gradient: gradient, needs the colors array
+- image: image, needs the imagePath field
+- pattern: pattern, needs the pattern and color fields
 
-使用场景：
-- "给第1页设置蓝色背景"
-- "设置渐变背景"
-- "用图片做背景"`,
+Use for:
+- "Give slide 1 a blue background"
+- "Set a gradient background"
+- "Use an image as the background"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       background: {
         type: 'object',
-        description: '背景配置对象，包含 type/color/colors/imagePath/pattern 等字段',
+        description: 'Background settings object, with fields such as type/color/colors/imagePath/pattern',
       },
     },
     required: ['slideIndex', 'background'],
@@ -85,10 +85,10 @@ export const setSlideBackgroundHandler: ToolHandler = async (
     if (response.success) {
       const bgType = (background.type as string) || 'solid';
       const typeName: Record<string, string> = {
-        solid: '纯色',
-        gradient: '渐变',
+        solid: 'solid colour',
+        gradient: 'gradient',
         image: 'Images',
-        pattern: '图案',
+        pattern: 'pattern',
       };
 
       return {
@@ -97,7 +97,7 @@ export const setSlideBackgroundHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片背景设置成功！\n幻灯片: 第 ${slideIndex} 页\n背景类型: ${typeName[bgType] || bgType}`,
+            text: ` Slide background set!\nSlide: ${slideIndex}\nBackground type: ${typeName[bgType] || bgType}`,
           },
         ],
       };
@@ -105,7 +105,7 @@ export const setSlideBackgroundHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置幻灯片背景失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the slide background: ${response.error}` }],
         error: response.error,
       };
     }
@@ -114,35 +114,35 @@ export const setSlideBackgroundHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置幻灯片背景出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the slide background: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置幻灯片背景颜色
- * 快速设置纯色背景的便捷方法
+ * set the slide background colour
+ * Shortcut for a solid background
  */
 export const setBackgroundColorDefinition: ToolDefinition = {
   name: 'wps_ppt_set_background_color',
-  description: `设置幻灯片背景为指定颜色。
+  description: ` Set the slide background to a colour.
 
-使用场景：
-- "把第1页背景改成蓝色"
-- "设置背景颜色为 #FF5733"
-- "背景换成白色"`,
+Use for:
+- "Make the background of slide 1 blue"
+- "Set the background colour to #FF5733"
+- "Make the background white"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       color: {
         type: 'string',
-        description: '十六进制颜色值，如 "#FF0000"、"#FFFFFF"',
+        description: 'Hexadecimal colour, such as "#FF0000", "#FFFFFF"',
       },
     },
     required: ['slideIndex', 'color'],
@@ -174,7 +174,7 @@ export const setBackgroundColorHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `背景颜色设置成功！\n幻灯片: 第 ${slideIndex} 页\n颜色: ${color}`,
+            text: ` Background colour set!\nSlide: ${slideIndex}\nColour: ${color}`,
           },
         ],
       };
@@ -182,7 +182,7 @@ export const setBackgroundColorHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置背景颜色失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the background colour: ${response.error}` }],
         error: response.error,
       };
     }
@@ -191,35 +191,35 @@ export const setBackgroundColorHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置背景颜色出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the background colour: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置幻灯片背景图片
- * 使用图片文件作为幻灯片背景
+ * set the slide background image
+ * Use an image file as the slide background
  */
 export const setBackgroundImageDefinition: ToolDefinition = {
   name: 'wps_ppt_set_background_image',
-  description: `设置幻灯片背景为指定图片。
+  description: ` Set an image as the slide background.
 
-使用场景：
-- "用这张图片做背景"
-- "设置第2页的背景图片"
-- "把图片设为幻灯片背景"`,
+Use for:
+- "Use this image as the background"
+- "Set the background image of slide 2"
+- "Make this picture the slide background"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       imagePath: {
         type: 'string',
-        description: '图片文件的完整路径',
+        description: 'Full path of the image file',
       },
     },
     required: ['slideIndex', 'imagePath'],
@@ -235,7 +235,7 @@ export const setBackgroundImageHandler: ToolHandler = async (
   };
 
   try {
-    // 跨平台参数对齐：macOS/Windows 底层均读取 params.path，需同时发送 path/filePath 别名
+    // Cross-platform parameters: both macOS and Windows read params.path, so send path and filePath
     const response = await wpsClient.executeMethod<{
       success: boolean;
       message: string;
@@ -252,7 +252,7 @@ export const setBackgroundImageHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `背景图片设置成功！\n幻灯片: 第 ${slideIndex} 页\n图片: ${imagePath}`,
+            text: ` Background image set!\nSlide: ${slideIndex}\nImage: ${imagePath}`,
           },
         ],
       };
@@ -260,7 +260,7 @@ export const setBackgroundImageHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置背景图片失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the background image: ${response.error}` }],
         error: response.error,
       };
     }
@@ -269,37 +269,37 @@ export const setBackgroundImageHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置背景图片出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the background image: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 页面信息 (3) ====================
+// ==================== Page information (3) ====================
 
 /**
- * 设置幻灯片页码显示
- * 控制页码的显示/隐藏和起始编号
+ * set slide numbers
+ * Show or hide slide numbers and set the starting number
  */
 export const setSlideNumberDefinition: ToolDefinition = {
   name: 'wps_ppt_set_slide_number',
-  description: `设置幻灯片页码的显示状态和起始编号。
+  description: ` Set whether slide numbers show and the starting number.
 
-使用场景：
-- "显示页码"
-- "隐藏幻灯片编号"
-- "页码从第2页开始编号"`,
+Use for:
+- "Show slide numbers"
+- "Hide slide numbers"
+- "Start numbering from slide 2"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       show: {
         type: 'boolean',
-        description: '是否显示页码',
+        description: 'Whether to show slide numbers',
       },
       startFrom: {
         type: 'number',
-        description: '页码起始编号，默认为1',
+        description: 'Starting number, default 1',
       },
     },
     required: ['show'],
@@ -325,9 +325,9 @@ export const setSlideNumberHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      let text = `幻灯片页码设置成功！\n显示状态: ${show ? '显示' : '隐藏'}`;
+      let text = ` Slide numbers set!\nDisplay: ${show ? 'shown' : 'hidden'}`;
       if (startFrom !== undefined) {
-        text += `\n起始编号: ${startFrom}`;
+        text += `\n Starting number: ${startFrom}`;
       }
 
       return {
@@ -339,7 +339,7 @@ export const setSlideNumberHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置页码失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set slide numbers: ${response.error}` }],
         error: response.error,
       };
     }
@@ -348,35 +348,35 @@ export const setSlideNumberHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置页码出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting slide numbers: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置PPT页脚
- * 控制页脚文本的显示/隐藏
+ * set the PPT footer
+ * Show or hide the footer text
  */
 export const setPptFooterDefinition: ToolDefinition = {
   name: 'wps_ppt_set_ppt_footer',
-  description: `设置演示文稿页脚文本。
+  description: ` Set the footer text of the presentation.
 
-使用场景：
-- "添加页脚'公司名称'"
-- "设置页脚为'机密文件'"
-- "隐藏页脚"`,
+Use for:
+- "Add the footer 'Company name'"
+- "Set the footer to 'Confidential'"
+- "Hide the footer"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       text: {
         type: 'string',
-        description: '页脚文本内容',
+        description: 'Footer text',
       },
       show: {
         type: 'boolean',
-        description: '是否显示页脚，默认为true',
+        description: 'Whether to show the footer, default true',
       },
     },
     required: ['text'],
@@ -408,7 +408,7 @@ export const setPptFooterHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `页脚设置成功！\n页脚文本: ${text}\n显示状态: ${show !== false ? '显示' : '隐藏'}`,
+            text: ` Footer set!\nFooter text: ${text}\nDisplay: ${show !== false ? 'shown' : 'hidden'}`,
           },
         ],
       };
@@ -416,7 +416,7 @@ export const setPptFooterHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置页脚失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the footer: ${response.error}` }],
         error: response.error,
       };
     }
@@ -425,45 +425,45 @@ export const setPptFooterHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置页脚出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the footer: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置PPT日期时间
- * 控制日期时间占位符的显示和格式
+ * set the PPT date and time
+ * Show or hide the date and time and set its format
  */
 export const setPptDateTimeDefinition: ToolDefinition = {
   name: 'wps_ppt_set_ppt_date_time',
-  description: `设置演示文稿日期时间显示。
+  description: ` Set the date and time display of the presentation.
 
-支持的日期格式（format）：
-- "YYYY-MM-DD": 如 2026-03-21
-- "YYYY/MM/DD": 如 2026/03/21
-- "MM/DD/YYYY": 如 03/21/2026
-- "DD/MM/YYYY": 如 21/03/2026
+Supported date formats (format):
+- "YYYY-MM-DD": such as 2026-03-21
+- "YYYY/MM/DD": such as 2026/03/21
+- "MM/DD/YYYY": such as 03/21/2026
+- "DD/MM/YYYY": such as 21/03/2026
 
-使用场景：
-- "显示日期时间"
-- "设置自动更新日期"
-- "隐藏日期"`,
+Use for:
+- "Show the date and time"
+- "Make the date update automatically"
+- "Hide the date"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       show: {
         type: 'boolean',
-        description: '是否显示日期时间',
+        description: 'Whether to show the date and time',
       },
       autoUpdate: {
         type: 'boolean',
-        description: '是否自动更新日期时间，默认为true',
+        description: 'Whether to update the date and time automatically, default true',
       },
       format: {
         type: 'string',
-        description: '日期时间格式，如 "YYYY-MM-DD"',
+        description: 'Date and time format, such as "YYYY-MM-DD"',
       },
     },
     required: ['show'],
@@ -490,11 +490,11 @@ export const setPptDateTimeHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      let text = `日期时间设置成功！\n显示状态: ${show ? '显示' : '隐藏'}`;
+      let text = ` Date and time set!\nDisplay: ${show ? 'shown' : 'hidden'}`;
       if (show) {
-        text += `\n自动更新: ${autoUpdate !== false ? '是' : '否'}`;
+        text += `\n Automatic update: ${autoUpdate !== false ? 'yes' : 'no'}`;
         if (format) {
-          text += `\n格式: ${format}`;
+          text += `\n Format: ${format}`;
         }
       }
 
@@ -507,7 +507,7 @@ export const setPptDateTimeHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置日期时间失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the date and time: ${response.error}` }],
         error: response.error,
       };
     }
@@ -516,37 +516,37 @@ export const setPptDateTimeHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置日期时间出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the date and time: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 高级形状 (2) ====================
+// ==================== Advanced shapes (2) ====================
 
 /**
- * 复制形状
- * 在同一幻灯片内复制指定形状
+ * Duplicate a shape
+ * Duplicate a shape on the same slide
  */
 export const duplicateShapeDefinition: ToolDefinition = {
   name: 'wps_ppt_duplicate_shape',
-  description: `复制幻灯片中的指定形状。
+  description: ` Duplicate a shape on a slide.
 
-使用场景：
-- "复制这个形状"
-- "把第1页的第2个形状复制一份"
-- "克隆这个元素"`,
+Use for:
+- "Duplicate this shape"
+- "Make a copy of shape 2 on slide 1"
+- "Clone this element"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '要复制的形状索引（从1开始）',
+        description: 'Index of the shape to duplicate (starting from 1)',
       },
     },
     required: ['slideIndex', 'shapeIndex'],
@@ -573,9 +573,9 @@ export const duplicateShapeHandler: ToolHandler = async (
     );
 
     if (response.success) {
-      let text = `形状复制成功！\n幻灯片: 第 ${slideIndex} 页\n源形状: 第 ${shapeIndex} 个`;
+      let text = ` Shape duplicated!\nSlide: ${slideIndex}\nSource shape: ${shapeIndex}`;
       if (response.data?.newShapeIndex) {
-        text += `\n新形状索引: ${response.data.newShapeIndex}`;
+        text += `\n New shape index: ${response.data.newShapeIndex}`;
       }
 
       return {
@@ -587,7 +587,7 @@ export const duplicateShapeHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `复制形状失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to duplicate the shape: ${response.error}` }],
         error: response.error,
       };
     }
@@ -596,45 +596,45 @@ export const duplicateShapeHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `复制形状出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error duplicating the shape: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置形状层级顺序
- * 调整形状在幻灯片中的前后层级
+ * set the shape order
+ * Change the stacking order of a shape on a slide
  */
 export const setShapeZOrderDefinition: ToolDefinition = {
   name: 'wps_ppt_set_shape_z_order',
-  description: `设置形状在幻灯片中的层级顺序（Z轴排列）。
+  description: ` Set the stacking order of a shape on a slide (Z order).
 
-支持的层级操作（order）：
-- front: 置于顶层
-- back: 置于底层
-- forward: 上移一层
-- backward: 下移一层
+Supported operations (order):
+- front: bring to front
+- back: send to back
+- forward: bring forward one level
+- backward: send backward one level
 
-使用场景：
-- "把这个形状移到最前面"
-- "将形状置于底层"
-- "上移一层"`,
+Use for:
+- "Bring this shape to the front"
+- "Send the shape to the back"
+- "bring forward one level"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       order: {
         type: 'string',
-        description: '层级操作类型',
+        description: 'Stacking operation',
         enum: ['front', 'back', 'forward', 'backward'],
       },
     },
@@ -663,10 +663,10 @@ export const setShapeZOrderHandler: ToolHandler = async (
 
     if (response.success) {
       const orderName: Record<string, string> = {
-        front: '置于顶层',
-        back: '置于底层',
-        forward: '上移一层',
-        backward: '下移一层',
+        front: 'bring to front',
+        back: 'send to back',
+        forward: 'bring forward one level',
+        backward: 'send backward one level',
       };
 
       return {
@@ -675,7 +675,7 @@ export const setShapeZOrderHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `形状层级调整成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n操作: ${orderName[order] || order}`,
+            text: ` Shape order changed!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nOperation: ${orderName[order] || order}`,
           },
         ],
       };
@@ -683,7 +683,7 @@ export const setShapeZOrderHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `调整形状层级失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to change the shape order: ${response.error}` }],
         error: response.error,
       };
     }
@@ -692,14 +692,14 @@ export const setShapeZOrderHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `调整形状层级出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error changing the shape order: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有背景、页面信息、高级形状相关的Tools
+ * Export all background, page information and advanced shape Tools
  */
 export const backgroundTools: RegisteredTool[] = [
   { definition: setSlideBackgroundDefinition, handler: setSlideBackgroundHandler },

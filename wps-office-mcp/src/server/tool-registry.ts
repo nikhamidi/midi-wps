@@ -1,10 +1,10 @@
 /**
- * Input: Tool 定义与调用请求
- * Output: Tool 执行结果
- * Pos: MCP Tool 注册与调度中心。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * Tool注册管理 - 老王的Tool管理系统
- * 所有Tool都得在这儿注册，不注册的Tool就是野鸡Tool
- * 这个设计遵循OCP原则：扩展开放，修改关闭
+ * Input: Tool definitions and call requests
+ * Output: Tool results
+ * Pos: MCP Tool registration and dispatch centre. If you change this file, update this header and the README in its folder.
+ * Tool registration and management
+ * Every tool must be registered here: Tool
+ * Open for extension, closed for modification
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -28,7 +28,7 @@ import {
 const logger = createChildLogger('ToolRegistry');
 
 /**
- * Tool注册表 - 单例模式，全局唯一
+ * Tool registry - singleton
  */
 export class ToolRegistry {
   private static instance: ToolRegistry;
@@ -39,7 +39,7 @@ export class ToolRegistry {
     this.tools = new Map();
     this.categories = new Map();
 
-    // 初始化分类
+    // Set up the categories
     Object.values(ToolCategory).forEach((category) => {
       this.categories.set(category, new Set());
     });
@@ -48,7 +48,7 @@ export class ToolRegistry {
   }
 
   /**
-   * 获取单例实例
+   * Get the singleton
    */
   static getInstance(): ToolRegistry {
     if (!ToolRegistry.instance) {
@@ -58,13 +58,13 @@ export class ToolRegistry {
   }
 
   /**
-   * 注册Tool - 把Tool加到注册表里
-   * 遵循SRP：只负责注册，不负责其他
+   * Register a tool
+   * Only registers, nothing else
    */
   register(definition: ToolDefinition, handler: ToolHandler): void {
     const { name, category } = definition;
 
-    // 检查是否已注册 - 跳过重复注册而非崩溃，防止过期编译产物导致启动失败
+    // Skip tools that are already registered instead of crashing, so an old build does not stop the server from starting
     if (this.tools.has(name)) {
       logger.warn(`Tool already registered, skipping: ${name}`);
       return;
@@ -73,7 +73,7 @@ export class ToolRegistry {
     // Register the Tool
     this.tools.set(name, { definition, handler });
 
-    // 添加到分类
+    // Add to the category
     const toolCategory = category || ToolCategory.COMMON;
     this.categories.get(toolCategory)?.add(name);
 
@@ -81,7 +81,7 @@ export class ToolRegistry {
   }
 
   /**
-   * 批量注册Tools - 一次注册一堆
+   * Register several tools at once
    */
   registerAll(tools: Array<{ definition: ToolDefinition; handler: ToolHandler }>): void {
     tools.forEach(({ definition, handler }) => {
@@ -91,7 +91,7 @@ export class ToolRegistry {
   }
 
   /**
-   * 注销Tool - 把Tool从注册表里删掉
+   * Unregister a tool
    */
   unregister(name: string): boolean {
     const tool = this.tools.get(name);
@@ -101,7 +101,7 @@ export class ToolRegistry {
 
     this.tools.delete(name);
 
-    // 从分类中移除
+    // Remove from the category
     const category = tool.definition.category || ToolCategory.COMMON;
     this.categories.get(category)?.delete(name);
 
@@ -110,21 +110,21 @@ export class ToolRegistry {
   }
 
   /**
-   * 获取Tool定义
+   * Get a tool definition
    */
   getTool(name: string): RegisteredTool | undefined {
     return this.tools.get(name);
   }
 
   /**
-   * 检查Tool是否存在
+   * Check that the tool exists
    */
   hasTool(name: string): boolean {
     return this.tools.has(name);
   }
 
   /**
-   * 获取所有Tool定义 - MCP的tools/list用的
+   * Get all tool definitions - used by MCP tools/list
    */
   listTools(): ListToolsResponse {
     const tools = Array.from(this.tools.values()).map((t) => t.definition);
@@ -132,7 +132,7 @@ export class ToolRegistry {
   }
 
   /**
-   * 按分类获取Tools
+   * Get by category: Tools
    */
   getToolsByCategory(category: ToolCategory): ToolDefinition[] {
     const toolNames = this.categories.get(category);
@@ -146,8 +146,8 @@ export class ToolRegistry {
   }
 
   /**
-   * 调用Tool - 执行Tool的handler
-   * 这是核心方法，处理Tool调用请求
+   * Call a tool - runs its handler
+   * Core method that handles tool calls
    */
   async callTool(request: ToolCallRequest): Promise<ToolCallResult> {
     const { id, name, arguments: args } = request;
@@ -155,17 +155,17 @@ export class ToolRegistry {
 
     logger.debug(`Calling tool: ${name}`, { id, args });
 
-    // 检查Tool是否存在
+    // Check that the tool exists
     const tool = this.tools.get(name);
     if (!tool) {
       throw new ToolNotFoundError(name);
     }
 
     try {
-      // 验证参数
+      // Validate the arguments
       this.validateArguments(tool.definition, args);
 
-      // 执行handler
+      // Run handler
       const result = await tool.handler(args);
 
       const duration = Date.now() - startTime;
@@ -205,7 +205,7 @@ export class ToolRegistry {
   }
 
   /**
-   * 验证参数 - 检查必填参数是否都有
+   * Validate the arguments - check that all required ones are present
    */
   private validateArguments(
     definition: ToolDefinition,
@@ -223,18 +223,18 @@ export class ToolRegistry {
       }
     }
 
-    // TODO: 可以加更详细的类型验证，但现在先这样，够用
+    // TODO: stricter type checks could be added
   }
 
   /**
-   * 获取Tool数量
+   * Get the number of tools
    */
   get size(): number {
     return this.tools.size;
   }
 
   /**
-   * 清空所有Tools - 测试用，生产环境别乱用
+   * Remove all tools - for tests only
    */
   clear(): void {
     this.tools.clear();
@@ -243,7 +243,7 @@ export class ToolRegistry {
   }
 
   /**
-   * 创建Tool调用请求 - 辅助方法
+   * Create a tool call request - helper
    */
   static createRequest(
     name: string,
@@ -257,12 +257,12 @@ export class ToolRegistry {
   }
 }
 
-// 导出单例
+// Export a singleton
 export const toolRegistry = ToolRegistry.getInstance();
 
 /**
- * 装饰器：注册Tool
- * 用法：@RegisterTool(definition)
+ * Decorator that registers a Tool
+ * Usage: @RegisterTool(definition)
  */
 export function RegisterTool(definition: ToolDefinition) {
   return function (
@@ -277,7 +277,7 @@ export function RegisterTool(definition: ToolDefinition) {
 }
 
 /**
- * 快捷注册函数
+ * Shortcut registration function
  */
 export const registerTool = (
   definition: ToolDefinition,

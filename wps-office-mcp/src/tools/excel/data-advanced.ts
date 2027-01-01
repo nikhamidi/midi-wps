@@ -1,7 +1,7 @@
 /**
- * Input: 高级数据处理工具参数
- * Output: 数据处理结果
- * Pos: Excel 高级数据处理工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
+ * Input: advanced data tool parameters
+ * Output: data processing results
+ * Pos: Excel advanced data tools. If you change this file, update this header and the README in its folder.
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -16,19 +16,19 @@ import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
 /**
- * 自动筛选
+ * Auto filter
  */
 export const autoFilterDefinition: ToolDefinition = {
   name: 'wps_excel_auto_filter',
-  description: '对Excel指定范围应用自动筛选。',
+  description: 'Apply an auto filter to an Excel range.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      range: { type: 'string', description: '筛选范围，如 A1:D100' },
-      column: { type: 'string', description: '筛选列标识' },
-      criteria: { type: 'string', description: '筛选条件' },
-      sheet: { type: 'string', description: '工作表名称' },
+      range: { type: 'string', description: 'Filter range, such as A1:D100' },
+      column: { type: 'string', description: 'Filter column' },
+      criteria: { type: 'string', description: 'Filter criteria' },
+      sheet: { type: 'string', description: 'Worksheet name' },
     },
     required: ['range'],
   },
@@ -47,28 +47,28 @@ export const autoFilterHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `自动筛选失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Auto filter failed: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `自动筛选已应用: ${range}${column ? '，列: ' + column : ''}${criteria ? '，条件: ' + criteria : ''}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Auto filter applied: ${range}${column ? ', column: ' + column : ''}${criteria ? ', criteria: ' + criteria : ''}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `自动筛选出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Auto filter error: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 复制范围
+ * Copy a range
  */
 export const copyRangeDefinition: ToolDefinition = {
   name: 'wps_excel_copy_range',
-  description: '复制Excel指定范围到目标位置。',
+  description: 'Copy an Excel range to a target location.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      source: { type: 'string', description: '源范围，如 A1:C10' },
-      destination: { type: 'string', description: '目标位置，如 E1' },
-      sheet: { type: 'string', description: '工作表名称' },
+      source: { type: 'string', description: 'Source range, such as A1:C10' },
+      destination: { type: 'string', description: 'Target location, such as E1' },
+      sheet: { type: 'string', description: 'Worksheet name' },
     },
     required: ['source', 'destination'],
   },
@@ -87,32 +87,32 @@ export const copyRangeHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `复制范围失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to copy the range: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `已复制 ${source} 到 ${destination}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Copied ${source} to ${destination}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `复制范围出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error copying the range: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 粘贴范围
+ * Paste a range
  */
 export const pasteRangeDefinition: ToolDefinition = {
   name: 'wps_excel_paste_range',
-  description: '粘贴已复制的内容到指定位置。',
+  description: 'Paste copied content at a given location.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      destination: { type: 'string', description: '目标位置，如 E1' },
+      destination: { type: 'string', description: 'Target location, such as E1' },
       pasteType: {
         type: 'string',
-        description: '粘贴类型',
+        description: 'Paste type',
         enum: ['all', 'values', 'formats', 'formulas'],
       },
-      sheet: { type: 'string', description: '工作表名称' },
+      sheet: { type: 'string', description: 'Worksheet name' },
     },
     required: ['destination'],
   },
@@ -131,30 +131,30 @@ export const pasteRangeHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `粘贴失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Paste failed: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `已粘贴到 ${destination}，类型: ${pasteType || 'all'}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Pasted at ${destination}, type: ${pasteType || 'all'}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `粘贴出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Paste error: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 填充序列
+ * Fill a series
  */
 export const fillSeriesDefinition: ToolDefinition = {
   name: 'wps_excel_fill_series',
-  description: '自动填充序列数据。',
+  description: 'Fill a series automatically.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      range: { type: 'string', description: '填充范围，如 A1:A10' },
-      direction: { type: 'string', description: '填充方向', enum: ['down', 'right', 'up', 'left'] },
-      type: { type: 'string', description: '填充类型', enum: ['linear', 'growth', 'date', 'auto'] },
-      step: { type: 'number', description: '步长值' },
-      sheet: { type: 'string', description: '工作表名称' },
+      range: { type: 'string', description: 'Fill range, such as A1:A10' },
+      direction: { type: 'string', description: 'Fill direction', enum: ['down', 'right', 'up', 'left'] },
+      type: { type: 'string', description: 'Fill type', enum: ['linear', 'growth', 'date', 'auto'] },
+      step: { type: 'number', description: 'Step value' },
+      sheet: { type: 'string', description: 'Worksheet name' },
     },
     required: ['range'],
   },
@@ -173,28 +173,28 @@ export const fillSeriesHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `填充序列失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Failed to fill the series: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `序列填充完成: ${range}，方向: ${direction || 'down'}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Series filled: ${range}, direction: ${direction || 'down'}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `填充序列出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Error filling the series: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 转置数据
+ * Transpose data
  */
 export const transposeDefinition: ToolDefinition = {
   name: 'wps_excel_transpose',
-  description: '转置数据（行列互换）。',
+  description: 'Transpose data (swap rows and columns).',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      source: { type: 'string', description: '源范围，如 A1:C3' },
-      destination: { type: 'string', description: '目标位置，如 E1' },
-      sheet: { type: 'string', description: '工作表名称' },
+      source: { type: 'string', description: 'Source range, such as A1:C3' },
+      destination: { type: 'string', description: 'Target location, such as E1' },
+      sheet: { type: 'string', description: 'Worksheet name' },
     },
     required: ['source', 'destination'],
   },
@@ -213,28 +213,28 @@ export const transposeHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `转置失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Transpose failed: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `数据已转置: ${source} → ${destination}` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Data transposed: ${source} → ${destination}` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `转置出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Transpose error: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 分列
+ * Text to columns
  */
 export const textToColumnsDefinition: ToolDefinition = {
   name: 'wps_excel_text_to_columns',
-  description: '将文本按分隔符拆分到多列。',
+  description: 'Split text into columns by delimiter.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      range: { type: 'string', description: '要拆分的范围，如 A1:A100' },
-      delimiter: { type: 'string', description: '分隔符，默认逗号' },
-      sheet: { type: 'string', description: '工作表名称' },
+      range: { type: 'string', description: 'Range to split, such as A1:A100' },
+      delimiter: { type: 'string', description: 'Delimiter, comma by default' },
+      sheet: { type: 'string', description: 'Worksheet name' },
     },
     required: ['range'],
   },
@@ -253,34 +253,34 @@ export const textToColumnsHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `分列失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Text to columns failed: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `分列完成: ${range}，分隔符: "${delimiter || ','}"` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Text split into columns: ${range}, delimiter: "${delimiter || ','}"` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `分列出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Text to columns error: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 分类汇总
+ * Subtotals
  */
 export const subtotalDefinition: ToolDefinition = {
   name: 'wps_excel_subtotal',
-  description: '创建分类汇总。',
+  description: 'Create subtotals.',
   category: ToolCategory.SPREADSHEET,
   inputSchema: {
     type: 'object',
     properties: {
-      range: { type: 'string', description: '数据范围，如 A1:D100' },
-      groupBy: { type: 'string', description: '分组列标识' },
-      function: { type: 'string', description: '汇总函数', enum: ['sum', 'count', 'average', 'max', 'min'] },
+      range: { type: 'string', description: 'Data range, such as A1:D100' },
+      groupBy: { type: 'string', description: 'Group by column' },
+      function: { type: 'string', description: 'Summary function', enum: ['sum', 'count', 'average', 'max', 'min'] },
       columns: {
         type: 'array',
         items: { type: 'string' },
-        description: '要汇总的列标识列表',
+        description: 'Columns to summarise',
       },
-      sheet: { type: 'string', description: '工作表名称' },
+      sheet: { type: 'string', description: 'Worksheet name' },
     },
     required: ['range', 'groupBy', 'function', 'columns'],
   },
@@ -299,17 +299,17 @@ export const subtotalHandler: ToolHandler = async (
       WpsAppType.SPREADSHEET
     );
     if (!response.success) {
-      return { id: uuidv4(), success: false, content: [{ type: 'text', text: `分类汇总失败: ${response.error}` }], error: response.error };
+      return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Subtotal failed: ${response.error}` }], error: response.error };
     }
-    return { id: uuidv4(), success: true, content: [{ type: 'text', text: `分类汇总完成: 按 ${groupBy} 分组，${func} 汇总 [${columns.join(', ')}]` }] };
+    return { id: uuidv4(), success: true, content: [{ type: 'text', text: ` Subtotals created: grouped by ${groupBy}, ${func} of [${columns.join(', ')}]` }] };
   } catch (error) {
     const errMsg = error instanceof Error ? error.message : String(error);
-    return { id: uuidv4(), success: false, content: [{ type: 'text', text: `分类汇总出错: ${errMsg}` }], error: errMsg };
+    return { id: uuidv4(), success: false, content: [{ type: 'text', text: ` Subtotal error: ${errMsg}` }], error: errMsg };
   }
 };
 
 /**
- * 导出所有高级数据处理相关的Tools
+ * Export all advanced data Tools
  */
 export const dataAdvancedTools: RegisteredTool[] = [
   { definition: autoFilterDefinition, handler: autoFilterHandler },

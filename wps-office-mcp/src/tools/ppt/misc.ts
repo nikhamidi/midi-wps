@@ -1,22 +1,22 @@
 /**
- * Input: PPT 杂项操作参数（母版、3D、超链接、搜索、放映）
- * Output: 杂项操作结果
- * Pos: PPT 杂项工具实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
- * PPT杂项Tools - 母版/3D/超链接/搜索/放映模块
+ * Input: PPT miscellaneous parameters (master, 3D, hyperlinks, search, slide show)
+ * Output: miscellaneous results
+ * Pos: PPT miscellaneous tools. If you change this file, update this header and the README in its folder.
+ * PPT miscellaneous tools - master, 3D, hyperlinks, search and slide show
  *
- * 包含：
- * - wps_ppt_get_slide_master: 获取母版信息
- * - wps_ppt_set_master_background: 设置母版背景
- * - wps_ppt_add_master_element: 添加母版元素
- * - wps_ppt_set_3d_rotation: 设置3D旋转
- * - wps_ppt_set_3d_depth: 设置3D深度
- * - wps_ppt_set_3d_material: 设置3D材质
- * - wps_ppt_create_3d_text: 创建3D文字
- * - wps_ppt_add_ppt_hyperlink: 添加超链接
- * - wps_ppt_remove_ppt_hyperlink: 移除超链接
- * - wps_ppt_find_ppt_text: 搜索文本
- * - wps_ppt_replace_ppt_text: 替换文本
- * - wps_ppt_start_slide_show: 开始放映
+ * Contains:
+ * - wps_ppt_get_slide_master: Get the slide master
+ * - wps_ppt_set_master_background: Set the master background
+ * - wps_ppt_add_master_element: add a master element
+ * - wps_ppt_set_3d_rotation: set the 3D rotation
+ * - wps_ppt_set_3d_depth: set the 3D depth
+ * - wps_ppt_set_3d_material: set the 3D material
+ * - wps_ppt_create_3d_text: create 3D text
+ * - wps_ppt_add_ppt_hyperlink: Add a hyperlink
+ * - wps_ppt_remove_ppt_hyperlink: Remove a hyperlink
+ * - wps_ppt_find_ppt_text: search for text
+ * - wps_ppt_replace_ppt_text: Replace text
+ * - wps_ppt_start_slide_show: Start the slide show
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -30,22 +30,22 @@ import {
 import { wpsClient } from '../../client/wps-client';
 import { WpsAppType } from '../../types/wps';
 
-// ==================== 母版操作 ====================
+// ==================== Slide master ====================
 
 /**
- * 获取母版信息
- * 获取当前演示文稿的母版布局信息
+ * Get the slide master
+ * Get the master layouts of the current presentation
  */
 export const getSlideMasterDefinition: ToolDefinition = {
   name: 'wps_ppt_get_slide_master',
-  description: `获取当前演示文稿的母版信息。
+  description: ` Get the slide master of the current presentation.
 
-返回母版的布局、背景、元素等详细信息。
+Returns the layouts, background and elements of the master.
 
-使用场景：
-- "查看母版信息"
-- "获取母版布局"
-- "看看母版有什么元素"`,
+Use for:
+- "Show the slide master information"
+- "Get the master layouts"
+- "Which elements are on the master?"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
@@ -75,7 +75,7 @@ export const getSlideMasterHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `母版信息获取成功！\n${JSON.stringify(response.data.master, null, 2)}`,
+            text: ` Slide master information:\n${JSON.stringify(response.data.master, null, 2)}`,
           },
         ],
       };
@@ -83,7 +83,7 @@ export const getSlideMasterHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `获取母版信息失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to get the slide master: ${response.error}` }],
         error: response.error,
       };
     }
@@ -92,33 +92,33 @@ export const getSlideMasterHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `获取母版信息出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error getting the slide master: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置母版背景
- * 修改母版的背景样式
+ * Set the master background
+ * Change the background of the master
  */
 export const setMasterBackgroundDefinition: ToolDefinition = {
   name: 'wps_ppt_set_master_background',
-  description: `设置母版背景样式。
+  description: ` Set the slide master background.
 
-支持纯色、渐变、图片等背景类型。
+Supports solid colour, gradient, image and other types.
 
-使用场景：
-- "修改母版背景为蓝色"
-- "设置母版背景渐变"
-- "给母版换个背景图片"`,
+Use for:
+- "Make the master background blue"
+- "Set a gradient on the master background"
+- "Change the master background image"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       background: {
         type: 'object',
-        description: '背景配置对象，支持 {type:"solid",color:"#xxx"}, {type:"gradient",colors:[...]}, {type:"image",path:"..."}',
+        description: 'Background object, supports {type:"solid",color:"#xxx"}, {type:"gradient",colors:[...]}, {type:"image",path:"..."}',
       },
     },
     required: ['background'],
@@ -149,7 +149,7 @@ export const setMasterBackgroundHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `母版背景设置成功！\n背景类型: ${(background as Record<string, unknown>).type || '自定义'}`,
+            text: ` Master background set!\nBackground type: ${(background as Record<string, unknown>).type || 'custom'}`,
           },
         ],
       };
@@ -157,7 +157,7 @@ export const setMasterBackgroundHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置母版背景失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the master background: ${response.error}` }],
         error: response.error,
       };
     }
@@ -166,33 +166,33 @@ export const setMasterBackgroundHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置母版背景出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the master background: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 添加母版元素
- * 向母版中添加新的元素（文本框、形状、图片等）
+ * add a master element
+ * Add an element to the master (text box, shape, image and more)
  */
 export const addMasterElementDefinition: ToolDefinition = {
   name: 'wps_ppt_add_master_element',
-  description: `向母版中添加新元素。
+  description: ` Add an element to the slide master.
 
-支持添加文本框、形状、图片、Logo等母版级元素。
+Supports text boxes, shapes, images, logos and other master elements.
 
-使用场景：
-- "在母版上添加公司Logo"
-- "给母版加个页脚"
-- "在母版添加水印"`,
+Use for:
+- "Add the company logo to the master: Logo"
+- "Add a footer to the master"
+- "Add a watermark to the master"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       element: {
         type: 'object',
-        description: '元素配置对象，如 {type:"textbox",text:"...",left:0,top:0,width:100,height:50} 或 {type:"image",path:"...",left:0,top:0}',
+        description: 'Element object, such as {type:"textbox",text:"...",left:0,top:0,width:100,height:50} or {type:"image",path:"...",left:0,top:0}',
       },
     },
     required: ['element'],
@@ -224,7 +224,7 @@ export const addMasterElementHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `母版元素添加成功！\n元素类型: ${(element as Record<string, unknown>).type || '未知'}${response.data.elementId ? `\n元素ID: ${response.data.elementId}` : ''}`,
+            text: ` Master element added!\nElement type: ${(element as Record<string, unknown>).type || 'unknown'}${response.data.elementId ? `\nElement ID: ${response.data.elementId}` : ''}`,
           },
         ],
       };
@@ -232,7 +232,7 @@ export const addMasterElementHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加母版元素失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add the master element: ${response.error}` }],
         error: response.error,
       };
     }
@@ -241,43 +241,43 @@ export const addMasterElementHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加母版元素出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding the master element: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 3D 操作 ====================
+// ==================== 3D operations ====================
 
 /**
- * 设置3D旋转
- * 为形状设置3D旋转效果
+ * set the 3D rotation
+ * Set the 3D rotation of a shape
  */
 export const set3DRotationDefinition: ToolDefinition = {
   name: 'wps_ppt_set_3d_rotation',
-  description: `设置幻灯片中形状的3D旋转效果。
+  description: ` Set the 3D rotation of a shape on a slide.
 
-通过调整X/Y/Z轴旋转角度实现3D透视效果。
+Creates a 3D perspective by rotating around the X, Y and Z axes.
 
-使用场景：
-- "给形状添加3D旋转效果"
-- "设置3D透视角度"
-- "让形状有立体感"`,
+Use for:
+- "Add a 3D rotation to the shape"
+- "Set a 3D perspective angle"
+- "Give the shape some depth"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       rotation: {
         type: 'object',
-        description: '旋转参数对象，如 {rotX:30,rotY:45,rotZ:0,perspective:50}',
+        description: 'Rotation object, such as {rotX:30,rotY:45,rotZ:0,perspective:50}',
       },
     },
     required: ['slideIndex', 'shapeIndex', 'rotation'],
@@ -310,7 +310,7 @@ export const set3DRotationHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `3D旋转设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n旋转参数: ${JSON.stringify(rotation)}`,
+            text: `3D rotation set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nRotation: ${JSON.stringify(rotation)}`,
           },
         ],
       };
@@ -318,7 +318,7 @@ export const set3DRotationHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置3D旋转失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the 3D rotation: ${response.error}` }],
         error: response.error,
       };
     }
@@ -327,41 +327,41 @@ export const set3DRotationHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置3D旋转出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the 3D rotation: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置3D深度
- * 为形状设置3D挤出深度
+ * set the 3D depth
+ * Set the 3D extrusion depth of a shape
  */
 export const set3DDepthDefinition: ToolDefinition = {
   name: 'wps_ppt_set_3d_depth',
-  description: `设置幻灯片中形状的3D挤出深度。
+  description: ` Set the 3D extrusion depth of a shape on a slide.
 
-通过调整深度值使形状产生立体挤出效果。
+A depth value makes the shape look extruded.
 
-使用场景：
-- "给形状添加3D深度"
-- "设置立体厚度"
-- "增加形状深度效果"`,
+Use for:
+- "Add 3D depth to the shape"
+- "Set the 3D thickness"
+- "Increase the shape depth"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       depth: {
         type: 'number',
-        description: '挤出深度值（磅），如 20、50、100',
+        description: 'Extrusion depth (points), such as 20, 50, 100',
       },
     },
     required: ['slideIndex', 'shapeIndex', 'depth'],
@@ -394,7 +394,7 @@ export const set3DDepthHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `3D深度设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n深度: ${depth} 磅`,
+            text: `3D depth set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nDepth: ${depth} pt `,
           },
         ],
       };
@@ -402,7 +402,7 @@ export const set3DDepthHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置3D深度失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the 3D depth: ${response.error}` }],
         error: response.error,
       };
     }
@@ -411,48 +411,48 @@ export const set3DDepthHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置3D深度出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the 3D depth: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 设置3D材质
- * 为形状设置3D材质效果
+ * set the 3D material
+ * Set the 3D material of a shape
  */
 export const set3DMaterialDefinition: ToolDefinition = {
   name: 'wps_ppt_set_3d_material',
-  description: `设置幻灯片中形状的3D材质效果。
+  description: ` Set the 3D material of a shape on a slide.
 
-支持的材质类型：
-- matte: 哑光
-- plastic: 塑料
-- metal: 金属
-- wireframe: 线框
-- soft_edge: 柔化边缘
-- flat: 平面
-- dark_edge: 暗边
+Supported materials:
+- matte: matte
+- plastic: plastic
+- metal: metal
+- wireframe: wireframe
+- soft_edge: soft edge
+- flat: flat
+- dark_edge: dark edge
 
-使用场景：
-- "给形状设置金属材质"
-- "改成塑料质感"
-- "用哑光效果"`,
+Use for:
+- "Give the shape a metal material"
+- "Make it look like plastic"
+- "Use a matte effect"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       material: {
         type: 'string',
-        description: '材质类型：matte(哑光)、plastic(塑料)、metal(金属)、wireframe(线框)、soft_edge(柔化)、flat(平面)、dark_edge(暗边)',
+        description: 'Material: matte, plastic, metal, wireframe, soft_edge, flat, dark_edge (dark edges)',
       },
     },
     required: ['slideIndex', 'shapeIndex', 'material'],
@@ -480,13 +480,13 @@ export const set3DMaterialHandler: ToolHandler = async (
 
     if (response.success) {
       const materialName: Record<string, string> = {
-        matte: '哑光',
-        plastic: '塑料',
-        metal: '金属',
-        wireframe: '线框',
-        soft_edge: '柔化边缘',
-        flat: '平面',
-        dark_edge: '暗边',
+        matte: 'matte',
+        plastic: 'plastic',
+        metal: 'metal',
+        wireframe: 'wireframe',
+        soft_edge: 'soft edge',
+        flat: 'flat',
+        dark_edge: 'dark edge',
       };
 
       return {
@@ -495,7 +495,7 @@ export const set3DMaterialHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `3D材质设置成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n材质: ${materialName[material] || material}`,
+            text: `3D material set!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nMaterial: ${materialName[material] || material}`,
           },
         ],
       };
@@ -503,7 +503,7 @@ export const set3DMaterialHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `设置3D材质失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to set the 3D material: ${response.error}` }],
         error: response.error,
       };
     }
@@ -512,41 +512,41 @@ export const set3DMaterialHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `设置3D材质出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error setting the 3D material: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 创建3D文字
+ * create 3D text
  * Create text with a 3D effect on a slide
  */
 export const create3DTextDefinition: ToolDefinition = {
   name: 'wps_ppt_create_3d_text',
-  description: `在幻灯片中创建带有3D效果的文字。
+  description: ` Create text with a 3D effect on a slide.
 
-可以指定文字内容和3D样式参数。
+Takes the text and optional 3D style settings.
 
-使用场景：
-- "创建3D标题文字"
-- "添加立体文字效果"
-- "做一个炫酷的3D文字"`,
+Use for:
+- "Create a 3D title"
+- "Add a 3D text effect"
+- "Make some eye-catching 3D text"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       text: {
         type: 'string',
-        description: '文字内容',
+        description: 'Text',
       },
       style: {
         type: 'object',
-        description: '可选的3D样式参数，如 {depth:30,material:"metal",color:"#FFD700",fontSize:48,rotation:{rotX:20,rotY:30}}',
+        description: 'Optional 3D style settings, such as {depth:30,material:"metal",color:"#FFD700",fontSize:48,rotation:{rotX:20,rotY:30}}',
       },
     },
     required: ['slideIndex', 'text'],
@@ -580,7 +580,7 @@ export const create3DTextHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `3D文字创建成功！\n幻灯片: 第 ${slideIndex} 页\n文字: "${text}"${response.data.shapeId ? `\n形状ID: ${response.data.shapeId}` : ''}`,
+            text: `3D text created!\nSlide: ${slideIndex}\nText: "${text}"${response.data.shapeId ? `\nShape ID: ${response.data.shapeId}` : ''}`,
           },
         ],
       };
@@ -588,7 +588,7 @@ export const create3DTextHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `创建3D文字失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to create the 3D text: ${response.error}` }],
         error: response.error,
       };
     }
@@ -597,43 +597,43 @@ export const create3DTextHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `创建3D文字出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error creating the 3D text: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 超链接操作 ====================
+// ==================== Hyperlinks ====================
 
 /**
- * 添加超链接
- * 为形状添加超链接
+ * Add a hyperlink
+ * Add a hyperlink to a shape
  */
 export const addPptHyperlinkDefinition: ToolDefinition = {
   name: 'wps_ppt_add_ppt_hyperlink',
-  description: `为幻灯片中的形状添加超链接。
+  description: ` Add a hyperlink to a shape on a slide.
 
-支持网页链接、邮件链接、幻灯片内部跳转等。
+Supports web links, email links and jumps within the presentation.
 
-使用场景：
-- "给按钮添加链接"
-- "设置点击跳转到网页"
-- "添加邮件链接"`,
+Use for:
+- "Add a link to the button"
+- "Open a web page on click"
+- "Add an email link"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
       url: {
         type: 'string',
-        description: '超链接地址，如 "https://example.com" 或 "mailto:test@example.com"',
+        description: 'Hyperlink address, such as "https://example.com" or "mailto:test@example.com"',
       },
     },
     required: ['slideIndex', 'shapeIndex', 'url'],
@@ -666,7 +666,7 @@ export const addPptHyperlinkHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `超链接添加成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个\n链接: ${url}`,
+            text: ` Hyperlink added!\nSlide: ${slideIndex}\nShape: ${shapeIndex}\nLink: ${url}`,
           },
         ],
       };
@@ -674,7 +674,7 @@ export const addPptHyperlinkHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `添加超链接失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to add the hyperlink: ${response.error}` }],
         error: response.error,
       };
     }
@@ -683,35 +683,35 @@ export const addPptHyperlinkHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `添加超链接出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error adding the hyperlink: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 移除超链接
- * 删除形状上的超链接
+ * Remove a hyperlink
+ * Remove the hyperlink from a shape
  */
 export const removePptHyperlinkDefinition: ToolDefinition = {
   name: 'wps_ppt_remove_ppt_hyperlink',
-  description: `移除幻灯片中形状的超链接。
+  description: ` Remove a hyperlink from a shape on a slide.
 
-使用场景：
-- "删除按钮的链接"
-- "移除超链接"
-- "取消链接"`,
+Use for:
+- "Delete the link on the button"
+- "Remove a hyperlink"
+- "Remove the link"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       slideIndex: {
         type: 'number',
-        description: '幻灯片页码（从1开始）',
+        description: 'Slide number (starting from 1)',
       },
       shapeIndex: {
         type: 'number',
-        description: '形状索引（从1开始）',
+        description: 'Shape index (starting from 1)',
       },
     },
     required: ['slideIndex', 'shapeIndex'],
@@ -743,7 +743,7 @@ export const removePptHyperlinkHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `超链接移除成功！\n幻灯片: 第 ${slideIndex} 页\n形状: 第 ${shapeIndex} 个`,
+            text: ` Hyperlink removed!\nSlide: ${slideIndex}\nShape: ${shapeIndex}`,
           },
         ],
       };
@@ -751,7 +751,7 @@ export const removePptHyperlinkHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `移除超链接失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to remove the hyperlink: ${response.error}` }],
         error: response.error,
       };
     }
@@ -760,35 +760,35 @@ export const removePptHyperlinkHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `移除超链接出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error removing the hyperlink: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 搜索操作 ====================
+// ==================== Search ====================
 
 /**
- * 搜索文本
+ * search for text
  * Search for text in the presentation
  */
 export const findPptTextDefinition: ToolDefinition = {
   name: 'wps_ppt_find_ppt_text',
-  description: `在演示文稿中搜索指定文本。
+  description: ` Search for text in the presentation.
 
-返回包含目标文本的幻灯片页码和形状信息。
+Returns the slide number and shape of each match.
 
-使用场景：
-- "搜索PPT中的某段文字"
-- "查找包含关键词的幻灯片"
-- "找到所有提到xxx的位置"`,
+Use for:
+- "Search for some text in the PPT"
+- "Find the slides that contain a keyword"
+- "Find every place that mentions xxx"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       text: {
         type: 'string',
-        description: '要搜索的文本内容',
+        description: 'Text to search for',
       },
     },
     required: ['text'],
@@ -827,15 +827,15 @@ export const findPptTextHandler: ToolHandler = async (
           content: [
             {
               type: 'text',
-              text: `未找到包含 "${text}" 的内容。`,
+              text: ` Nothing found that contains "${text}". `,
             },
           ],
         };
       }
 
-      let output = `搜索完成！找到 ${result.count} 处匹配：\n`;
+      let output = ` Search done! ${result.count} matches:\n`;
       result.results.forEach((r, i) => {
-        output += `${i + 1}. 第 ${r.slideIndex} 页, 形状 ${r.shapeIndex}: "${r.text}"\n`;
+        output += `${i + 1}. Slide ${r.slideIndex}, shape ${r.shapeIndex}: "${r.text}"\n`;
       });
 
       return {
@@ -847,7 +847,7 @@ export const findPptTextHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `搜索文本失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Text search failed: ${response.error}` }],
         error: response.error,
       };
     }
@@ -856,37 +856,37 @@ export const findPptTextHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `搜索文本出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Text search error: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 替换文本
+ * Replace text
  * Find and replace text in the presentation
  */
 export const replacePptTextDefinition: ToolDefinition = {
   name: 'wps_ppt_replace_ppt_text',
-  description: `在演示文稿中查找并替换文本。
+  description: ` Find and replace text in the presentation.
 
-批量替换所有匹配的文本内容。
+Replaces every match.
 
-使用场景：
-- "把PPT中所有的A替换成B"
-- "批量替换公司名称"
-- "修改所有页面的标题"`,
+Use for:
+- "Replace every A in the PPT with B"
+- "Replace the company name everywhere"
+- "Change the title on every slide"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       find: {
         type: 'string',
-        description: '要查找的文本',
+        description: 'Text to find',
       },
       replace: {
         type: 'string',
-        description: '替换为的文本',
+        description: 'Replacement text',
       },
     },
     required: ['find', 'replace'],
@@ -919,7 +919,7 @@ export const replacePptTextHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `文本替换完成！\n查找: "${find}"\n替换为: "${replace}"\n替换数量: ${response.data.count} 处`,
+            text: ` Text replaced!\nFind: "${find}"\nReplace with: "${replace}"\nReplacements: ${response.data.count}`,
           },
         ],
       };
@@ -927,7 +927,7 @@ export const replacePptTextHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `替换文本失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to replace text: ${response.error}` }],
         error: response.error,
       };
     }
@@ -936,35 +936,35 @@ export const replacePptTextHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `替换文本出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error replacing text: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
-// ==================== 放映操作 ====================
+// ==================== Slide show ====================
 
 /**
- * 开始放映
- * 从指定页开始幻灯片放映
+ * Start the slide show
+ * Start the slide show from a slide
  */
 export const startSlideShowDefinition: ToolDefinition = {
   name: 'wps_ppt_start_slide_show',
-  description: `开始幻灯片放映。
+  description: ` Start the slide show.
 
-可以从指定页面开始放映，默认从第1页开始。
+Can start from a given slide, default slide 1.
 
-使用场景：
-- "放映幻灯片"
-- "从第3页开始演示"
-- "开始PPT放映"`,
+Use for:
+- "Play the slides"
+- "Start presenting from slide 3"
+- "Start the PPT slide show"`,
   category: ToolCategory.PRESENTATION,
   inputSchema: {
     type: 'object',
     properties: {
       fromSlide: {
         type: 'number',
-        description: '从第几页开始放映（从1开始），默认从第1页开始',
+        description: 'Slide to start from (starting from 1), default 1',
       },
     },
     required: [],
@@ -995,7 +995,7 @@ export const startSlideShowHandler: ToolHandler = async (
         content: [
           {
             type: 'text',
-            text: `幻灯片放映已开始！\n起始页: 第 ${fromSlide || 1} 页`,
+            text: ` Slide show started!\nFirst slide: ${fromSlide || 1}`,
           },
         ],
       };
@@ -1003,7 +1003,7 @@ export const startSlideShowHandler: ToolHandler = async (
       return {
         id: uuidv4(),
         success: false,
-        content: [{ type: 'text', text: `开始放映失败: ${response.error}` }],
+        content: [{ type: 'text', text: ` Failed to start the slide show: ${response.error}` }],
         error: response.error,
       };
     }
@@ -1012,32 +1012,32 @@ export const startSlideShowHandler: ToolHandler = async (
     return {
       id: uuidv4(),
       success: false,
-      content: [{ type: 'text', text: `开始放映出错: ${errMsg}` }],
+      content: [{ type: 'text', text: ` Error starting the slide show: ${errMsg}` }],
       error: errMsg,
     };
   }
 };
 
 /**
- * 导出所有杂项Tools
+ * Export all miscellaneous Tools
  */
 export const miscTools: RegisteredTool[] = [
-  // 母版操作
+  // Slide master
   { definition: getSlideMasterDefinition, handler: getSlideMasterHandler },
   { definition: setMasterBackgroundDefinition, handler: setMasterBackgroundHandler },
   { definition: addMasterElementDefinition, handler: addMasterElementHandler },
-  // 3D操作
+  // 3D operations
   { definition: set3DRotationDefinition, handler: set3DRotationHandler },
   { definition: set3DDepthDefinition, handler: set3DDepthHandler },
   { definition: set3DMaterialDefinition, handler: set3DMaterialHandler },
   { definition: create3DTextDefinition, handler: create3DTextHandler },
-  // 超链接操作
+  // Hyperlinks
   { definition: addPptHyperlinkDefinition, handler: addPptHyperlinkHandler },
   { definition: removePptHyperlinkDefinition, handler: removePptHyperlinkHandler },
-  // 搜索操作
+  // Search
   { definition: findPptTextDefinition, handler: findPptTextHandler },
   { definition: replacePptTextDefinition, handler: replacePptTextHandler },
-  // 放映操作
+  // Slide show
   { definition: startSlideShowDefinition, handler: startSlideShowHandler },
 ];
 
