@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Input: ribbon UI definition -->
+<!-- Output: WPS ribbon button layout -->
+<!-- Pos: Windows add-in ribbon configuration. If you change this file, update this header and the README in its folder. -->
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnAddinLoad">
+    <ribbon startFromScratch="false">
+        <tabs>
+            <tab id="tabClaude" label="Claude Assistant">
+                <group id="claudeGroup" label="COM bridge">
+                    <button id="btnStatus" onAction="ribbonCheckStatus" label="Connection status" imageMso="Info"/>
+                </group>
+            </tab>
+        </tabs>
+    </ribbon>
+</customUI>

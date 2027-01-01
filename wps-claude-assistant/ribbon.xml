@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Input: ribbon UI definition -->
+<!-- Output: WPS ribbon button layout -->
+<!-- Pos: macOS add-in ribbon configuration. If you change this file, update this header and the README in its folder. -->
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnAddinLoad">
+  <ribbon startFromScratch="false">
+    <tabs>
+      <tab id="claudeAssistantTab" label="Claude Assistant" insertAfterMso="TabView">
+        <group id="claudeStatus" label="Status">
+          <button id="btnStatus"
+                  label="Service status"
+                  size="large"
+                  onAction="OnStatusClick"
+                  imageMso="Info"
+                  supertip="Show the Claude Assistant service status"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

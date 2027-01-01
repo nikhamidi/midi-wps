@@ -1,0 +1,30 @@
+{
+  "name": "midi-wps",
+  "version": "1.0.0",
+  "description": "WPS Office AI AI assistant - lets Claude control WPS Office",
+  "author": "lc2panda",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "cd wps-office-mcp && npm run build",
+    "test": "cd wps-office-mcp && npm test",
+    "start": "cd wps-office-mcp && npm start",
+    "install:all": "cd wps-office-mcp && npm install",
+    "clean": "cd wps-office-mcp && rm -rf dist node_modules"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nikhamidi/midi-wps.git"
+  },
+  "keywords": [
+    "wps",
+    "office",
+    "mcp",
+    "claude",
+    "ai",
+    "automation"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
